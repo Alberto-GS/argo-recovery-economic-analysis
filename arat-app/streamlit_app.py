@@ -453,9 +453,115 @@ if page == "Assessment":
             "Purchase Price and Estimated Useful Life must be greater than zero."
         )
 
+    # SAVE CURRENT ASSESSMENT FOR THE RESULTS PAGE
+    # Values are stored after every Assessment-page rerun, so Results
+    # displays the latest assessment without recalculating any indicator.
+    st.session_state["arat_results"] = {
+        "float_id": float_id,
+        "recovery_date": recovery_date,
+        "recovery_location": recovery_location,
+        "technical_status": technical_status,
+        "mission_type": mission_type,
+        "age": age,
+        "completed_cycles": completed_cycles,
+        "maximum_profile_depth": maximum_profile_depth,
+        "maximum_depth": maximum_depth,
+        "rfvi": rfvi,
+        "ruf": ruf,
+        "rff": rff,
+        "recovery_pathway": recovery_pathway,
+        "pathway_explanation": pathway_explanation,
+        "residual_technical_value": residual_technical_value,
+        "book_value": book_value if purchase_price > 0 and useful_life > 0 else None,
+        "applicable_tax_rate": applicable_tax_rate if purchase_price > 0 and useful_life > 0 else None,
+        "estimated_import_charges": estimated_import_charges if purchase_price > 0 and useful_life > 0 else None,
+        "current_replacement_cost": replacement_cost,
+        "purchase_price": purchase_price,
+    }
+
 elif page == "Results":
-    st.header("Results")
-    st.info("Results will be developed in a later step.")
+    st.header("Assessment Results")
+    st.caption("Summary of the latest assessment entered in the Assessment section.")
+
+    results = st.session_state.get("arat_results")
+
+    if results is None:
+        st.info("No assessment is available yet. Open Assessment and enter the float information first.")
+    else:
+        # FLOAT SUMMARY
+        st.subheader("Float Summary")
+        info_col1, info_col2, info_col3 = st.columns(3)
+        info_col1.metric("Float ID", results["float_id"] or "Not specified")
+        info_col2.metric("Recovery Date", results["recovery_date"].strftime("%d %b %Y"))
+        info_col3.metric("Mission Type", results["mission_type"] or "Not specified")
+
+        st.write(f"**Recovery Location:** {results['recovery_location'] or 'Not specified'}")
+        st.write(f"**Current Technical Status:** {results['technical_status'] or 'Not specified'}")
+        st.write(
+            f"**Operational History:** {results['age']:.2f} years · "
+            f"{results['completed_cycles']} completed cycles · "
+            f"Maximum profile depth: {results['maximum_profile_depth']:,} m · "
+            f"Maximum depth: {results['maximum_depth']:,} m"
+        )
+
+        st.divider()
+
+        # TECHNICAL INDICATORS
+        st.subheader("Technical Assessment")
+        metric_col1, metric_col2, metric_col3 = st.columns(3)
+        metric_col1.metric("RFVI", f"{results['rfvi']:.2f}%")
+        metric_col2.metric("RUF", f"{results['ruf']:.2f}%")
+        metric_col3.metric("RFF", f"{results['rff']:.2f}%")
+
+        st.divider()
+
+        # RECOVERY PATHWAY
+        st.subheader("Recommended Recovery Pathway")
+        pathway = results["recovery_pathway"]
+        if pathway == "Redeploy":
+            st.success(f"🟢 **{pathway.upper()}**")
+        elif pathway == "Refurbish":
+            st.warning(f"🟠 **{pathway.upper()}**")
+        else:
+            st.error(f"🔴 **{pathway.upper()}**")
+        st.caption(results["pathway_explanation"])
+
+        st.divider()
+
+        # ECONOMIC INDICATORS
+        st.subheader("Economic Assessment")
+        econ_col1, econ_col2 = st.columns(2)
+        econ_col1.metric(
+            "Residual Technical Value",
+            f"€{results['residual_technical_value']:,.2f}"
+        )
+        if results["book_value"] is not None:
+            econ_col2.metric("Book Value", f"€{results['book_value']:,.2f}")
+        else:
+            econ_col2.metric("Book Value", "Not available")
+
+        import_col1, import_col2 = st.columns(2)
+        import_col1.metric(
+            "Applicable Tax Rate",
+            f"{results['applicable_tax_rate']:.2f}%"
+            if results["applicable_tax_rate"] is not None else "Not available"
+        )
+        import_col2.metric(
+            "Estimated Import Charges",
+            f"€{results['estimated_import_charges']:,.2f}"
+            if results["estimated_import_charges"] is not None else "Not available"
+        )
+
+        st.caption(
+            f"Current Replacement Cost: €{results['current_replacement_cost']:,.2f} · "
+            f"Original Purchase Price: €{results['purchase_price']:,.2f}"
+        )
+
+        st.divider()
+        st.caption(
+            "This page summarizes the latest values calculated in Assessment. "
+            "To modify the assessment, return to the Assessment section."
+        )
 
 elif page == "Methodology":
     st.header("Methodology")
