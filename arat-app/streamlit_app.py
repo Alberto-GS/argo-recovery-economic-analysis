@@ -251,6 +251,97 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-baseweb="calendar"] button:hover,[data-testid*="DatePicker"] button:hover {background:#EAF4F8 !important;color:#006F9D !important;}
 [data-baseweb="calendar"] [aria-selected="true"],[data-testid*="DatePicker"] [aria-selected="true"] {background:#006F9D !important;color:#FFFFFF !important;}
 
+
+/* ============================================================
+   RECOVERY DATE — typography and React-Aria calendar palette
+   The calendar is rendered in a portal, outside stMain.
+   ============================================================ */
+
+/* Keep every date segment visually consistent with the other inputs. */
+[data-testid="stMain"] [data-testid="stDateInputField"],
+[data-testid="stMain"] [data-testid="stDateInputField"] *,
+[data-testid="stMain"] [data-testid="stDateInputField"] [role="spinbutton"],
+[data-testid="stMain"] [data-testid="stDateInputField"] [contenteditable="true"] {
+  font-family:'DM Sans',sans-serif !important;
+  font-size:1rem !important;
+  font-weight:400 !important;
+  line-height:1.5 !important;
+  letter-spacing:normal !important;
+}
+
+/* React-Aria renders the calendar in a portal; style that popup directly. */
+.react-aria-Popover:has(.react-aria-Calendar),
+.react-aria-Popover:has([role="grid"]),
+[role="dialog"]:has(.react-aria-Calendar),
+[role="dialog"]:has([role="grid"]) {
+  background:#123047 !important;
+  background-color:#123047 !important;
+  color:#FFFFFF !important;
+  border:1px solid #31566D !important;
+  border-radius:10px !important;
+  box-shadow:0 8px 24px rgba(16,42,67,.22) !important;
+  color-scheme:dark !important;
+}
+
+/* Calendar headings, weekday names and date labels. */
+.react-aria-Calendar,
+.react-aria-Calendar *,
+.react-aria-CalendarGrid,
+.react-aria-CalendarGrid *,
+[role="dialog"]:has([role="grid"]) * {
+  font-family:'DM Sans',sans-serif !important;
+}
+.react-aria-Calendar,
+.react-aria-Calendar [role="heading"],
+.react-aria-Calendar th,
+.react-aria-Calendar [role="columnheader"],
+[role="dialog"]:has([role="grid"]) [role="heading"],
+[role="dialog"]:has([role="grid"]) [role="columnheader"] {
+  color:#FFFFFF !important;
+}
+
+/* Month/year navigation controls and day cells. */
+.react-aria-Calendar button,
+.react-aria-Calendar [role="button"],
+.react-aria-CalendarGrid button,
+[role="dialog"]:has([role="grid"]) button,
+[role="dialog"]:has([role="grid"]) [role="button"],
+[role="dialog"]:has([role="grid"]) [role="gridcell"] {
+  background:transparent !important;
+  color:#FFFFFF !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  font-family:'DM Sans',sans-serif !important;
+}
+.react-aria-Calendar button:hover,
+.react-aria-Calendar [role="button"]:hover,
+.react-aria-CalendarGrid button:hover,
+[role="dialog"]:has([role="grid"]) button:hover,
+[role="dialog"]:has([role="grid"]) [role="button"]:hover {
+  background:#006F9D !important;
+  color:#FFFFFF !important;
+}
+
+/* Selected date: ARAT yellow instead of the default red. */
+.react-aria-Calendar [aria-selected="true"],
+.react-aria-Calendar [data-selected="true"],
+.react-aria-CalendarGrid [aria-selected="true"],
+[role="dialog"]:has([role="grid"]) [aria-selected="true"],
+[role="dialog"]:has([role="grid"]) [data-selected="true"] {
+  background:#FEC91D !important;
+  background-color:#FEC91D !important;
+  color:#123047 !important;
+  border:1px solid #FEC91D !important;
+  border-radius:8px !important;
+  font-weight:700 !important;
+}
+
+/* Dates outside the current month remain subdued but readable. */
+.react-aria-Calendar [data-outside-month="true"],
+[role="dialog"]:has([role="grid"]) [data-outside-month="true"] {
+  color:#9FB4C2 !important;
+}
+
 /* Buttons */
 .stButton > button,.stFormSubmitButton > button {border-radius:9px;min-height:2.65rem;font-weight:700;border:1px solid var(--arat-blue);transition:all .15s ease-in-out;}
 .stButton > button[kind="primary"],.stFormSubmitButton > button[kind="primary"] {background:#006F9D !important;color:#FFFFFF !important;border-color:#006F9D !important;}
