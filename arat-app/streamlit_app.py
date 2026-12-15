@@ -588,6 +588,18 @@ elif page == "Results":
         else:
             st.error(f"🔴 **{pathway.upper()}**")
         st.caption(results["pathway_explanation"])
+        st.info(
+            "**Important – Interpretation of the Recommended Recovery Pathway**\n\n"
+            "This recommendation is generated using a separate rule-based assessment of "
+            "technical subsystem condition and refurbishment feasibility. It is not derived "
+            "from the calculated RFVI, RUF or RFF percentages, and it does not account for "
+            "economic viability, residual technical value, book value or potential import costs. "
+            "The underlying technical and refurbishment inputs may also contribute to other "
+            "indicators, but the pathway is determined independently from their calculated values.\n\n"
+            "Therefore, the pathway should not be interpreted as an overall decision on whether "
+            "recovery is worthwhile. Review all technical and economic indicators together and "
+            "apply your own operational and economic judgement before making a final decision."
+        )
 
         st.divider()
 
