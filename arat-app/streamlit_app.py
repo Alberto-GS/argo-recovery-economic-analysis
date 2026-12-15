@@ -366,7 +366,15 @@ if page == "Assessment":
             "refurbishment remains viable under the ARAT v1.0 criteria."
         )
 
-    st.metric("Recommended Recovery Pathway", recovery_pathway)
+    # Colour-coded decision indicator.
+    # The colour reflects the pathway category, not an additional threshold.
+    if recovery_pathway == "Redeploy":
+        st.success(f"🟢 **{recovery_pathway.upper()}**")
+    elif recovery_pathway == "Refurbish":
+        st.warning(f"🟠 **{recovery_pathway.upper()}**")
+    else:
+        st.error(f"🔴 **{recovery_pathway.upper()}**")
+
     st.caption(pathway_explanation)
     st.caption(
         "The decision uses only the seven technical subsystem scores. "
