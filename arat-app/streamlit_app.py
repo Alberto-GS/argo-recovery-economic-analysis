@@ -109,26 +109,74 @@ p,label,.stCaption {color:var(--arat-ink);}
   background:transparent !important;color:#263746 !important;border:0 !important;
   outline:0 !important;box-shadow:none !important;color-scheme:light !important;
 }
-/* Select controls: style the outer control, inner value area and dropdown arrow area. */
-[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"],
-[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-[data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
+/* Selectboxes in the current Streamlit build use React-Aria, not BaseWeb.
+   Style the complete control, including its separate dropdown-trigger button. */
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox [role="group"] {
+  display:flex !important;
+  align-items:stretch !important;
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  overflow:hidden !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox input[role="combobox"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#263746 !important;
+  border:0 !important;
+  border-radius:8px 0 0 8px !important;
+  outline:none !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox button {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  color:#006F9D !important;
+  border:0 !important;
+  border-left:1px solid #C9DFE9 !important;
+  border-radius:0 7px 7px 0 !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox button:hover {
+  background:#DCECF3 !important;
+  color:#004F73 !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox button svg {
+  fill:none !important;
+  stroke:currentColor !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox [role="group"]:focus-within {
+  border-color:#006F9D !important;
+  box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
+}
+
+/* Retain compatibility with BaseWeb-based multiselect controls. */
 [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"],
 [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
 [data-testid="stMain"] [data-testid="stMultiSelect"] [role="combobox"] {
-  background:#FFFFFF !important;background-color:#FFFFFF !important;color:#263746 !important;
-  border:1px solid #C9DFE9 !important;border-radius:8px !important;
-  outline:none !important;box-shadow:none !important;color-scheme:light !important;
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#263746 !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  outline:none !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
 }
-[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
 [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] * {
-  color:#263746 !important;fill:#006F9D !important;color-scheme:light !important;
+  color:#263746 !important;
+  color-scheme:light !important;
 }
 [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within,
 [data-testid="stMain"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"]:focus-within,
-[data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"]:focus-within,
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox [role="group"]:focus-within,
 [data-testid="stMain"] [data-testid="stMultiSelect"] [role="combobox"]:focus-within {
   border-color:#006F9D !important;outline:none !important;box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
 }
