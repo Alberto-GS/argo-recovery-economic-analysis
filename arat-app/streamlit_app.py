@@ -1746,3 +1746,72 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# Final control-border refinement: match the soft Euro-Argo blue outline used
+# by the Results cards. This intentionally overrides earlier Streamlit styles.
+st.markdown(
+    """
+    <style>
+    /* Assessment editable fields: remove the native dark/black outline */
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stNumberInput"] input,
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextArea"] textarea {
+        border: 1px solid #C9DFE9 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border-radius: 8px !important;
+    }
+
+    /* BaseWeb wrappers often carry the dark border rather than the input */
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        border: 1px solid #C9DFE9 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border-radius: 8px !important;
+    }
+
+    /* Focus state: a subtle corporate-blue ring, never a black ring */
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+        border-color: #006F9D !important;
+        outline: none !important;
+        box-shadow: 0 0 0 1px rgba(0,111,157,0.16) !important;
+    }
+
+    /* Keep number steppers and calendar controls in the same blue palette */
+    [data-testid="stMain"] [data-testid="stNumberInput"] button,
+    [data-testid="stMain"] [data-testid="stDateInput"] button {
+        background: #EAF4F8 !important;
+        color: #006F9D !important;
+        border: 1px solid #C9DFE9 !important;
+        box-shadow: none !important;
+    }
+
+    /* The outer white card keeps the same subtle border as Results */
+    [data-testid="stMain"] [data-testid="stTextInput"],
+    [data-testid="stMain"] [data-testid="stNumberInput"],
+    [data-testid="stMain"] [data-testid="stDateInput"],
+    [data-testid="stMain"] [data-testid="stSelectbox"],
+    [data-testid="stMain"] [data-testid="stTextArea"],
+    [data-testid="stMain"] [data-testid="stMultiSelect"] {
+        border-color: #D8E2E9 !important;
+        box-shadow: 0 2px 8px rgba(16,42,67,0.035) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
