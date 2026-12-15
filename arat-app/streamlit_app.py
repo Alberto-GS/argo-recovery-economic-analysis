@@ -754,6 +754,65 @@ page = st.sidebar.radio(
 # ============================================================
 if page == "Assessment":
 
+    # Assessment input cards: match the white card language used in Results.
+    st.markdown(
+        """
+        <style>
+        /* Each input widget sits inside a Results-style white card */
+        [data-testid="stMain"] [data-testid="stTextInput"],
+        [data-testid="stMain"] [data-testid="stNumberInput"],
+        [data-testid="stMain"] [data-testid="stDateInput"],
+        [data-testid="stMain"] [data-testid="stSelectbox"],
+        [data-testid="stMain"] [data-testid="stTextArea"],
+        [data-testid="stMain"] [data-testid="stMultiSelect"] {
+            background: #FFFFFF !important;
+            border: 1px solid #D8E2E9 !important;
+            border-radius: 12px !important;
+            padding: 0.78rem 0.9rem 0.68rem 0.9rem !important;
+            box-shadow: 0 2px 8px rgba(16,42,67,0.035) !important;
+            margin-bottom: 0.45rem !important;
+        }
+
+        /* Labels use the same strong ink as Results card labels */
+        [data-testid="stMain"] [data-testid="stWidgetLabel"] p {
+            color: #334E68 !important;
+            font-weight: 700 !important;
+            font-size: 0.88rem !important;
+            margin-bottom: 0.38rem !important;
+        }
+
+        /* Keep the editable control itself visually quiet inside the card */
+        [data-testid="stMain"] [data-testid="stTextInput"] input,
+        [data-testid="stMain"] [data-testid="stNumberInput"] input,
+        [data-testid="stMain"] [data-testid="stDateInput"] input,
+        [data-testid="stMain"] [data-testid="stTextArea"] textarea,
+        [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+            background: #F9FBFC !important;
+            color: #263746 !important;
+            border: 1px solid #D8E2E9 !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+        }
+
+        /* Numeric steppers and date icon match the Euro-Argo blue accent */
+        [data-testid="stMain"] [data-testid="stNumberInput"] button,
+        [data-testid="stMain"] [data-testid="stDateInput"] button {
+            background: #EAF4F8 !important;
+            color: #006F9D !important;
+            border: 1px solid #C9DFE9 !important;
+            box-shadow: none !important;
+        }
+
+        /* Preserve comfortable spacing between the input cards */
+        [data-testid="stMain"] [data-testid="stHorizontalBlock"] {
+            gap: 1rem !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
     st.markdown(
         """
         <div style="background:#EAF4F8;border:1px solid #C9DFE9;
