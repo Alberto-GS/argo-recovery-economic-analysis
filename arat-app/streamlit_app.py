@@ -1,11 +1,19 @@
+from datetime import date
+
 import streamlit as st
 
+# ============================================================
+# PAGE CONFIGURATION
+# ============================================================
 st.set_page_config(
     page_title="ARAT | Argo Recovery Assessment Tool",
     page_icon="🌊",
     layout="wide"
 )
 
+# ============================================================
+# HEADER AND NAVIGATION
+# ============================================================
 st.title("🌊 ARAT")
 st.subheader("Argo Recovery Assessment Tool")
 
@@ -15,23 +23,49 @@ page = st.sidebar.radio(
     ["Assessment", "Results", "Methodology", "Parameters & Reference Data"]
 )
 
+# ============================================================
+# ASSESSMENT
+# ============================================================
 if page == "Assessment":
+
+    st.info(
+        "Example assessment values are preloaded from the ARAT v1.0 "
+        "spreadsheet. Review and modify them to assess another recovered float."
+    )
+
     # FLOAT IDENTIFICATION
     st.header("Float Identification")
     st.caption("Basic information about the recovered Argo float.")
 
     col1, col2 = st.columns(2)
+
     with col1:
-        float_id = st.text_input("Float ID")
-        recovery_date = st.date_input("Recovery Date")
-        recovery_location = st.text_input("Recovery Location")
-        technical_status = st.text_input("Current Technical Status")
+        float_id = st.text_input("Float ID", value="6901249")
+        recovery_date = st.date_input(
+            "Recovery Date",
+            value=date(2022, 7, 20)
+        )
+        recovery_location = st.text_input(
+            "Recovery Location",
+            value="North Atlantic Ocean"
+        )
+        technical_status = st.text_input(
+            "Current Technical Status",
+            value="Operational with minor issues"
+        )
+
     with col2:
         replacement_cost = st.number_input(
-            "Current Replacement Cost (€)", min_value=0.0, step=100.0
+            "Current Replacement Cost (€)",
+            min_value=0.0,
+            value=50000.0,
+            step=100.0
         )
         purchase_price = st.number_input(
-            "Purchase Price Back Then (€)", min_value=0.0, step=100.0
+            "Purchase Price Back Then (€)",
+            min_value=0.0,
+            value=30000.0,
+            step=100.0
         )
 
     st.divider()
@@ -41,15 +75,29 @@ if page == "Assessment":
     st.caption("Operational lifetime and mission capacity.")
 
     col1, col2, col3 = st.columns(3)
+
     with col1:
-        age = st.number_input("Age (years)", min_value=0.0, step=0.1)
+        age = st.number_input(
+            "Age (years)",
+            min_value=0.0,
+            value=3.0,
+            step=0.1
+        )
+
     with col2:
         useful_life = st.number_input(
-            "Estimated Useful Life (years)", min_value=0.1, step=0.1
+            "Estimated Useful Life (years)",
+            min_value=0.1,
+            value=4.77,
+            step=0.1
         )
+
     with col3:
         operational_capacity = st.number_input(
-            "Expected Operational Capacity (cycles)", min_value=1, step=1
+            "Expected Operational Capacity (cycles)",
+            min_value=1,
+            value=300,
+            step=1
         )
 
     st.divider()
@@ -59,19 +107,30 @@ if page == "Assessment":
     st.caption("Operational record and mission characteristics.")
 
     col1, col2 = st.columns(2)
+
     with col1:
         maximum_profile_depth = st.number_input(
-            "Maximum Profile Depth (m)", min_value=0, step=100
+            "Maximum Profile Depth (m)",
+            min_value=0,
+            value=2000,
+            step=100
         )
         completed_cycles = st.number_input(
-            "Completed Cycles", min_value=0, step=1
+            "Completed Cycles",
+            min_value=0,
+            value=20,
+            step=1
         )
-        mission_type = st.text_input("Mission Type")
+        mission_type = st.text_input("Mission Type", value="BGC")
+
     with col2:
         maximum_depth = st.number_input(
-            "Maximum Depth (m)", min_value=0, step=100
+            "Maximum Depth (m)",
+            min_value=0,
+            value=2000,
+            step=100
         )
-        known_anomalies = st.text_area("Known Anomalies")
+        known_anomalies = st.text_area("Known Anomalies", value="None")
 
     st.divider()
 
@@ -93,39 +152,57 @@ if page == "Assessment":
     }
 
     col1, col2 = st.columns(2)
+
     with col1:
         hull_score = st.selectbox(
-            "Hull / Pressure Case", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Hull / Pressure Case",
+            options=score_options,
+            index=3,
+            format_func=lambda score: score_labels[score]
         )
         buoyancy_score = st.selectbox(
-            "Buoyancy System", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Buoyancy System",
+            options=score_options,
+            index=5,
+            format_func=lambda score: score_labels[score]
         )
         hydraulics_score = st.selectbox(
-            "Hydraulics", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Hydraulics",
+            options=score_options,
+            index=5,
+            format_func=lambda score: score_labels[score]
         )
         battery_score = st.selectbox(
-            "Battery System", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Battery System",
+            options=score_options,
+            index=5,
+            format_func=lambda score: score_labels[score]
         )
+
     with col2:
         telemetry_score = st.selectbox(
-            "Telemetry & Electronics", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Telemetry & Electronics",
+            options=score_options,
+            index=3,
+            format_func=lambda score: score_labels[score]
         )
         ctd_score = st.selectbox(
-            "CTD Sensor", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "CTD Sensor",
+            options=score_options,
+            index=5,
+            format_func=lambda score: score_labels[score]
         )
         bgc_score = st.selectbox(
-            "BGC Sensors", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "BGC Sensors",
+            options=score_options,
+            index=5,
+            format_func=lambda score: score_labels[score]
         )
         documentation_score = st.selectbox(
-            "Documentation & Traceability", score_options, index=None,
-            placeholder="Select score", format_func=lambda x: score_labels[x]
+            "Documentation & Traceability",
+            options=score_options,
+            index=3,
+            format_func=lambda score: score_labels[score]
         )
 
     # RFVI CALCULATION
@@ -142,22 +219,21 @@ if page == "Assessment":
         bgc_score,
     ]
 
-    # Weights copied from the Parameters sheet in ARAT_v1.0.
+    # Weights from ARAT v1.0 Parameters sheet (sum = 0.90).
     subsystem_weights = [0.20, 0.10, 0.10, 0.10, 0.15, 0.15, 0.10]
 
-    if all(score is not None for score in subsystem_scores):
-        weighted_score = sum(
-            score * weight
-            for score, weight in zip(subsystem_scores, subsystem_weights)
-        )
-        rfvi = (weighted_score / sum(subsystem_weights)) / 5 * 100
-        st.metric("RFVI", f"{rfvi:.2f}%")
-        st.caption(
-            "Calculated from the seven technical subsystems only. "
-            "Documentation & Traceability is excluded."
-        )
-    else:
-        st.info("Select a score for all seven technical subsystems to calculate the RFVI.")
+    weighted_score = sum(
+        score * weight
+        for score, weight in zip(subsystem_scores, subsystem_weights)
+    )
+    rfvi = (weighted_score / sum(subsystem_weights)) / 5 * 100
+
+    st.metric("RFVI", f"{rfvi:.2f}%")
+    st.caption(
+        "Calculated from the seven technical subsystems only. "
+        "Documentation & Traceability is retained as a qualitative assessment "
+        "and does not contribute to the RFVI."
+    )
 
     st.divider()
 
@@ -166,31 +242,29 @@ if page == "Assessment":
     st.caption("Assess the availability and feasibility of restoring the float.")
 
     col1, col2 = st.columns(2)
+
     with col1:
         manufacturer_support = st.selectbox(
             "Manufacturer Support",
-            ["Full", "Limited", "None"],
-            index=None,
-            placeholder="Select option"
+            options=["Full", "Limited", "None"],
+            index=2
         )
         calibration_available = st.selectbox(
             "Calibration Available",
-            ["Yes", "Limited", "No"],
-            index=None,
-            placeholder="Select option"
+            options=["Yes", "Limited", "No"],
+            index=0
         )
+
     with col2:
         spare_parts_available = st.selectbox(
             "Spare Parts Available",
-            ["Yes", "Partial", "No"],
-            index=None,
-            placeholder="Select option"
+            options=["Yes", "Partial", "No"],
+            index=0
         )
         repair_feasibility = st.selectbox(
             "Repair Feasibility",
-            ["High", "Medium", "Low"],
-            index=None,
-            placeholder="Select option"
+            options=["High", "Medium", "Low"],
+            index=1
         )
 
 elif page == "Results":
