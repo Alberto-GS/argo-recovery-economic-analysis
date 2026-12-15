@@ -2028,6 +2028,87 @@ st.markdown(
         stroke: #006F9D !important;
     }
 
+    /* =========================================================
+       FINAL ASSESSMENT CONTROL BORDER FIX
+       Current Streamlit builds use React-Aria wrappers for inputs.
+       Style the actual rendered input and its immediate wrapper.
+       ========================================================= */
+
+    /* Text and date inputs: the HTML input itself draws the visible border. */
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextArea"] textarea {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-top-color: #C9DFE9 !important;
+        border-right-color: #C9DFE9 !important;
+        border-bottom-color: #C9DFE9 !important;
+        border-left-color: #C9DFE9 !important;
+        border-radius: 8px !important;
+        outline: none !important;
+        box-shadow: none !important;
+        color-scheme: light !important;
+    }
+
+    /* Number input: the React-Aria container, not the input, owns the border. */
+    [data-testid="stMain"] [data-testid="stNumberInputContainer"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #C9DFE9 !important;
+        border-top-color: #C9DFE9 !important;
+        border-right-color: #C9DFE9 !important;
+        border-bottom-color: #C9DFE9 !important;
+        border-left-color: #C9DFE9 !important;
+        border-radius: 8px !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInputContainer"] input,
+    [data-testid="stMain"] [data-testid="stNumberInputField"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #263746 !important;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Select boxes: keep the complete control, including its arrow area, light. */
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [role="combobox"],
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-top-color: #C9DFE9 !important;
+        border-right-color: #C9DFE9 !important;
+        border-bottom-color: #C9DFE9 !important;
+        border-left-color: #C9DFE9 !important;
+        border-radius: 8px !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stSelectbox"] svg,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] svg {
+        color: #006F9D !important;
+        fill: #006F9D !important;
+    }
+
+    /* A subtle blue border is used only while a field is focused. */
+    [data-testid="stMain"] [data-testid="stTextInput"] input:focus,
+    [data-testid="stMain"] [data-testid="stDateInput"] input:focus,
+    [data-testid="stMain"] [data-testid="stTextArea"] textarea:focus,
+    [data-testid="stMain"] [data-testid="stNumberInputContainer"]:focus-within,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"]:focus-within {
+        border-color: #006F9D !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+    }
+
     /* Improve contrast of Streamlit help tooltips (the small info squares). */
     [role="tooltip"],
     [data-testid="stTooltipContent"],
