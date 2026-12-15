@@ -417,6 +417,33 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
   opacity:1 !important;
 }
 
+/* Exact collapsed-state control (confirmed in browser inspector).
+   Streamlit renders this as stExpandSidebarButton with a Material Symbols span. */
+[data-testid="stExpandSidebarButton"] {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#123047 !important;
+  background-color:#123047 !important;
+  color:#FEC91D !important;
+  border:1px solid #006F9D !important;
+  border-radius:8px !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  box-shadow:0 2px 6px rgba(16,42,67,.18) !important;
+}
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"],
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] * {
+  color:#FEC91D !important;
+  -webkit-text-fill-color:#FEC91D !important;
+  fill:#FEC91D !important;
+  opacity:1 !important;
+}
+[data-testid="stExpandSidebarButton"] span {
+  color:#FEC91D !important;
+  -webkit-text-fill-color:#FEC91D !important;
+}
+
 /* Footer */
 .arat-brand-accent {height:4px;width:76px;background:#FEC91D;border-radius:4px;margin:.25rem 0 1.1rem;}
 .arat-footer {display:flex;align-items:center;justify-content:space-between;gap:2rem;border-top:1px solid #D8E2E9;padding:1.4rem 0 .5rem;margin-top:3rem;background:#FFFFFF;}
