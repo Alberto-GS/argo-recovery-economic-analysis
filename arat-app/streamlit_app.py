@@ -565,7 +565,138 @@ elif page == "Results":
 
 elif page == "Methodology":
     st.header("Methodology")
-    st.info("Methodology content will be added in a later step.")
+    st.caption(
+        "This section presents the definitions and decision logic documented "
+        "in the ARAT v1.0 workbook."
+    )
+
+    st.subheader("1. Residual Functional Value Index (RFVI)")
+    st.markdown(
+        "Measures the overall functional condition of the recovered float based "
+        "on the assessment of its seven technical subsystems. The RFVI is "
+        "calculated as a weighted average of their assessment scores (0–5), "
+        "with each subsystem assigned a predefined weight according to its "
+        "relative importance. The result is normalised to a 0–100 scale, where "
+        "100 represents a fully functional float. **Documentation & Traceability "
+        "does not contribute to the RFVI** and is retained solely as a qualitative "
+        "assessment of the availability of ownership, deployment, technical and "
+        "logistical records."
+    )
+
+    st.divider()
+    st.subheader("2. Residual Usage Factor (RUF)")
+    st.markdown(
+        "Estimates the remaining operational usability of the float based on its "
+        "age and completed profiling cycles. The two parameters are combined to "
+        "produce a 0–100 index, where higher values indicate greater remaining "
+        "operational usability."
+    )
+
+    st.divider()
+    st.subheader("3. Refurbishment Feasibility Factor (RFF)")
+    st.markdown(
+        "Measures refurbishment feasibility based on four criteria: manufacturer "
+        "support, calibration availability, spare-parts availability and repair "
+        "feasibility. Each categorical response is assigned a predefined "
+        "numerical value, and the average is normalised to a 0–100 scale. Higher "
+        "values indicate greater refurbishment feasibility."
+    )
+
+    st.divider()
+    st.subheader("4. Residual Technical Value (€)")
+    st.markdown(
+        "Estimates the remaining technical value of the recovered float based "
+        "on its condition, usability and refurbishment potential. The value is "
+        "calculated by combining the Current Replacement Cost with the three "
+        "assessment indices:"
+    )
+    st.latex(
+        r"\text{Residual Technical Value} = "
+        r"\text{Replacement Cost} \times \text{RFVI} "
+        r"\times \text{RUF} \times \text{RFF}"
+    )
+    st.markdown(
+        "RFVI, RUF and RFF are expressed as fractions of 100. This produces a "
+        "value that decreases when the float has poorer technical condition, "
+        "greater operational wear, or lower refurbishment feasibility."
+    )
+
+    st.divider()
+    st.subheader("5. Recommended Recovery Pathway")
+    st.markdown(
+        "Provides an automatic recommendation for the future management of the "
+        "recovered float. The pathway is determined through a simple decision "
+        "rule based on the seven technical subsystem scores (excluding "
+        "Documentation & Traceability) and the feasibility of refurbishment."
+    )
+    st.markdown(
+        "- **Redeploy:** all seven technical subsystem scores are ≥3.\n"
+        "- **Refurbish:** one or more technical subsystem scores are below 3, "
+        "but refurbishment remains feasible.\n"
+        "- **Retire:** refurbishment is not considered feasible."
+    )
+    st.markdown(
+        "**Documentation & Traceability** is retained as a qualitative "
+        "assessment only and does not affect the automatic pathway recommendation."
+    )
+    st.info(
+        "This output is intended as a decision-support recommendation, rather "
+        "than a substitute for expert technical assessment."
+    )
+    st.markdown(
+        "**Refurbishment feasibility criteria:** refurbishment is considered "
+        "feasible when the float cannot be directly redeployed but none of the "
+        "critical refurbishment criteria indicates a critical constraint: "
+        "manufacturer support must not be “None”, calibration must be available "
+        "or limited, spare parts must be available or partially available, and "
+        "repair feasibility must not be “Low”."
+    )
+
+    st.divider()
+    st.subheader("6. Book Value (€)")
+    st.markdown(
+        "Book Value provides a transparent and traceable reference value for "
+        "customs valuation where import duties or taxes are applicable. Returned "
+        "Goods relief may apply where the relevant customs conditions are "
+        "fulfilled. The Book Value is calculated using an exponential "
+        "depreciation model, based on the original purchase price, residual "
+        "value, estimated useful life and current age of the float. This provides "
+        "institutions with a traceable and methodologically justified value to "
+        "declare to customs authorities, rather than relying on an arbitrary "
+        "estimation of the recovered float's value. The calculated Book Value "
+        "therefore provides a documented basis for customs valuation, while its "
+        "final acceptance remains subject to the applicable customs rules and "
+        "the competent customs authority."
+    )
+    st.latex(
+        r"V_t = V_0 \left(\frac{V_r}{V_0}\right)^{t/T}"
+    )
+
+    st.divider()
+    st.subheader("7. Operational Use Assumption")
+    st.markdown(
+        "ARAT intentionally uses completed profiles as a simplified proxy for "
+        "cumulative operational use. Although profiling depth influences the "
+        "energy consumption and mechanical stress associated with each cycle, "
+        "incorporating depth-dependent energy budgets would require a platform- "
+        "and mission-specific model beyond the scope of the current "
+        "technical-economic assessment."
+    )
+
+    st.divider()
+    st.subheader("8. Customs & Import Assessment")
+    st.markdown(
+        "The ARAT v1.0 Assessment sheet defines the Applicable Tax Rate as an "
+        "estimated effective tax rate applicable to the specific import case, "
+        "based on the relevant national customs and tax rules. It is not a "
+        "universal EU rate and may include applicable import duties and taxes."
+    )
+    st.markdown(
+        "Estimated Import Charges are calculated from Book Value and the "
+        "Applicable Tax Rate. This is an indicative estimate and may vary "
+        "according to the applicable customs valuation, national rules and any "
+        "exemptions or reliefs."
+    )
 
 elif page == "Parameters & Reference Data":
     st.header("Parameters & Reference Data")
