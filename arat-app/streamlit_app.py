@@ -237,24 +237,11 @@ p,label,.stCaption {color:var(--arat-ink);}
   background:#DCECF3 !important;color:#004F73 !important;border-color:#006F9D !important;
 }
 
-/* Date picker popover is rendered outside the widget in a portal. */
-[data-baseweb="popover"],[data-baseweb="calendar"],[data-testid*="DatePicker"],[data-testid*="datepicker"] {color-scheme:light !important;}
-[data-baseweb="popover"] [data-baseweb="calendar"],[data-baseweb="calendar"],[data-testid*="DatePicker"] {
-  background:#FFFFFF !important;background-color:#FFFFFF !important;color:#263746 !important;
-  border:1px solid #D8E2E9 !important;border-radius:10px !important;
-  box-shadow:0 8px 24px rgba(16,42,67,.16) !important;
-}
-[data-baseweb="calendar"] *,[data-testid*="DatePicker"] * {color-scheme:light !important;}
-[data-baseweb="calendar"] button,[data-testid*="DatePicker"] button {
-  background:#FFFFFF !important;color:#263746 !important;border-color:transparent !important;box-shadow:none !important;
-}
-[data-baseweb="calendar"] button:hover,[data-testid*="DatePicker"] button:hover {background:#EAF4F8 !important;color:#006F9D !important;}
-[data-baseweb="calendar"] [aria-selected="true"],[data-testid*="DatePicker"] [aria-selected="true"] {background:#006F9D !important;color:#FFFFFF !important;}
-
-
 /* ============================================================
    RECOVERY DATE — typography and React-Aria calendar palette
-   The calendar is rendered in a portal, outside stMain.
+   Streamlit renders this calendar in #stFloatingOverlayPortal.
+   The popup uses role="application", and the selected day uses
+   data-selected="true" (not the older BaseWeb selectors).
    ============================================================ */
 
 /* Keep every date segment visually consistent with the other inputs. */
@@ -269,65 +256,54 @@ p,label,.stCaption {color:var(--arat-ink);}
   letter-spacing:normal !important;
 }
 
-/* React-Aria renders the calendar in a portal; style that popup directly. */
-.react-aria-Popover:has(.react-aria-Calendar),
-.react-aria-Popover:has([role="grid"]),
-[role="dialog"]:has(.react-aria-Calendar),
-[role="dialog"]:has([role="grid"]) {
+/* Calendar popup: the inspected Streamlit build places it in the
+   floating portal and exposes the calendar container as role=application. */
+#stFloatingOverlayPortal [role="application"] {
   background:#123047 !important;
   background-color:#123047 !important;
   color:#FFFFFF !important;
-  border:1px solid #31566D !important;
+  border:1px solid #D8E2E9 !important;
   border-radius:10px !important;
   box-shadow:0 8px 24px rgba(16,42,67,.22) !important;
   color-scheme:dark !important;
-}
-
-/* Calendar headings, weekday names and date labels. */
-.react-aria-Calendar,
-.react-aria-Calendar *,
-.react-aria-CalendarGrid,
-.react-aria-CalendarGrid *,
-[role="dialog"]:has([role="grid"]) * {
   font-family:'DM Sans',sans-serif !important;
 }
-.react-aria-Calendar,
-.react-aria-Calendar [role="heading"],
-.react-aria-Calendar th,
-.react-aria-Calendar [role="columnheader"],
-[role="dialog"]:has([role="grid"]) [role="heading"],
-[role="dialog"]:has([role="grid"]) [role="columnheader"] {
+
+/* Apply ARAT typography and readable text to the whole calendar. */
+#stFloatingOverlayPortal [role="application"] *,
+#stFloatingOverlayPortal [role="application"] *::before,
+#stFloatingOverlayPortal [role="application"] *::after {
+  font-family:'DM Sans',sans-serif !important;
+  color-scheme:dark !important;
+}
+
+/* Month/year headings, weekday names and ordinary date numbers. */
+#stFloatingOverlayPortal [role="application"] [role="heading"],
+#stFloatingOverlayPortal [role="application"] [role="columnheader"],
+#stFloatingOverlayPortal [role="application"] th,
+#stFloatingOverlayPortal [role="application"] [role="gridcell"] {
   color:#FFFFFF !important;
 }
 
-/* Month/year navigation controls and day cells. */
-.react-aria-Calendar button,
-.react-aria-Calendar [role="button"],
-.react-aria-CalendarGrid button,
-[role="dialog"]:has([role="grid"]) button,
-[role="dialog"]:has([role="grid"]) [role="button"],
-[role="dialog"]:has([role="grid"]) [role="gridcell"] {
+/* Month/year navigation and day controls. */
+#stFloatingOverlayPortal [role="application"] button,
+#stFloatingOverlayPortal [role="application"] [role="button"] {
   background:transparent !important;
   color:#FFFFFF !important;
   border-color:transparent !important;
   box-shadow:none !important;
   font-family:'DM Sans',sans-serif !important;
 }
-.react-aria-Calendar button:hover,
-.react-aria-Calendar [role="button"]:hover,
-.react-aria-CalendarGrid button:hover,
-[role="dialog"]:has([role="grid"]) button:hover,
-[role="dialog"]:has([role="grid"]) [role="button"]:hover {
+
+#stFloatingOverlayPortal [role="application"] button:hover,
+#stFloatingOverlayPortal [role="application"] [role="button"]:hover {
   background:#006F9D !important;
   color:#FFFFFF !important;
 }
 
-/* Selected date: ARAT yellow instead of the default red. */
-.react-aria-Calendar [aria-selected="true"],
-.react-aria-Calendar [data-selected="true"],
-.react-aria-CalendarGrid [aria-selected="true"],
-[role="dialog"]:has([role="grid"]) [aria-selected="true"],
-[role="dialog"]:has([role="grid"]) [data-selected="true"] {
+/* Selected date: ARAT yellow with navy text, replacing Streamlit red. */
+#stFloatingOverlayPortal [role="application"] [data-selected="true"],
+#stFloatingOverlayPortal [role="application"] [aria-selected="true"] {
   background:#FEC91D !important;
   background-color:#FEC91D !important;
   color:#123047 !important;
@@ -337,10 +313,10 @@ p,label,.stCaption {color:var(--arat-ink);}
 }
 
 /* Dates outside the current month remain subdued but readable. */
-.react-aria-Calendar [data-outside-month="true"],
-[role="dialog"]:has([role="grid"]) [data-outside-month="true"] {
+#stFloatingOverlayPortal [role="application"] [data-outside-month="true"] {
   color:#9FB4C2 !important;
 }
+
 
 /* Buttons */
 .stButton > button,.stFormSubmitButton > button {border-radius:9px;min-height:2.65rem;font-weight:700;border:1px solid var(--arat-blue);transition:all .15s ease-in-out;}
