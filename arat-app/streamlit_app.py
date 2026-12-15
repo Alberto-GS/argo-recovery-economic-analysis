@@ -1807,163 +1807,95 @@ st.markdown(
 )
 
 
-# Final control styling: use the same light visual language as Results.
-# The selectors target both Streamlit widgets and the BaseWeb elements that
-# actually draw their visible borders.
+# ============================================================
+# CONSOLIDATED CONTROL STYLING — single authoritative override
+# The number-input shell owns the pale-blue border. All nested
+# wrappers and the HTML input are borderless to prevent double outlines.
+# ============================================================
 st.markdown(
     """
     <style>
-    /* White card surrounding each Assessment input */
-    [data-testid="stMain"] [data-testid="stTextInput"],
-    [data-testid="stMain"] [data-testid="stNumberInput"],
-    [data-testid="stMain"] [data-testid="stDateInput"],
-    [data-testid="stMain"] [data-testid="stSelectbox"],
-    [data-testid="stMain"] [data-testid="stTextArea"],
-    [data-testid="stMain"] [data-testid="stMultiSelect"] {
-        background: #FFFFFF !important;
-        border: 1px solid #D8E2E9 !important;
-        border-radius: 12px !important;
-        box-shadow: 0 2px 8px rgba(16,42,67,0.035) !important;
+    :root {
+        --arat-control-border: #C9DFE9;
+        --arat-control-focus: #006F9D;
+        --arat-control-text: #263746;
     }
 
-    /* Text, number and date fields: style the visible BaseWeb shell */
-    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="base-input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="base-input"],
-    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="base-input"],
-    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"],
-    [data-testid="stMain"] [data-testid="stTextInput"] input,
-    [data-testid="stMain"] [data-testid="stNumberInput"] input,
-    [data-testid="stMain"] [data-testid="stDateInput"] input,
-    [data-testid="stMain"] [data-testid="stTextArea"] textarea {
+    /* Number input: one pale-blue outline only */
+    [data-testid="stMain"] [data-testid="stNumberInput"] {
+        --border-color: var(--arat-control-border) !important;
+        --border-color-hover: #9FC9DA !important;
+        --border-color-focus: var(--arat-control-focus) !important;
+    }
+
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] {
         background: #FFFFFF !important;
         background-color: #FFFFFF !important;
-        color: #263746 !important;
-        border: 1px solid #C9DFE9 !important;
+        border: 1px solid var(--arat-control-border) !important;
         border-radius: 8px !important;
+        outline: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+    }
+
+    /* Remove the second, dark outline from every nested BaseWeb element.
+       The outer data-baseweb="input" shell is the only element with a border. */
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] *:not(button) {
+        border: 0 !important;
         outline: 0 !important;
         box-shadow: none !important;
-        color-scheme: light !important;
-        opacity: 1 !important;
     }
 
-    /* Also neutralise borders/backgrounds on nested BaseWeb wrappers */
-    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"] *,
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] *,
-    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"] *,
-    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"] * {
-        color: #263746 !important;
-        color-scheme: light !important;
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] > div,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] > div > div,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] [data-baseweb="base-input"] {
+        border: 0 !important;
+        outline: 0 !important;
         box-shadow: none !important;
+        background: transparent !important;
     }
 
-    /* Dropdowns: target the actual combobox and its visible container */
-    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
-    [data-testid="stMain"] [data-testid="stMultiSelect"] [role="combobox"] {
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] input {
         background: #FFFFFF !important;
         background-color: #FFFFFF !important;
-        color: #263746 !important;
-        border: 1px solid #C9DFE9 !important;
-        border-radius: 8px !important;
+        color: var(--arat-control-text) !important;
+        border: 0 !important;
         outline: 0 !important;
         box-shadow: none !important;
-        color-scheme: light !important;
-        opacity: 1 !important;
+        -webkit-appearance: textfield !important;
+        appearance: textfield !important;
     }
 
-    /* Blue focus indication instead of a dark/black outline */
-    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within,
-    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
-    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within,
-    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within,
-    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within {
-        border-color: #006F9D !important;
+    /* Neutralise pseudo-elements sometimes used by BaseWeb for outlines. */
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"]::before,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"]::after,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] > div::before,
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] > div::after {
+        border: 0 !important;
         outline: 0 !important;
-        box-shadow: 0 0 0 2px rgba(0,111,157,0.14) !important;
+        box-shadow: none !important;
     }
 
-    /* Number steppers and calendar button */
-    [data-testid="stMain"] [data-testid="stNumberInput"] button,
-    [data-testid="stMain"] [data-testid="stDateInput"] button {
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within {
+        border: 1px solid var(--arat-control-focus) !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+    }
+
+    /* Keep number steppers separate from the input shell. */
+    [data-testid="stMain"] [data-testid="stNumberInput"] button {
         background: #EAF4F8 !important;
         background-color: #EAF4F8 !important;
         color: #006F9D !important;
-        border: 1px solid #C9DFE9 !important;
+        border: 1px solid var(--arat-control-border) !important;
         box-shadow: none !important;
     }
-    [data-testid="stMain"] [data-testid="stNumberInput"] button:hover,
-    [data-testid="stMain"] [data-testid="stDateInput"] button:hover {
+    [data-testid="stMain"] [data-testid="stNumberInput"] button:hover {
         background: #DCECF3 !important;
         color: #004F73 !important;
         border-color: #006F9D !important;
     }
 
-    /* Consistent labels */
-    [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-    [data-testid="stMain"] [data-testid="stWidgetLabel"] p {
-        color: #334E68 !important;
-        opacity: 1 !important;
-        font-weight: 700 !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# Final Parameters controls override: remove dark native borders and ensure
-# primary form actions use white text on Euro-Argo blue.
-st.markdown(
-    """
-    <style>
-    /* Parameters number inputs: the visible border belongs to the BaseWeb shell. */
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="base-input"] {
-        background: #FFFFFF !important;
-        background-color: #FFFFFF !important;
-        border: 1px solid #C9DFE9 !important;
-        border-radius: 8px !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-    [data-testid="stMain"] [data-testid="stNumberInput"] input {
-        background: #FFFFFF !important;
-        background-color: #FFFFFF !important;
-        color: #263746 !important;
-        border: 0 !important;
-        outline: none !important;
-        box-shadow: none !important;
-        -webkit-appearance: none !important;
-        appearance: textfield !important;
-    }
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::before,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::after,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::before,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::after {
-        border-color: #C9DFE9 !important;
-        box-shadow: none !important;
-    }
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]:focus-within {
-        border-color: #006F9D !important;
-        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
-    }
-    [data-testid="stMain"] [data-testid="stNumberInput"] button {
-        background: #EAF4F8 !important;
-        background-color: #EAF4F8 !important;
-        color: #006F9D !important;
-        border: 1px solid #C9DFE9 !important;
-        box-shadow: none !important;
-    }
-
-    /* Primary action buttons, including the Parameters form submit button. */
+    /* Keep primary parameter action readable. */
     [data-testid="stMain"] [data-testid="stFormSubmitButton"] button,
     [data-testid="stMain"] .stFormSubmitButton button,
     [data-testid="stMain"] button[kind="primary"] {
@@ -1989,36 +1921,75 @@ st.markdown(
         color: #FFFFFF !important;
         border-color: #00577D !important;
     }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
 
-# Targeted fix based on Firefox DevTools inspection (15 Dec 2026).
-# The dark surface and border were computed on the element carrying
-# data-testid="stNumberInputContainer", not on the input element itself.
-st.markdown(
-    """
-    <style>
-    [data-testid="stNumberInputContainer"] {
-        background-color: #FFFFFF !important;
+    /* Assessment: consistent light styling for text, date and select controls. */
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
         background: #FFFFFF !important;
-        border: 1px solid #C9DFE9 !important;
-        border-color: #C9DFE9 !important;
-        border-radius: 8px !important;
-        box-shadow: none !important;
-    }
-    [data-testid="stNumberInputContainer"] > input,
-    [data-testid="stNumberInputContainer"] input[data-testid="stNumberInputField"] {
         background-color: #FFFFFF !important;
-        color: #263746 !important;
-        border: 0 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-radius: 8px !important;
         box-shadow: none !important;
         outline: none !important;
     }
-    [data-testid="stNumberInputContainer"]:focus-within {
-        border-color: #006F9D !important;
+
+    /* Text and date input internals must not draw a second dark border. */
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="base-input"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+    }
+
+    /* Date picker calendar button: pale background and blue icon. */
+    [data-testid="stMain"] [data-testid="stDateInput"] button {
+        background: #EAF4F8 !important;
+        background-color: #EAF4F8 !important;
+        color: #006F9D !important;
+        border: 0 !important;
+        border-left: 1px solid #C9DFE9 !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stDateInput"] button:hover {
+        background: #DCECF3 !important;
+        color: #004F73 !important;
+    }
+
+    /* Selectbox: keep the complete control light, including the arrow area. */
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border-color: #C9DFE9 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div {
+        border: 0 !important;
+    }
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+        color: #006F9D !important;
+        fill: #006F9D !important;
+    }
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] span {
+        color: #263746 !important;
+    }
+
+    /* Consistent blue focus state for all three control types. */
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+        border: 1px solid #006F9D !important;
         box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
     }
     </style>
