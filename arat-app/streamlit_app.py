@@ -30,6 +30,7 @@ page = st.sidebar.radio(
 # ASSESSMENT
 if page == "Assessment":
 
+    # FLOAT IDENTIFICATION
     st.header("Float Identification")
     st.caption("Basic information about the recovered Argo float.")
 
@@ -55,6 +56,7 @@ if page == "Assessment":
 
     st.divider()
 
+    # OPERATION INFORMATION
     st.header("Operation Information")
     st.caption("Operational lifetime and mission capacity.")
 
@@ -83,6 +85,7 @@ if page == "Assessment":
 
     st.divider()
 
+    # OPERATIONAL HISTORY
     st.header("Operational History")
     st.caption("Operational record and mission characteristics.")
 
@@ -94,34 +97,4 @@ if page == "Assessment":
             min_value=0,
             step=100
         )
-
-        completed_cycles = st.number_input(
-            "Completed Cycles",
-            min_value=0,
-            step=1
-        )
-
-        mission_type = st.text_input("Mission Type")
-
-    with col2:
-        maximum_depth = st.number_input(
-            "Maximum Depth (m)",
-            min_value=0,
-            step=100
-        )
-
-        known_anomalies = st.text_area("Known Anomalies")
-
-# PLACEHOLDER PAGES
-elif page == "Results":
-    st.header("Results")
-    st.info("Results will be developed in a later step.")
-
-elif page == "Methodology":
-    st.header("Methodology")
-    st.info("Methodology content will be added in a later step.")
-
-elif page == "Parameters & Reference Data":
-    st.header("Parameters & Reference Data")
-    st.info("Reference parameters will be added in a later step.")
 
