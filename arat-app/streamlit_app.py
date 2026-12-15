@@ -328,6 +328,51 @@ if page == "Assessment":
         "defined in ARAT v1.0."
     )
 
+    # RECOMMENDED RECOVERY PATHWAY
+    st.divider()
+    st.header("Recommended Recovery Pathway")
+
+    technical_subsystem_scores = [
+        hull_score,
+        buoyancy_score,
+        hydraulics_score,
+        battery_score,
+        telemetry_score,
+        ctd_score,
+        bgc_score,
+    ]
+
+    # Documentation & Traceability is intentionally excluded.
+    if min(technical_subsystem_scores) >= 3:
+        recovery_pathway = "Redeploy"
+        pathway_explanation = (
+            "All seven technical subsystem scores are equal to or above 3."
+        )
+    elif (
+        manufacturer_support == "None"
+        or calibration_available == "No"
+        or spare_parts_available == "No"
+        or repair_feasibility == "Low"
+    ):
+        recovery_pathway = "Retire"
+        pathway_explanation = (
+            "At least one technical subsystem score is below 3, and "
+            "refurbishment is not considered viable under the ARAT v1.0 criteria."
+        )
+    else:
+        recovery_pathway = "Refurbish"
+        pathway_explanation = (
+            "At least one technical subsystem score is below 3, but "
+            "refurbishment remains viable under the ARAT v1.0 criteria."
+        )
+
+    st.metric("Recommended Recovery Pathway", recovery_pathway)
+    st.caption(pathway_explanation)
+    st.caption(
+        "The decision uses only the seven technical subsystem scores. "
+        "Documentation & Traceability is excluded from the minimum-score condition."
+    )
+
 elif page == "Results":
     st.header("Results")
     st.info("Results will be developed in a later step.")
