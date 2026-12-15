@@ -1993,3 +1993,35 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# Targeted fix based on Firefox DevTools inspection (15 Dec 2026).
+# The dark surface and border were computed on the element carrying
+# data-testid="stNumberInputContainer", not on the input element itself.
+st.markdown(
+    """
+    <style>
+    [data-testid="stNumberInputContainer"] {
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        border: 1px solid #C9DFE9 !important;
+        border-color: #C9DFE9 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stNumberInputContainer"] > input,
+    [data-testid="stNumberInputContainer"] input[data-testid="stNumberInputField"] {
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    [data-testid="stNumberInputContainer"]:focus-within {
+        border-color: #006F9D !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
