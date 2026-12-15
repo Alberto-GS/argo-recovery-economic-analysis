@@ -419,10 +419,38 @@ if page == "Assessment":
             "Residual Value is currently calculated as 1% of the original "
             "purchase price, reproducing the formula in ARAT v1.0 (cell B13)."
         )
+
+        # CUSTOMS AND IMPORT ASSESSMENT
+        st.divider()
+        st.header("Customs & Import Assessment")
+        st.caption(
+            "Estimate import charges using the applicable tax rate for the "
+            "specific import case. The default rate reproduces ARAT v1.0."
+        )
+
+        applicable_tax_rate = st.number_input(
+            "Applicable Tax Rate (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=20.0,
+            step=0.5
+        )
+
+        estimated_import_charges = book_value * (applicable_tax_rate / 100)
+
+        st.metric(
+            "Estimated Import Charges",
+            f"€{estimated_import_charges:,.2f}"
+        )
+        st.caption(
+            "Calculated as Book Value × Applicable Tax Rate. "
+            "The 20% default is the value in ARAT v1.0, not a universal "
+            "EU rate. Adjust it to the relevant import case."
+        )
     else:
         st.warning(
-            "Book Value cannot be calculated: Purchase Price and Estimated "
-            "Useful Life must be greater than zero."
+            "Book Value and Estimated Import Charges cannot be calculated: "
+            "Purchase Price and Estimated Useful Life must be greater than zero."
         )
 
 elif page == "Results":
