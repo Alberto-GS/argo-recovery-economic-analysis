@@ -1,100 +1,93 @@
-
-    
-  
-import streamlit as st
-
-# Page configuration
-st.set_page_config(
-    page_title="ARAT | Argo Recovery Assessment Tool",
-    page_icon="🌊",
-    layout="wide"
-)
-
-# Main header
-st.title("🌊 ARAT")
-st.subheader("Argo Recovery Assessment Tool")
-
-# Sidebar navigation
-st.sidebar.title("ARAT Navigation")
-
-page = st.sidebar.radio(
-    "Go to",
-    [
-        "Assessment",
-        "Results",
-        "Methodology",
-        "Parameters & Reference Data"
-    ]
-)
-
-# ASSESSMENT
-if page == "Assessment":
-
-    # FLOAT IDENTIFICATION
-    st.header("Float Identification")
-    st.caption("Basic information about the recovered Argo float.")
+    score_options = [0, 1, 2, 3, 4, 5]
+    score_labels = {
+        0: "0 — Non-functional",
+        1: "1 — Very poor",
+        2: "2 — Poor",
+        3: "3 — Fair",
+        4: "4 — Good",
+        5: "5 — Fully functional"
+    }
 
     col1, col2 = st.columns(2)
 
     with col1:
-        float_id = st.text_input("Float ID")
-        recovery_date = st.date_input("Recovery Date")
-        recovery_location = st.text_input("Recovery Location")
-        technical_status = st.text_input("Current Technical Status")
+        hull_score = st.selectbox(
+            "Hull / Pressure Case",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
+        )
+
+        buoyancy_score = st.selectbox(
+            "Buoyancy System",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
+        )
+
+        hydraulics_score = st.selectbox(
+            "Hydraulics",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
+        )
+
+        battery_score = st.selectbox(
+            "Battery System",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
+        )
 
     with col2:
-        replacement_cost = st.number_input(
-            "Current Replacement Cost (€)",
-            min_value=0.0,
-            step=100.0
-        )
-        purchase_price = st.number_input(
-            "Purchase Price Back Then (€)",
-            min_value=0.0,
-            step=100.0
+        telemetry_score = st.selectbox(
+            "Telemetry & Electronics",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
         )
 
-    st.divider()
-
-    # OPERATION INFORMATION
-    st.header("Operation Information")
-    st.caption("Operational lifetime and mission capacity.")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        age = st.number_input(
-            "Age (years)",
-            min_value=0.0,
-            step=0.1
+        ctd_score = st.selectbox(
+            "CTD Sensor",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
         )
 
-    with col2:
-        useful_life = st.number_input(
-            "Estimated Useful Life (years)",
-            min_value=0.1,
-            step=0.1
+        bgc_score = st.selectbox(
+            "BGC Sensors",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
         )
 
-    with col3:
-        operational_capacity = st.number_input(
-            "Expected Operational Capacity (cycles)",
-            min_value=1,
-            step=1
+        documentation_score = st.selectbox(
+            "Documentation & Traceability",
+            options=score_options,
+            index=None,
+            placeholder="Select score",
+            format_func=lambda score: score_labels[score]
         )
 
-    st.divider()
+# ============================================================
+# PLACEHOLDER PAGES
+# ============================================================
+elif page == "Results":
+    st.header("Results")
+    st.info("Results will be developed in a later step.")
 
-    # OPERATIONAL HISTORY
-    st.header("Operational History")
-    st.caption("Operational record and mission characteristics.")
+elif page == "Methodology":
+    st.header("Methodology")
+    st.info("Methodology content will be added in a later step.")
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        maximum_profile_depth = st.number_input(
-            "Maximum Profile Depth (m)",
-            min_value=0,
-            step=100
-        )
+elif page == "Parameters & Reference Data":
+    st.header("Parameters & Reference Data")
+    st.info("Reference parameters will be added in a later step.")
 
