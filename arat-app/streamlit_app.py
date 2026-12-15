@@ -338,11 +338,49 @@ p,label,.stCaption {color:var(--arat-ink);}
 }
 
 
-/* Buttons */
-.stButton > button,.stFormSubmitButton > button {border-radius:9px;min-height:2.65rem;font-weight:700;border:1px solid var(--arat-blue);transition:all .15s ease-in-out;}
-.stButton > button[kind="primary"],.stFormSubmitButton > button[kind="primary"] {background:#006F9D !important;color:#FFFFFF !important;border-color:#006F9D !important;}
-.stButton > button:hover,.stFormSubmitButton > button:hover {border-color:var(--arat-blue);color:var(--arat-blue);}
-[data-testid="stFormSubmitButton"] button *,[data-testid="stForm"] button[kind="primary"] * {color:#FFFFFF !important;fill:#FFFFFF !important;}
+/* Buttons — ARAT palette. Form submit buttons use the
+   primaryFormSubmit kind in the current Streamlit build. */
+.stButton > button,
+.stFormSubmitButton > button,
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  border-radius:9px;
+  min-height:2.65rem;
+  font-weight:700;
+  border:1px solid var(--arat-blue);
+  transition:all .15s ease-in-out;
+}
+
+/* Primary actions: ARAT yellow with dark navy text. */
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"],
+[data-testid="stBaseButton-primaryFormSubmit"],
+[data-testid="stFormSubmitButton"] button {
+  background:#FEC91D !important;
+  background-color:#FEC91D !important;
+  color:#123047 !important;
+  border-color:#FEC91D !important;
+  box-shadow:none !important;
+}
+
+/* Ensure the button label and any nested icon use navy too. */
+.stButton > button[kind="primary"] *,
+.stFormSubmitButton > button[kind="primary"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] *,
+[data-testid="stFormSubmitButton"] button * {
+  color:#123047 !important;
+  fill:#123047 !important;
+}
+
+/* Hover: slightly deeper yellow, preserving navy contrast. */
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+  background:#E6B400 !important;
+  background-color:#E6B400 !important;
+  color:#123047 !important;
+  border-color:#D6A500 !important;
+}
 
 /* Metrics, alerts and tables */
 [data-testid="stMetric"] {background:#FFFFFF;border:1px solid var(--arat-line);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(16,42,67,.035);}
