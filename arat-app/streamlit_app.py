@@ -77,6 +77,32 @@ p,label,.stCaption {color:var(--arat-ink);}
   border:1px solid #C9DFE9 !important;border-radius:8px !important;
   outline:none !important;box-shadow:none !important;color-scheme:light !important;
 }
+/* Text area: in this Streamlit build the visible dark outline belongs to
+   the outer stTextAreaRootElement wrapper, not only to the textarea itself. */
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  outline:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"] textarea {
+  background:transparent !important;
+  background-color:transparent !important;
+  color:#263746 !important;
+  border:0 !important;
+  border-radius:8px !important;
+  outline:none !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"]:focus-within {
+  border-color:#006F9D !important;
+  box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
+}
+
 /* Date input: the React-Aria field wrapper itself was retaining the dark background. */
 [data-testid="stMain"] [data-testid="stDateInputField"] {
   background:#FFFFFF !important;
