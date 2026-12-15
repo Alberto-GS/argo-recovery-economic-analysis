@@ -46,6 +46,19 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stSidebar"] [data-testid="stRadio"] label {color:#D9E8F0 !important;padding:.35rem .45rem;border-radius:8px;}
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {background:rgba(0,111,157,.34);color:#FFFFFF !important;font-weight:700;}
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {gap:.35rem;}
+/* ARAT navigation radio: yellow selector with a blue centre. */
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input[type="radio"]:checked) > div:first-child {
+  background-color:#FEC91D !important;
+  border-color:#FEC91D !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input[type="radio"]:checked) > div:first-child > div {
+  background-color:#006F9D !important;
+  border-color:#006F9D !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] input[type="radio"] {
+  accent-color:#FEC91D !important;
+}
+
 
 /* Consistent light controls: target both Streamlit widgets and their actual BaseWeb/React-Aria surfaces. */
 [data-testid="stMain"] [data-testid="stTextInput"],
