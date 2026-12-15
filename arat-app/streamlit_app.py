@@ -841,43 +841,6 @@ elif page == "Parameters & Reference Data":
         ("weight_ctd", "CTD Sensor"),
         ("weight_bgc", "BGC Sensors"),
     ]
-    weight_columns = st.columns(2)
-    for index, (key, label) in enumerate(weight_labels):
-        with weight_columns[index % 2]:
-            widget_key = _prepare_parameter_widget(key)
-            updated_value = st.number_input(
-                f"{label} weight",
-                min_value=0.0,
-                max_value=1.0,
-                step=0.01,
-                format="%.2f",
-                key=widget_key,
-                help="Relative weight used by the RFVI calculation."
-            )
-            # Copy the rendered widget value into a non-widget session key on
-            # every run of this page. Streamlit may clean up page-specific
-            # widget keys when navigating away; this durable key survives.
-            st.session_state[key] = updated_value
-
-    current_weight_sum = sum(st.session_state[key] for key, _ in weight_labels)
-    st.metric("Sum of RFVI weights", f"{current_weight_sum:.2f}")
-    st.caption(
-        "The RFVI calculation normalises the weighted score by the sum of the "
-        "weights. Therefore, weights do not have to sum to exactly 1.00; their "
-        "relative proportions determine their influence. The ARAT v1.0 defaults sum to 0.90."
-    )
-
-    st.divider()
-    st.subheader("3. RFF Scoring Mappings")
-    st.caption(
-        "Edit the numerical score assigned to each response. Scores are expressed "
-        "on a 0–1 scale and are averaged to calculate the RFF."
-    )
-    st.warning(
-        "Important: These mappings influence the Refurbishment Feasibility Factor "
-        "and the estimated Residual Technical Value. Set them using documented "
-        "technical and operational criteria, and change them cautiously."
-    )
 
     rff_groups = [
         ("Manufacturer Support", [
@@ -901,23 +864,66 @@ elif page == "Parameters & Reference Data":
             ("rff_repair_low", "Low"),
         ]),
     ]
-    for group_label, mappings in rff_groups:
-        st.markdown(f"**{group_label}**")
-        mapping_columns = st.columns(len(mappings))
-        for column, (key, option_label) in zip(mapping_columns, mappings):
-            with column:
-                widget_key = _prepare_parameter_widget(key)
-                updated_value = st.number_input(
-                    option_label,
+
+    # Initialise temporary form widgets from the last applied parameters.
+    all_parameter_keys = [key for key, _ in weight_labels]
+    all_parameter_keys += [key for _, group in rff_groups for key, _ in group]
+    for key in all_parameter_keys:
+        _prepare_parameter_widget(key)
+
+    # Explicit submission commits the edited values to calculation state.
+    with st.form("arat_parameter_settings_form"):
+        st.markdown("**RFVI subsystem weights**")
+        weight_columns = st.columns(2)
+        for index, (key, label) in enumerate(weight_labels):
+            with weight_columns[index % 2]:
+                st.number_input(
+                    f"{label} weight",
                     min_value=0.0,
                     max_value=1.0,
-                    step=0.05,
+                    step=0.01,
                     format="%.2f",
-                    key=widget_key,
-                    help="Score used in the RFF calculation (0–1)."
+                    key=f"_ui_{key}",
+                    help="Relative weight used by the RFVI calculation."
                 )
-                # Preserve the edited mapping independently of the widget key.
-                st.session_state[key] = updated_value
+
+        st.markdown("**RFF scoring mappings**")
+        for group_label, mappings in rff_groups:
+            st.markdown(f"**{group_label}**")
+            mapping_columns = st.columns(len(mappings))
+            for column, (key, option_label) in zip(mapping_columns, mappings):
+                with column:
+                    st.number_input(
+                        option_label,
+                        min_value=0.0,
+                        max_value=1.0,
+                        step=0.05,
+                        format="%.2f",
+                        key=f"_ui_{key}",
+                        help="Score used in the RFF calculation (0–1)."
+                    )
+
+        apply_parameters = st.form_submit_button(
+            "Apply parameter changes",
+            type="primary",
+            use_container_width=True
+        )
+
+    if apply_parameters:
+        for key in all_parameter_keys:
+            st.session_state[key] = float(st.session_state[f"_ui_{key}"])
+        st.session_state["arat_parameters_applied"] = True
+        st.success("Parameter changes applied. Assessment calculations will use the updated values.")
+        st.rerun()
+
+    current_weight_sum = sum(st.session_state[key] for key, _ in weight_labels)
+    st.metric("Sum of applied RFVI weights", f"{current_weight_sum:.2f}")
+    st.caption(
+        "The RFVI calculation normalises the weighted score by the sum of the "
+        "weights. Therefore, weights do not have to sum to exactly 1.00; their "
+        "relative proportions determine their influence. The ARAT v1.0 defaults sum to 0.90. "
+        "Only values submitted with Apply parameter changes are used in calculations."
+    )
 
     st.divider()
     st.subheader("4. Expected Operational Capacity by Model")
