@@ -401,6 +401,30 @@ if page == "Assessment":
         "This is a technical valuation estimate, not a market price or customs valuation."
     )
 
+    # BOOK VALUE CALCULATION
+    st.divider()
+    st.header("Book Value")
+
+    # ARAT v1.0 cell B13: residual value = 1% of original purchase price.
+    # This reproduces the current workbook formula exactly.
+    residual_value = purchase_price * 0.01
+
+    if useful_life > 0 and purchase_price > 0:
+        book_value = purchase_price * (
+            (residual_value / purchase_price) ** (age / useful_life)
+        )
+        st.metric("Book Value", f"€{book_value:,.2f}")
+        st.caption(
+            "Calculated using the exponential depreciation method. "
+            "Residual Value is currently calculated as 1% of the original "
+            "purchase price, reproducing the formula in ARAT v1.0 (cell B13)."
+        )
+    else:
+        st.warning(
+            "Book Value cannot be calculated: Purchase Price and Estimated "
+            "Useful Life must be greater than zero."
+        )
+
 elif page == "Results":
     st.header("Results")
     st.info("Results will be developed in a later step.")
