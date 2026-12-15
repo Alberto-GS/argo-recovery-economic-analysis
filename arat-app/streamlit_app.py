@@ -55,6 +55,19 @@ for _key, _value in _rff_defaults.items():
     st.session_state.setdefault(_key, _value)
 
 
+def _sync_parameter_state(widget_key, parameter_key):
+    """Copy a page-specific widget value into durable application state."""
+    st.session_state[parameter_key] = st.session_state[widget_key]
+
+
+def _prepare_parameter_widget(parameter_key):
+    """Restore widget state from durable state after page navigation."""
+    widget_key = f"_ui_{parameter_key}"
+    if widget_key not in st.session_state:
+        st.session_state[widget_key] = st.session_state[parameter_key]
+    return widget_key
+
+
 st.sidebar.title("ARAT Navigation")
 page = st.sidebar.radio(
     "Go to",
@@ -831,13 +844,16 @@ elif page == "Parameters & Reference Data":
     weight_columns = st.columns(2)
     for index, (key, label) in enumerate(weight_labels):
         with weight_columns[index % 2]:
+            widget_key = _prepare_parameter_widget(key)
             st.number_input(
                 f"{label} weight",
                 min_value=0.0,
                 max_value=1.0,
                 step=0.01,
                 format="%.2f",
-                key=key,
+                key=widget_key,
+                on_change=_sync_parameter_state,
+                args=(widget_key, key),
                 help="Relative weight used by the RFVI calculation."
             )
 
@@ -888,13 +904,16 @@ elif page == "Parameters & Reference Data":
         mapping_columns = st.columns(len(mappings))
         for column, (key, option_label) in zip(mapping_columns, mappings):
             with column:
+                widget_key = _prepare_parameter_widget(key)
                 st.number_input(
                     option_label,
                     min_value=0.0,
                     max_value=1.0,
                     step=0.05,
                     format="%.2f",
-                    key=key,
+                    key=widget_key,
+                    on_change=_sync_parameter_state,
+                    args=(widget_key, key),
                     help="Score used in the RFF calculation (0–1)."
                 )
 
