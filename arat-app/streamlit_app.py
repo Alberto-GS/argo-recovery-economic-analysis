@@ -412,6 +412,12 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 # HEADER AND NAVIGATION
 # ============================================================
 st.title("Argo Recovery Assessment Tool (ARAT)")
+st.markdown(
+    "ARAT (Argo Recovery Assessment Tool) is a practical decision-support tool "
+    "that translates the condition of recovered Argo floats into actionable "
+    "recovery, refurbishment and valuation pathways, supporting informed "
+    "decision-making."
+)
 
 # Partner-adjustable residual value defaults (percent of original purchase price).
 # These values persist while the app session remains active.
@@ -1220,6 +1226,22 @@ elif page == "Methodology":
         "Applicable Tax Rate. This is an indicative estimate and may vary "
         "according to the applicable customs valuation, national rules and any "
         "exemptions or reliefs."
+    )
+
+    st.divider()
+    st.subheader("9. Scope and Limitations")
+    st.markdown(
+        "ARAT focuses on the technical assessment and economic valuation of "
+        "recovered Argo floats. It does not estimate transportation, shipping, "
+        "mobilisation or other logistics-related costs, which are highly "
+        "dependent on the recovery location, available transport infrastructure, "
+        "operational arrangements and the circumstances of each recovery."
+    )
+    st.markdown(
+        "These costs should therefore be assessed separately by the relevant "
+        "recovery partners according to their specific operational context. "
+        "ARAT is intended to complement, rather than replace, partner-specific "
+        "logistical and cost assessments."
     )
 
 elif page == "Parameters & Reference Data":
