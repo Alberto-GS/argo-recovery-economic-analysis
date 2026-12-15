@@ -235,6 +235,26 @@ if page == "Assessment":
         "and does not contribute to the RFVI."
     )
 
+    # RUF CALCULATION
+    st.divider()
+    st.header("Residual Usage Factor (RUF)")
+
+    if useful_life > 0 and operational_capacity > 0:
+        ruf = 100 - (
+            (min(age, useful_life) / useful_life) * 50
+            + (min(completed_cycles, operational_capacity) / operational_capacity) * 50
+        )
+        st.metric("RUF", f"{ruf:.2f}%")
+        st.caption(
+            "Calculated from float age relative to estimated useful life "
+            "and completed cycles relative to expected operational capacity."
+        )
+    else:
+        st.warning(
+            "RUF cannot be calculated: useful life and operational capacity "
+            "must be greater than zero."
+        )
+
     st.divider()
 
     # REFURBISHMENT ASSESSMENT
