@@ -50,7 +50,7 @@ st.markdown(
 
     h1, h2, h3, h4 {
         font-family: 'Manrope', sans-serif !important;
-        color: var(--arat-navy) !important;
+        color: var(--arat-blue) !important;
         letter-spacing: -0.025em;
     }
     h1 { font-weight: 800 !important; font-size: 2.15rem !important; }
@@ -153,10 +153,12 @@ st.markdown(
         font-weight: 800;
     }
     [data-testid="stAlert"] {
-        border-radius: 11px;
-        border-width: 1px;
-        background: #EAF3F8 !important;
+        border-radius: 11px !important;
+        border: 1px solid rgba(0,111,157,0.22) !important;
+        border-left: 5px solid #006F9D !important;
+        background: #EAF4F8 !important;
         color: #263746 !important;
+        box-shadow: none !important;
     }
     [data-testid="stAlert"] p,
     [data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
@@ -258,6 +260,77 @@ st.markdown(
         .block-container { padding-left: 1.2rem; padding-right: 1.2rem; }
         h1 { font-size: 1.8rem !important; }
     }
+
+    /* Strong Streamlit/BaseWeb overrides: keep every control in light mode */
+    html, body, .stApp, [data-testid="stAppViewContainer"] {
+        color-scheme: light !important;
+    }
+    [data-testid="stTextInput"] input,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stDateInput"] input,
+    [data-testid="stTextArea"] textarea {
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        color-scheme: light !important;
+    }
+    [data-testid="stDateInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stTextArea"] [data-baseweb="textarea"] {
+        background: #FFFFFF !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stDateInput"] button,
+    [data-testid="stNumberInput"] button {
+        background: #F0F6F9 !important;
+        color: #006F9D !important;
+        border: 1px solid #D2E0E7 !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stDateInput"] button:hover,
+    [data-testid="stNumberInput"] button:hover {
+        background: #DCECF3 !important;
+        color: #004F73 !important;
+        border-color: #006F9D !important;
+    }
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stWidgetLabel"] p {
+        color: #24485D !important;
+    }
+    /* Official blue is used visibly in the main workspace; sidebar stays navy */
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3 {
+        color: #006F9D !important;
+    }
+    .stButton > button[kind="primary"],
+    .stFormSubmitButton > button[kind="primary"] {
+        background: #006F9D !important;
+        color: #FFFFFF !important;
+        border: 1px solid #006F9D !important;
+    }
+    .stButton > button[kind="primary"]:hover,
+    .stFormSubmitButton > button[kind="primary"]:hover {
+        background: #00577D !important;
+        border-color: #00577D !important;
+        color: #FFFFFF !important;
+    }
+    .arat-brand-accent {
+        background: #FEC91D !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -393,10 +466,17 @@ page = st.sidebar.radio(
 # ============================================================
 if page == "Assessment":
 
-    st.info(
-        "Enter the information available for the recovered float. "
-        "Once the assessment inputs are complete, open Results to view "
-        "the technical and economic evaluation."
+    st.markdown(
+        """
+        <div style="background:#EAF4F8;border:1px solid #C9DFE9;
+                    border-left:5px solid #006F9D;border-radius:9px;
+                    padding:14px 18px;color:#263746;margin-bottom:18px;">
+          Enter the information available for the recovered float. Once the
+          assessment inputs are complete, open Results to view the technical
+          and economic evaluation.
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     # FLOAT IDENTIFICATION
