@@ -16,6 +16,7 @@ page = st.sidebar.radio(
 )
 
 if page == "Assessment":
+    # FLOAT IDENTIFICATION
     st.header("Float Identification")
     st.caption("Basic information about the recovered Argo float.")
 
@@ -34,6 +35,8 @@ if page == "Assessment":
         )
 
     st.divider()
+
+    # OPERATION INFORMATION
     st.header("Operation Information")
     st.caption("Operational lifetime and mission capacity.")
 
@@ -50,6 +53,8 @@ if page == "Assessment":
         )
 
     st.divider()
+
+    # OPERATIONAL HISTORY
     st.header("Operational History")
     st.caption("Operational record and mission characteristics.")
 
@@ -69,6 +74,8 @@ if page == "Assessment":
         known_anomalies = st.text_area("Known Anomalies")
 
     st.divider()
+
+    # SUBSYSTEM ASSESSMENT
     st.header("Subsystem Assessment")
     st.caption(
         "Assess the current condition of each subsystem. "
@@ -103,7 +110,6 @@ if page == "Assessment":
             "Battery System", score_options, index=None,
             placeholder="Select score", format_func=lambda x: score_labels[x]
         )
-
     with col2:
         telemetry_score = st.selectbox(
             "Telemetry & Electronics", score_options, index=None,
@@ -120,6 +126,40 @@ if page == "Assessment":
         documentation_score = st.selectbox(
             "Documentation & Traceability", score_options, index=None,
             placeholder="Select score", format_func=lambda x: score_labels[x]
+        )
+
+    st.divider()
+
+    # REFURBISHMENT ASSESSMENT
+    st.header("Refurbishment Assessment")
+    st.caption("Assess the availability and feasibility of restoring the float.")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        manufacturer_support = st.selectbox(
+            "Manufacturer Support",
+            ["Full", "Limited", "None"],
+            index=None,
+            placeholder="Select option"
+        )
+        calibration_available = st.selectbox(
+            "Calibration Available",
+            ["Yes", "Limited", "No"],
+            index=None,
+            placeholder="Select option"
+        )
+    with col2:
+        spare_parts_available = st.selectbox(
+            "Spare Parts Available",
+            ["Yes", "Partial", "No"],
+            index=None,
+            placeholder="Select option"
+        )
+        repair_feasibility = st.selectbox(
+            "Repair Feasibility",
+            ["High", "Medium", "Low"],
+            index=None,
+            placeholder="Select option"
         )
 
 elif page == "Results":
