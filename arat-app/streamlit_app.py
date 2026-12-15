@@ -128,6 +128,37 @@ if page == "Assessment":
             placeholder="Select score", format_func=lambda x: score_labels[x]
         )
 
+    # RFVI CALCULATION
+    st.divider()
+    st.header("Residual Functional Value Index (RFVI)")
+
+    subsystem_scores = [
+        hull_score,
+        buoyancy_score,
+        hydraulics_score,
+        battery_score,
+        telemetry_score,
+        ctd_score,
+        bgc_score,
+    ]
+
+    # Weights copied from the Parameters sheet in ARAT_v1.0.
+    subsystem_weights = [0.20, 0.10, 0.10, 0.10, 0.15, 0.15, 0.10]
+
+    if all(score is not None for score in subsystem_scores):
+        weighted_score = sum(
+            score * weight
+            for score, weight in zip(subsystem_scores, subsystem_weights)
+        )
+        rfvi = (weighted_score / sum(subsystem_weights)) / 5 * 100
+        st.metric("RFVI", f"{rfvi:.2f}%")
+        st.caption(
+            "Calculated from the seven technical subsystems only. "
+            "Documentation & Traceability is excluded."
+        )
+    else:
+        st.info("Select a score for all seven technical subsystems to calculate the RFVI.")
+
     st.divider()
 
     # REFURBISHMENT ASSESSMENT
