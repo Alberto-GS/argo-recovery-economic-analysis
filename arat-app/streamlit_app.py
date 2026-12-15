@@ -426,11 +426,38 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 }
 [data-testid="stSidebarCollapsedControl"] button svg,
 [data-testid="stHeader"] button[aria-label="Open sidebar"] svg,
-[data-testid="stHeader"] button[aria-label="Close sidebar"] svg {
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg,
+[data-testid="stSidebarCollapsedControl"] button svg *,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg *,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg * {
   color:#FEC91D !important;
   fill:#FEC91D !important;
   stroke:#FEC91D !important;
   opacity:1 !important;
+}
+/* Some Streamlit versions render the menu glyph as a nested icon/font element
+   rather than a simple SVG. Force every part of the navigation icon to yellow. */
+[data-testid="stSidebarCollapsedControl"] button *,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] *,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] * {
+  color:#FEC91D !important;
+  -webkit-text-fill-color:#FEC91D !important;
+  opacity:1 !important;
+}
+[data-testid="stSidebarCollapsedControl"] button svg path,
+[data-testid="stSidebarCollapsedControl"] button svg line,
+[data-testid="stSidebarCollapsedControl"] button svg polyline,
+[data-testid="stSidebarCollapsedControl"] button svg rect,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg path,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg line,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg polyline,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg rect,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg path,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg line,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg polyline,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg rect {
+  stroke:#FEC91D !important;
+  fill:#FEC91D !important;
 }
 @media (max-width: 768px) {
   [data-testid="stSidebarCollapsedControl"] {
