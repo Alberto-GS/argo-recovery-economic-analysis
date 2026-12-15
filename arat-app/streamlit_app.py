@@ -2002,6 +2002,17 @@ st.markdown(
         color: #FFFFFF !important;
         border-color: #00577D !important;
     }
+
+
+    /* Permanent fix: Streamlit NumberInput wrapper (Assessment and Parameters).
+       This is the exact container selector verified in the browser inspector. */
+    [data-testid="stNumberInputContainer"] {
+        background-color: #FFFFFF !important;
+        border: 1px solid #C9DFE9 !important;
+        border-color: #C9DFE9 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
