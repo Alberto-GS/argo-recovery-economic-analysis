@@ -725,11 +725,11 @@ elif page == "Methodology":
 elif page == "Parameters & Reference Data":
     st.header("Parameters & Reference Data")
     st.caption(
-        "Partner-adjustable assumptions used by ARAT. Changes made here "
-        "are applied automatically to subsequent assessments in this session."
+        "Reference values and partner-adjustable assumptions documented "
+        "in the ARAT v1.0 workbook."
     )
 
-    st.subheader("Residual Value at End of Estimated Useful Life")
+    st.subheader("1. Residual Value at End of Estimated Useful Life")
     st.markdown(
         "Set the residual value as a percentage of the original purchase price. "
         "The selected percentage is used in the exponential Book Value "
@@ -763,8 +763,90 @@ elif page == "Parameters & Reference Data":
         )
 
     st.info(
-        "ARAT default values: Core = 1.0%, BGC = 1.5%, Deep = 2.0%. "
-        "Each partner can modify these values to reflect its own valuation "
-        "criteria. The selected mission type determines which percentage "
-        "is applied to the float being assessed."
+        "Workbook defaults: Core = 1.0%, BGC = 1.5%, Deep = 2.0%. "
+        "Each partner can modify these values to reflect its own valuation criteria."
+    )
+
+    st.divider()
+    st.subheader("2. RFVI Subsystem Weights")
+    st.caption(
+        "Weights transcribed from the Parameters sheet. Documentation & "
+        "Traceability is qualitative only and has no RFVI weight."
+    )
+    rfvi_weights_data = {
+        "Technical subsystem": [
+            "Hull / Pressure Case",
+            "Buoyancy System",
+            "Hydraulics",
+            "Battery System",
+            "Telemetry & Electronics",
+            "CTD Sensor",
+            "BGC Sensors",
+        ],
+        "Weight": [0.20, 0.10, 0.10, 0.10, 0.15, 0.15, 0.10],
+    }
+    st.dataframe(rfvi_weights_data, hide_index=True, use_container_width=True)
+    st.caption(
+        "The listed weights sum to 0.90. The application normalises the "
+        "weighted score by the sum of the seven weights, as implemented "
+        "for RFVI. These reference weights are displayed here; they are "
+        "not yet editable in this interface."
+    )
+
+    st.divider()
+    st.subheader("3. RFF Scoring Mappings")
+    st.caption("Numerical mappings used to calculate the Refurbishment Feasibility Factor.")
+    rff_mapping_data = {
+        "Criterion": [
+            "Manufacturer Support — Full",
+            "Manufacturer Support — Limited",
+            "Manufacturer Support — None",
+            "Calibration Available — Yes",
+            "Calibration Available — Limited",
+            "Calibration Available — No",
+            "Spare Parts — Yes",
+            "Spare Parts — Partial",
+            "Spare Parts — No",
+            "Repair Feasibility — High",
+            "Repair Feasibility — Medium",
+            "Repair Feasibility — Low",
+        ],
+        "Score": [1.0, 0.6, 0.2, 1.0, 0.7, 0.3, 1.0, 0.6, 0.2, 1.0, 0.6, 0.3],
+    }
+    st.dataframe(rff_mapping_data, hide_index=True, use_container_width=True)
+
+    st.divider()
+    st.subheader("4. Expected Operational Capacity by Model")
+    st.caption(
+        "Reference capacities and evidence recorded in the Operational_Capacity_by_model sheet. "
+        "Select the value matching the float model and configuration when entering "
+        "Expected Operational Capacity in Assessment."
+    )
+    capacity_data = [
+        ["Core – NKE ARVOR-L", "TS, 2000 m, average CTD acquisition", 190, "NKE - ARVOR-L", "Manufacturer specification"],
+        ["Core – NKE ARVOR-L", "TS, 2000 m, in ECO Ifremer mode", 250, "NKE - ARVOR-L", "Manufacturer specification"],
+        ["Core – NKE ARVOR-I", "TS, 2000 m", 300, "NKE – ARVOR-I", "Manufacturer specification"],
+        ["Core – NKE ARVOR DO-I", "TS + DO, 2000 m", 300, "NKE – ARVOR DO-I", "Manufacturer specification"],
+        ["Deep – NKE Deep-Arvor", "CTD, 4000 m", 150, "(nke Instrumentation)", "Manufacturer specification"],
+        ["Deep – NKE Deep-Arvor", "CTD + DO, 4000 m, continuous pumping", 130, "(American Meteorological Society Journals)", "Peer-reviewed technical study / energy-budget assessment"],
+        ["Deep – NKE Deep-Arvor", "Spot sampling, 4000 m", 200, "(Frontiers)", "Technical/energy specification"],
+        ["BGC – NKE PROVOR CTS4", "Standard BGC, 6 core variables", 181, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a, metric resolution", 207, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "Standard + UVP", 180, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "1 profile at 2000 m every 3 cycles; others at 1000 m", 213, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a metric resolution, mixed-depth", 207, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "(+)UVP, mixed-depth configuration", 180, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
+        ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "(Frontiers)", "Energy-budget estimate"],
+        ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "(Frontiers)", "Energy-budget estimate"],
+    ]
+    st.dataframe(
+        {
+            "Mission / Platform": [row[0] for row in capacity_data],
+            "Configuration / Depth": [row[1] for row in capacity_data],
+            "Expected Profiles / Cycles": [row[2] for row in capacity_data],
+            "Source": [row[3] for row in capacity_data],
+            "Evidence Type": [row[4] for row in capacity_data],
+        },
+        hide_index=True,
+        use_container_width=True
     )
