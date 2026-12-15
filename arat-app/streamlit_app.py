@@ -143,8 +143,9 @@ page = st.sidebar.radio(
 if page == "Assessment":
 
     st.info(
-        "Example assessment values are preloaded from the ARAT v1.0 "
-        "spreadsheet. Review and modify them to assess another recovered float."
+        "Enter the information available for the recovered float. "
+        "Once the assessment inputs are complete, open Results to view "
+        "the technical and economic evaluation."
     )
 
     # FLOAT IDENTIFICATION
@@ -323,9 +324,7 @@ if page == "Assessment":
             format_func=lambda score: score_labels[score]
         )
 
-    # RFVI CALCULATION
-    st.divider()
-    st.header("Residual Functional Value Index (RFVI)")
+    # RFVI CALCULATION (displayed exclusively on the Results page)
 
     subsystem_scores = [
         hull_score,
@@ -354,34 +353,15 @@ if page == "Assessment":
     )
     rfvi = (weighted_score / sum(subsystem_weights)) / 5 * 100
 
-    st.metric("RFVI", f"{rfvi:.2f}%")
-    st.caption(
-        "Calculated from the seven technical subsystems only. "
-        "Documentation & Traceability is retained as a qualitative assessment "
-        "and does not contribute to the RFVI."
-    )
-
-    # RUF CALCULATION
-    st.divider()
-    st.header("Residual Usage Factor (RUF)")
+    # RUF CALCULATION (displayed exclusively on the Results page)
 
     if useful_life > 0 and operational_capacity > 0:
         ruf = 100 - (
             (min(age, useful_life) / useful_life) * 50
             + (min(completed_cycles, operational_capacity) / operational_capacity) * 50
         )
-        st.metric("RUF", f"{ruf:.2f}%")
-        st.caption(
-            "Calculated from float age relative to estimated useful life "
-            "and completed cycles relative to expected operational capacity."
-        )
     else:
-        st.warning(
-            "RUF cannot be calculated: useful life and operational capacity "
-            "must be greater than zero."
-        )
-
-    st.divider()
+        ruf = None
 
     # REFURBISHMENT ASSESSMENT
     st.header("Refurbishment Assessment")
@@ -413,9 +393,7 @@ if page == "Assessment":
             index=1
         )
 
-    # RFF CALCULATION
-    st.divider()
-    st.header("Refurbishment Feasibility Factor (RFF)")
+    # RFF CALCULATION (displayed exclusively on the Results page)
 
     manufacturer_score = {
         "Full": st.session_state["rff_manufacturer_full"],
@@ -447,16 +425,7 @@ if page == "Assessment":
         * 100
     )
 
-    st.metric("RFF", f"{rff:.2f}%")
-    st.caption(
-        "Calculated from manufacturer support, calibration availability, "
-        "spare-parts availability and repair feasibility, using the mappings "
-        "defined in ARAT v1.0."
-    )
-
-    # RECOMMENDED RECOVERY PATHWAY
-    st.divider()
-    st.header("Recommended Recovery Pathway")
+    # RECOMMENDED RECOVERY PATHWAY (displayed exclusively on Results)
 
     technical_subsystem_scores = [
         hull_score,
@@ -492,44 +461,14 @@ if page == "Assessment":
             "refurbishment remains viable under the ARAT v1.0 criteria."
         )
 
-    # Colour-coded decision indicator.
-    # The colour reflects the pathway category, not an additional threshold.
-    if recovery_pathway == "Redeploy":
-        st.success(f"🟢 **{recovery_pathway.upper()}**")
-    elif recovery_pathway == "Refurbish":
-        st.warning(f"🟠 **{recovery_pathway.upper()}**")
-    else:
-        st.error(f"🔴 **{recovery_pathway.upper()}**")
-
-    st.caption(pathway_explanation)
-    st.caption(
-        "The decision uses only the seven technical subsystem scores. "
-        "Documentation & Traceability is excluded from the minimum-score condition."
-    )
-
-    # RESIDUAL TECHNICAL VALUE CALCULATION
-    st.divider()
-    st.header("Residual Technical Value")
+    # RESIDUAL TECHNICAL VALUE CALCULATION (displayed exclusively on Results)
 
     residual_technical_value = (
-        replacement_cost
-        * (rfvi / 100)
-        * (ruf / 100)
-        * (rff / 100)
+        replacement_cost * (rfvi / 100) * (ruf / 100) * (rff / 100)
+        if ruf is not None else None
     )
 
-    st.metric(
-        "Residual Technical Value",
-        f"€{residual_technical_value:,.2f}"
-    )
-    st.caption(
-        "Calculated as Current Replacement Cost × RFVI × RUF × RFF. "
-        "This is a technical valuation estimate, not a market price or customs valuation."
-    )
-
-    # BOOK VALUE CALCULATION
-    st.divider()
-    st.header("Book Value")
+    # BOOK VALUE CALCULATION (displayed exclusively on Results)
 
     # Select the partner-configurable residual percentage for the float mission type.
     residual_percentages = {
@@ -544,21 +483,11 @@ if page == "Assessment":
         book_value = purchase_price * (
             (residual_value / purchase_price) ** (age / useful_life)
         )
-        st.metric("Book Value", f"€{book_value:,.2f}")
-        st.caption(
-            "Calculated using the exponential depreciation method. "
-            f"The residual value is set to {residual_value_rate:.2f}% of the "
-            f"original purchase price for {mission_type} floats "
-            f"(€{residual_value:,.2f}). These percentages can be adjusted "
-            "by each partner in Parameters & Reference Data."
-        )
-
-        # CUSTOMS AND IMPORT ASSESSMENT
+        # CUSTOMS AND IMPORT INPUT: the tax rate is an input, not a result.
         st.divider()
-        st.header("Customs & Import Assessment")
+        st.header("Import Information")
         st.caption(
-            "Estimate import charges using the applicable tax rate for the "
-            "specific import case. The default rate reproduces ARAT v1.0."
+            "Specify the applicable tax rate for the relevant import case."
         )
 
         applicable_tax_rate = st.number_input(
@@ -571,20 +500,10 @@ if page == "Assessment":
 
         estimated_import_charges = book_value * (applicable_tax_rate / 100)
 
-        st.metric(
-            "Estimated Import Charges",
-            f"€{estimated_import_charges:,.2f}"
-        )
-        st.caption(
-            "Calculated as Book Value × Applicable Tax Rate. "
-            "The 20% default is the value in ARAT v1.0, not a universal "
-            "EU rate. Adjust it to the relevant import case."
-        )
     else:
-        st.warning(
-            "Book Value and Estimated Import Charges cannot be calculated: "
-            "Purchase Price and Estimated Useful Life must be greater than zero."
-        )
+        book_value = None
+        applicable_tax_rate = 20.0
+        estimated_import_charges = None
 
     # SAVE CURRENT ASSESSMENT FOR THE RESULTS PAGE
     # Values are stored after every Assessment-page rerun, so Results
@@ -652,7 +571,9 @@ elif page == "Results":
         st.subheader("Technical Assessment")
         metric_col1, metric_col2, metric_col3 = st.columns(3)
         metric_col1.metric("RFVI", f"{results['rfvi']:.2f}%")
-        metric_col2.metric("RUF", f"{results['ruf']:.2f}%")
+        metric_col2.metric(
+            "RUF", f"{results['ruf']:.2f}%" if results["ruf"] is not None else "Not available"
+        )
         metric_col3.metric("RFF", f"{results['rff']:.2f}%")
 
         st.divider()
@@ -676,6 +597,7 @@ elif page == "Results":
         econ_col1.metric(
             "Residual Technical Value",
             f"€{results['residual_technical_value']:,.2f}"
+            if results["residual_technical_value"] is not None else "Not available"
         )
         st.caption(
             f"Book Value residual assumption: {results['residual_value_rate']:.2f}% "
