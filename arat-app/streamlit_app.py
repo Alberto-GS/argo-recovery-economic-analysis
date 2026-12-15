@@ -823,18 +823,43 @@ if page == "Assessment":
             margin-bottom: 0.38rem !important;
         }
 
-        /* Keep the editable control itself visually quiet inside the card */
+        /* Keep text and numeric controls visually quiet inside the card */
         [data-testid="stMain"] [data-testid="stTextInput"] input,
         [data-testid="stMain"] [data-testid="stNumberInput"] input,
         [data-testid="stMain"] [data-testid="stDateInput"] input,
-        [data-testid="stMain"] [data-testid="stTextArea"] textarea,
-        [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-        [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        [data-testid="stMain"] [data-testid="stTextArea"] textarea {
             background: #F9FBFC !important;
+            background-color: #F9FBFC !important;
             color: #263746 !important;
             border: 1px solid #D8E2E9 !important;
             border-radius: 8px !important;
             box-shadow: none !important;
+        }
+
+        /* Assessment selectboxes: BaseWeb paints the dark border and arrow
+           on nested elements, so neutralise the complete internal structure. */
+        [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"] {
+            background: #F9FBFC !important;
+            background-color: #F9FBFC !important;
+            color: #263746 !important;
+            border: 1px solid #C9DFE9 !important;
+            border-color: #C9DFE9 !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div * {
+            background-color: transparent !important;
+            border-color: #C9DFE9 !important;
+            box-shadow: none !important;
+            color: #263746 !important;
+        }
+
+        [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+            fill: #006F9D !important;
+            color: #006F9D !important;
         }
 
         /* Numeric steppers and date icon match the Euro-Argo blue accent */
