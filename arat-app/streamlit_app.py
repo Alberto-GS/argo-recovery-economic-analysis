@@ -845,17 +845,19 @@ elif page == "Parameters & Reference Data":
     for index, (key, label) in enumerate(weight_labels):
         with weight_columns[index % 2]:
             widget_key = _prepare_parameter_widget(key)
-            st.number_input(
+            updated_value = st.number_input(
                 f"{label} weight",
                 min_value=0.0,
                 max_value=1.0,
                 step=0.01,
                 format="%.2f",
                 key=widget_key,
-                on_change=_sync_parameter_state,
-                args=(widget_key, key),
                 help="Relative weight used by the RFVI calculation."
             )
+            # Copy the rendered widget value into a non-widget session key on
+            # every run of this page. Streamlit may clean up page-specific
+            # widget keys when navigating away; this durable key survives.
+            st.session_state[key] = updated_value
 
     current_weight_sum = sum(st.session_state[key] for key, _ in weight_labels)
     st.metric("Sum of RFVI weights", f"{current_weight_sum:.2f}")
@@ -905,17 +907,17 @@ elif page == "Parameters & Reference Data":
         for column, (key, option_label) in zip(mapping_columns, mappings):
             with column:
                 widget_key = _prepare_parameter_widget(key)
-                st.number_input(
+                updated_value = st.number_input(
                     option_label,
                     min_value=0.0,
                     max_value=1.0,
                     step=0.05,
                     format="%.2f",
                     key=widget_key,
-                    on_change=_sync_parameter_state,
-                    args=(widget_key, key),
                     help="Score used in the RFF calculation (0–1)."
                 )
+                # Preserve the edited mapping independently of the widget key.
+                st.session_state[key] = updated_value
 
     st.divider()
     st.subheader("4. Expected Operational Capacity by Model")
