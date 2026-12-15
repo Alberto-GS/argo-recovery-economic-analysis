@@ -187,6 +187,75 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 @media (max-width:900px) {.block-container{padding-left:1.2rem;padding-right:1.2rem}h1{font-size:1.8rem !important}}
 [role="tooltip"],[data-testid="stTooltipContent"],[data-baseweb="tooltip"],
 [role="tooltip"] *,[data-testid="stTooltipContent"] *,[data-baseweb="tooltip"] * {color:#FFFFFF !important;}
+
+
+/* ARAT control normalisation — Streamlit/React-Aria current DOM */
+[data-testid="stMain"] [data-testid="stNumberInput"] button,
+[data-testid="stMain"] [data-testid="stNumberInput"] button:hover,
+[data-testid="stMain"] [data-testid="stNumberInput"] button:focus,
+[data-testid="stMain"] [data-testid="stNumberInput"] button:active {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  color:#006F9D !important;
+  border:1px solid #C9DFE9 !important;
+  box-shadow:none !important;
+}
+[data-testid="stMain"] [data-testid="stNumberInput"] button svg,
+[data-testid="stMain"] [data-testid="stNumberInput"] button svg * {
+  color:#006F9D !important;
+  fill:#006F9D !important;
+  stroke:#006F9D !important;
+}
+[data-testid="stMain"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"],
+[data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+}
+
+/* Selectbox: explicitly whiten the control, including its arrow/action area. */
+[data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
+[data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"] > div,
+[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"],
+[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#263746 !important;
+  border-color:#C9DFE9 !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] svg,
+[data-testid="stMain"] [data-testid="stSelectbox"] svg * {
+  color:#006F9D !important;
+  fill:#006F9D !important;
+  stroke:#006F9D !important;
+}
+
+/* Text area: the border/background belongs to its wrapper, not only the textarea. */
+[data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"],
+[data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"] > div,
+[data-testid="stMain"] [data-testid="stTextArea"] textarea {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#263746 !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+
+/* Use the same typography in the React-Aria date field as in other widgets. */
+[data-testid="stMain"] [data-testid="stDateInputField"],
+[data-testid="stMain"] [data-testid="stDateInputField"] *,
+[data-testid="stMain"] [data-testid="stDateInput"] button {
+  font-family:'DM Sans',sans-serif !important;
+  font-size:1rem !important;
+  font-weight:400 !important;
+}
+
 </style>
     """,
     unsafe_allow_html=True,
