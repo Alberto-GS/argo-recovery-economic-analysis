@@ -287,6 +287,47 @@ if page == "Assessment":
             index=1
         )
 
+    # RFF CALCULATION
+    st.divider()
+    st.header("Refurbishment Feasibility Factor (RFF)")
+
+    manufacturer_score = {
+        "Full": 1.0,
+        "Limited": 0.6,
+        "None": 0.2
+    }[manufacturer_support]
+
+    calibration_score = {
+        "Yes": 1.0,
+        "Limited": 0.7,
+        "No": 0.3
+    }[calibration_available]
+
+    spare_parts_score = {
+        "Yes": 1.0,
+        "Partial": 0.6,
+        "No": 0.2
+    }[spare_parts_available]
+
+    repair_score = {
+        "High": 1.0,
+        "Medium": 0.6,
+        "Low": 0.3
+    }[repair_feasibility]
+
+    rff = (
+        (manufacturer_score + calibration_score + spare_parts_score + repair_score)
+        / 4
+        * 100
+    )
+
+    st.metric("RFF", f"{rff:.2f}%")
+    st.caption(
+        "Calculated from manufacturer support, calibration availability, "
+        "spare-parts availability and repair feasibility, using the mappings "
+        "defined in ARAT v1.0."
+    )
+
 elif page == "Results":
     st.header("Results")
     st.info("Results will be developed in a later step.")
