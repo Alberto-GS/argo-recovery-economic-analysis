@@ -82,6 +82,37 @@ if page == "Assessment":
         operational_capacity = st.number_input(
             "Expected Operational Capacity (cycles)", min_value=1, step=1
         )
+        st.divider()
+
+# OPERATIONAL HISTORY
+st.header("Operational History")
+st.caption("Operational record and mission characteristics.")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    maximum_profile_depth = st.number_input(
+        "Maximum Profile Depth (m)",
+        min_value=0,
+        step=100
+    )
+
+    completed_cycles = st.number_input(
+        "Completed Cycles",
+        min_value=0,
+        step=1
+    )
+
+    mission_type = st.text_input("Mission Type")
+
+with col2:
+    maximum_depth = st.number_input(
+        "Maximum Depth (m)",
+        min_value=0,
+        step=100
+    )
+
+    known_anomalies = st.text_area("Known Anomalies")
 elif page == "Results":
     st.header("Results")
 elif page == "Methodology":
