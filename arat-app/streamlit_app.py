@@ -1914,3 +1914,82 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# Final Parameters controls override: remove dark native borders and ensure
+# primary form actions use white text on Euro-Argo blue.
+st.markdown(
+    """
+    <style>
+    /* Parameters number inputs: the visible border belongs to the BaseWeb shell. */
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #C9DFE9 !important;
+        border-radius: 8px !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] input {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        -webkit-appearance: none !important;
+        appearance: textfield !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::before,
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::after,
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::before,
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::after {
+        border-color: #C9DFE9 !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]:focus-within {
+        border-color: #006F9D !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] button {
+        background: #EAF4F8 !important;
+        background-color: #EAF4F8 !important;
+        color: #006F9D !important;
+        border: 1px solid #C9DFE9 !important;
+        box-shadow: none !important;
+    }
+
+    /* Primary action buttons, including the Parameters form submit button. */
+    [data-testid="stMain"] [data-testid="stFormSubmitButton"] button,
+    [data-testid="stMain"] .stFormSubmitButton button,
+    [data-testid="stMain"] button[kind="primary"] {
+        background: #006F9D !important;
+        background-color: #006F9D !important;
+        color: #FFFFFF !important;
+        border: 1px solid #006F9D !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stFormSubmitButton"] button *,
+    [data-testid="stMain"] .stFormSubmitButton button *,
+    [data-testid="stMain"] button[kind="primary"] * {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stFormSubmitButton"] button:hover,
+    [data-testid="stMain"] .stFormSubmitButton button:hover,
+    [data-testid="stMain"] button[kind="primary"]:hover {
+        background: #00577D !important;
+        background-color: #00577D !important;
+        color: #FFFFFF !important;
+        border-color: #00577D !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
