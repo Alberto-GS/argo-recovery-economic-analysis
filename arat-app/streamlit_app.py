@@ -381,6 +381,26 @@ if page == "Assessment":
         "Documentation & Traceability is excluded from the minimum-score condition."
     )
 
+    # RESIDUAL TECHNICAL VALUE CALCULATION
+    st.divider()
+    st.header("Residual Technical Value")
+
+    residual_technical_value = (
+        replacement_cost
+        * (rfvi / 100)
+        * (ruf / 100)
+        * (rff / 100)
+    )
+
+    st.metric(
+        "Residual Technical Value",
+        f"€{residual_technical_value:,.2f}"
+    )
+    st.caption(
+        "Calculated as Current Replacement Cost × RFVI × RUF × RFF. "
+        "This is a technical valuation estimate, not a market price or customs valuation."
+    )
+
 elif page == "Results":
     st.header("Results")
     st.info("Results will be developed in a later step.")
