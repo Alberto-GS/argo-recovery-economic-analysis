@@ -394,6 +394,29 @@ p,label,.stCaption {color:var(--arat-ink);}
 hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {scroll-margin-top:1rem;}
 
+/* Exact Streamlit sidebar header collapse control (confirmed in browser inspector). */
+[data-testid="stSidebarCollapseButton"] > button,
+[data-testid="stSidebarCollapseButton"] > button[kind="headerNoPadding"] {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#123047 !important;
+  background-color:#123047 !important;
+  color:#FEC91D !important;
+  -webkit-text-fill-color:#FEC91D !important;
+  border:1px solid #006F9D !important;
+  border-radius:8px !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+[data-testid="stSidebarCollapseButton"] > button svg,
+[data-testid="stSidebarCollapseButton"] > button svg * {
+  color:#FEC91D !important;
+  fill:#FEC91D !important;
+  stroke:#FEC91D !important;
+  opacity:1 !important;
+}
+
 /* Footer */
 .arat-brand-accent {height:4px;width:76px;background:#FEC91D;border-radius:4px;margin:.25rem 0 1.1rem;}
 .arat-footer {display:flex;align-items:center;justify-content:space-between;gap:2rem;border-top:1px solid #D8E2E9;padding:1.4rem 0 .5rem;margin-top:3rem;background:#FFFFFF;}
