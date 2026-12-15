@@ -1921,11 +1921,25 @@ st.markdown(
 st.markdown(
     """
     <style>
-    /* Parameters number inputs: the visible border belongs to the BaseWeb shell. */
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    /* Parameters number inputs: neutralise every nested dark BaseWeb outline.
+       Streamlit versions differ in which wrapper paints the visible border. */
+    [data-testid="stMain"] [data-testid="stNumberInput"] {
+        --border-color: #C9DFE9 !important;
+        --border-color-hover: #9FC9DA !important;
+        --border-color-focus: #006F9D !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb],
+    [data-testid="stMain"] [data-testid="stNumberInput"] [role="group"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] > div,
+    [data-testid="stMain"] [data-testid="stNumberInput"] > div > div,
+    [data-testid="stMain"] [data-testid="stNumberInput"] > div > div > div {
+        border-color: #C9DFE9 !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
     [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
-    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+    [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] [role="group"] {
         background: #FFFFFF !important;
         background-color: #FFFFFF !important;
         border: 1px solid #C9DFE9 !important;
@@ -1943,24 +1957,23 @@ st.markdown(
         -webkit-appearance: none !important;
         appearance: textfield !important;
     }
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::before,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]::after,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::before,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]::after {
-        border-color: #C9DFE9 !important;
-        box-shadow: none !important;
-    }
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
-    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="base-input"]:focus-within {
-        border-color: #006F9D !important;
-        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
-    }
     [data-testid="stMain"] [data-testid="stNumberInput"] button {
         background: #EAF4F8 !important;
         background-color: #EAF4F8 !important;
         color: #006F9D !important;
         border: 1px solid #C9DFE9 !important;
         box-shadow: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] button:hover {
+        background: #DCECF3 !important;
+        color: #004F73 !important;
+        border-color: #006F9D !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"]:focus-within [data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"]:focus-within [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"]:focus-within [role="group"] {
+        border-color: #006F9D !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
     }
 
     /* Primary action buttons, including the Parameters form submit button. */
