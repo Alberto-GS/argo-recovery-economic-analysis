@@ -331,6 +331,95 @@ st.markdown(
         background: #FEC91D !important;
     }
 
+    /* BaseWeb widgets: override dark theme styles at every relevant wrapper */
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    [data-testid="stMainBlockContainer"] {
+        color-scheme: light !important;
+    }
+
+    [data-testid="stDateInput"] *,
+    [data-testid="stSelectbox"] *,
+    [data-testid="stMultiSelect"] *,
+    [data-testid="stNumberInput"] * {
+        color-scheme: light !important;
+    }
+
+    [data-testid="stDateInput"] [data-baseweb],
+    [data-testid="stDateInput"] [data-baseweb] > div,
+    [data-testid="stDateInput"] [data-baseweb="input"],
+    [data-testid="stDateInput"] [data-baseweb="base-input"],
+    [data-testid="stDateInput"] input,
+    [data-testid="stNumberInput"] [data-baseweb],
+    [data-testid="stNumberInput"] [data-baseweb] > div,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stTextInput"] [data-baseweb],
+    [data-testid="stTextInput"] [data-baseweb] > div,
+    [data-testid="stTextInput"] input {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border-color: #B9CBD6 !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stSelectbox"] [data-baseweb="select"],
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stMultiSelect"] [data-baseweb="select"],
+    [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+    [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border-color: #B9CBD6 !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stSelectbox"] [data-baseweb="select"] *,
+    [data-testid="stMultiSelect"] [data-baseweb="select"] * {
+        color: #263746 !important;
+    }
+
+    [data-testid="stDateInput"] button,
+    [data-testid="stNumberInput"] button {
+        background: #EAF4F8 !important;
+        background-color: #EAF4F8 !important;
+        color: #006F9D !important;
+        border: 1px solid #C9DFE9 !important;
+        box-shadow: none !important;
+    }
+
+    /* Dropdown menu and options */
+    [data-baseweb="popover"],
+    [data-baseweb="popover"] *,
+    [role="listbox"],
+    [role="option"] {
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+    }
+    [role="option"]:hover,
+    [aria-selected="true"][role="option"] {
+        background-color: #EAF4F8 !important;
+        color: #00577D !important;
+    }
+
+    /* High-contrast informational callouts */
+    [data-testid="stAlert"] {
+        background: #EAF4F8 !important;
+        background-color: #EAF4F8 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-left: 5px solid #006F9D !important;
+        color: #263746 !important;
+    }
+    [data-testid="stAlert"] *,
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] strong,
+    [data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -913,23 +1002,57 @@ elif page == "Results":
         st.subheader("Recommended Recovery Pathway")
         pathway = results["recovery_pathway"]
         if pathway == "Redeploy":
-            st.success(f"🟢 **{pathway.upper()}**")
+            _pathway_bg, _pathway_border, _pathway_text, _pathway_dot = (
+                "#E8F5EE", "#278653", "#155B37", "#278653"
+            )
         elif pathway == "Refurbish":
-            st.warning(f"🟠 **{pathway.upper()}**")
+            _pathway_bg, _pathway_border, _pathway_text, _pathway_dot = (
+                "#FFF5D9", "#C58A00", "#765400", "#D99A00"
+            )
         else:
-            st.error(f"🔴 **{pathway.upper()}**")
+            _pathway_bg, _pathway_border, _pathway_text, _pathway_dot = (
+                "#FCEBEC", "#C94B50", "#8B252B", "#C94B50"
+            )
+        st.markdown(
+            f"""
+            <div style="display:flex;align-items:center;gap:14px;
+                        background:{_pathway_bg};border:1px solid {_pathway_border};
+                        border-left:6px solid {_pathway_border};border-radius:10px;
+                        padding:18px 22px;margin:8px 0 12px 0;">
+              <span style="display:inline-block;width:15px;height:15px;
+                           border-radius:50%;background:{_pathway_dot};"></span>
+              <span style="font-size:1.12rem;font-weight:800;
+                           letter-spacing:0.03em;color:{_pathway_text};">
+                {pathway.upper()}
+              </span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.caption(results["pathway_explanation"])
-        st.info(
-            "**Important – Interpretation of the Recommended Recovery Pathway**\n\n"
-            "This recommendation is generated using a separate rule-based assessment of "
-            "technical subsystem condition and refurbishment feasibility. It is not derived "
-            "from the calculated RFVI, RUF or RFF percentages, and it does not account for "
-            "economic viability, residual technical value, book value or potential import costs. "
-            "The underlying technical and refurbishment inputs may also contribute to other "
-            "indicators, but the pathway is determined independently from their calculated values.\n\n"
-            "Therefore, the pathway should not be interpreted as an overall decision on whether "
-            "recovery is worthwhile. Review all technical and economic indicators together and "
-            "apply your own operational and economic judgement before making a final decision."
+        st.markdown(
+            """
+            <div style="background:#EAF4F8;border:1px solid #C9DFE9;
+                        border-left:5px solid #006F9D;border-radius:10px;
+                        padding:18px 22px;margin-top:12px;color:#263746;">
+              <div style="font-weight:800;color:#00577D;margin-bottom:9px;">
+                Important – Interpretation of the Recommended Recovery Pathway
+              </div>
+              <div style="color:#263746;line-height:1.65;">
+                This recommendation is generated using a separate rule-based assessment of
+                technical subsystem condition and refurbishment feasibility. It is not derived
+                from the calculated RFVI, RUF or RFF percentages, and it does not account for
+                economic viability, residual technical value, book value or potential import costs.
+                The underlying technical and refurbishment inputs may also contribute to other
+                indicators, but the pathway is determined independently from their calculated values.
+                <br><br>
+                Therefore, the pathway should not be interpreted as an overall decision on whether
+                recovery is worthwhile. Review all technical and economic indicators together and
+                apply your own operational and economic judgement before making a final decision.
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
         st.divider()
