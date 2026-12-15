@@ -17,6 +17,13 @@ st.set_page_config(
 st.title("🌊 ARAT")
 st.subheader("Argo Recovery Assessment Tool")
 
+# Partner-adjustable residual value defaults (percent of original purchase price).
+# These values persist while the app session remains active.
+st.session_state.setdefault("residual_core_pct", 1.0)
+st.session_state.setdefault("residual_bgc_pct", 1.5)
+st.session_state.setdefault("residual_deep_pct", 2.0)
+
+
 st.sidebar.title("ARAT Navigation")
 page = st.sidebar.radio(
     "Go to",
@@ -121,7 +128,11 @@ if page == "Assessment":
             value=20,
             step=1
         )
-        mission_type = st.text_input("Mission Type", value="BGC")
+        mission_type = st.selectbox(
+            "Mission Type",
+            options=["Core", "BGC", "Deep"],
+            index=1
+        )
 
     with col2:
         maximum_depth = st.number_input(
@@ -405,9 +416,14 @@ if page == "Assessment":
     st.divider()
     st.header("Book Value")
 
-    # ARAT v1.0 cell B13: residual value = 1% of original purchase price.
-    # This reproduces the current workbook formula exactly.
-    residual_value = purchase_price * 0.01
+    # Select the partner-configurable residual percentage for the float mission type.
+    residual_percentages = {
+        "Core": st.session_state["residual_core_pct"],
+        "BGC": st.session_state["residual_bgc_pct"],
+        "Deep": st.session_state["residual_deep_pct"],
+    }
+    residual_value_rate = residual_percentages[mission_type]
+    residual_value = purchase_price * (residual_value_rate / 100)
 
     if useful_life > 0 and purchase_price > 0:
         book_value = purchase_price * (
@@ -416,8 +432,10 @@ if page == "Assessment":
         st.metric("Book Value", f"€{book_value:,.2f}")
         st.caption(
             "Calculated using the exponential depreciation method. "
-            "Residual Value is currently calculated as 1% of the original "
-            "purchase price, reproducing the formula in ARAT v1.0 (cell B13)."
+            f"The residual value is set to {residual_value_rate:.2f}% of the "
+            f"original purchase price for {mission_type} floats "
+            f"(€{residual_value:,.2f}). These percentages can be adjusted "
+            "by each partner in Parameters & Reference Data."
         )
 
         # CUSTOMS AND IMPORT ASSESSMENT
@@ -477,6 +495,8 @@ if page == "Assessment":
         "estimated_import_charges": estimated_import_charges if purchase_price > 0 and useful_life > 0 else None,
         "current_replacement_cost": replacement_cost,
         "purchase_price": purchase_price,
+        "residual_value_rate": residual_value_rate,
+        "residual_value": residual_value,
     }
 
 elif page == "Results":
@@ -534,6 +554,10 @@ elif page == "Results":
         econ_col1.metric(
             "Residual Technical Value",
             f"€{results['residual_technical_value']:,.2f}"
+        )
+        st.caption(
+            f"Book Value residual assumption: {results['residual_value_rate']:.2f}% "
+            f"of original purchase price (€{results['residual_value']:,.2f})."
         )
         if results["book_value"] is not None:
             econ_col2.metric("Book Value", f"€{results['book_value']:,.2f}")
@@ -700,4 +724,47 @@ elif page == "Methodology":
 
 elif page == "Parameters & Reference Data":
     st.header("Parameters & Reference Data")
-    st.info("Reference parameters will be added in a later step.")
+    st.caption(
+        "Partner-adjustable assumptions used by ARAT. Changes made here "
+        "are applied automatically to subsequent assessments in this session."
+    )
+
+    st.subheader("Residual Value at End of Estimated Useful Life")
+    st.markdown(
+        "Set the residual value as a percentage of the original purchase price. "
+        "The selected percentage is used in the exponential Book Value "
+        "depreciation formula according to the float mission type."
+    )
+
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.number_input(
+            "Core residual value (%)",
+            min_value=0.0,
+            max_value=100.0,
+            step=0.1,
+            key="residual_core_pct"
+        )
+    with col2:
+        st.number_input(
+            "BGC residual value (%)",
+            min_value=0.0,
+            max_value=100.0,
+            step=0.1,
+            key="residual_bgc_pct"
+        )
+    with col3:
+        st.number_input(
+            "Deep residual value (%)",
+            min_value=0.0,
+            max_value=100.0,
+            step=0.1,
+            key="residual_deep_pct"
+        )
+
+    st.info(
+        "ARAT default values: Core = 1.0%, BGC = 1.5%, Deep = 2.0%. "
+        "Each partner can modify these values to reflect its own valuation "
+        "criteria. The selected mission type determines which percentage "
+        "is applied to the float being assessed."
+    )
