@@ -77,6 +77,26 @@ p,label,.stCaption {color:var(--arat-ink);}
   border:1px solid #C9DFE9 !important;border-radius:8px !important;
   outline:none !important;box-shadow:none !important;color-scheme:light !important;
 }
+/* Date input: the React-Aria field wrapper itself was retaining the dark background. */
+[data-testid="stMain"] [data-testid="stDateInputField"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#263746 !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stDateInputField"] *,
+[data-testid="stMain"] [data-testid="stDateInputField"] [role="spinbutton"] {
+  color:#263746 !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stDateInputField"]:focus-within {
+  border-color:#006F9D !important;
+  box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
+}
+
 /* Number input uses a different wrapper in recent Streamlit releases. */
 [data-testid="stMain"] [data-testid="stNumberInput"] [data-baseweb="input"],
 [data-testid="stMain"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"],
