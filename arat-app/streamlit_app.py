@@ -412,12 +412,6 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 # HEADER AND NAVIGATION
 # ============================================================
 st.title("Argo Recovery Assessment Tool (ARAT)")
-st.markdown(
-    "ARAT (Argo Recovery Assessment Tool) is a practical decision-support tool "
-    "that translates the condition of recovered Argo floats into actionable "
-    "recovery, refurbishment and valuation pathways, supporting informed "
-    "decision-making."
-)
 
 # Partner-adjustable residual value defaults (percent of original purchase price).
 # These values persist while the app session remains active.
@@ -550,10 +544,18 @@ if page == "Assessment":
         """
         <div style="background:#EAF4F8;border:1px solid #C9DFE9;
                     border-left:5px solid #006F9D;border-radius:9px;
-                    padding:14px 18px;color:#263746;margin-bottom:18px;">
-          Enter the information available for the recovered float. Once the
-          assessment inputs are complete, open Results to view the technical
-          and economic evaluation.
+                    padding:18px 22px;color:#263746;margin-bottom:18px;">
+          <div style="font-weight:600;margin-bottom:10px;">
+            ARAT (Argo Recovery Assessment Tool) is a practical decision-support
+            tool that translates the condition of recovered Argo floats into
+            actionable recovery, refurbishment and valuation pathways,
+            supporting informed decision-making.
+          </div>
+          <div style="border-top:1px solid #C9DFE9;padding-top:10px;">
+            Enter the information available for the recovered float. Once the
+            assessment inputs are complete, open Results to view the technical
+            and economic evaluation.
+          </div>
         </div>
         """,
         unsafe_allow_html=True,
