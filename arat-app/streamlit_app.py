@@ -129,9 +129,11 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stMain"] [data-testid="stDateInputField"] *,
 [data-testid="stMain"] [data-testid="stDateInputField"] [role="spinbutton"] {
   color:#263746 !important;
-  font-family:'DM Sans',sans-serif !important;
-  font-size:1rem !important;
+  /* Match the typography used by the standard Streamlit text inputs. */
+  font-family:'Source Sans',sans-serif !important;
+  font-size:0.875rem !important;
   font-weight:400 !important;
+  line-height:1.4 !important;
   letter-spacing:normal !important;
   color-scheme:light !important;
 }
@@ -249,10 +251,11 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stMain"] [data-testid="stDateInputField"] *,
 [data-testid="stMain"] [data-testid="stDateInputField"] [role="spinbutton"],
 [data-testid="stMain"] [data-testid="stDateInputField"] [contenteditable="true"] {
-  font-family:'DM Sans',sans-serif !important;
-  font-size:1rem !important;
+  /* Use the same font family, size and line height as the other input fields. */
+  font-family:'Source Sans',sans-serif !important;
+  font-size:0.875rem !important;
   font-weight:400 !important;
-  line-height:1.5 !important;
+  line-height:1.4 !important;
   letter-spacing:normal !important;
 }
 
