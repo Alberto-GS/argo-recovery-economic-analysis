@@ -68,6 +68,69 @@ def _prepare_parameter_widget(parameter_key):
     return widget_key
 
 
+def _refresh_saved_results_from_parameters():
+    """Refresh cached Results using the latest applied RFVI/RFF parameters."""
+    results = st.session_state.get("arat_results")
+    if not results:
+        return
+
+    required_fields = (
+        "subsystem_scores",
+        "manufacturer_support",
+        "calibration_available",
+        "spare_parts_available",
+        "repair_feasibility",
+    )
+    if any(field not in results for field in required_fields):
+        return
+
+    weights = [
+        st.session_state["weight_hull"],
+        st.session_state["weight_buoyancy"],
+        st.session_state["weight_hydraulics"],
+        st.session_state["weight_battery"],
+        st.session_state["weight_telemetry"],
+        st.session_state["weight_ctd"],
+        st.session_state["weight_bgc"],
+    ]
+    scores = results["subsystem_scores"]
+    if sum(weights) > 0:
+        weighted_score = sum(score * weight for score, weight in zip(scores, weights))
+        rfvi = (weighted_score / sum(weights)) / 5 * 100
+        results["rfvi"] = rfvi
+
+    manufacturer_score = {
+        "Full": st.session_state["rff_manufacturer_full"],
+        "Limited": st.session_state["rff_manufacturer_limited"],
+        "None": st.session_state["rff_manufacturer_none"],
+    }[results["manufacturer_support"]]
+    calibration_score = {
+        "Yes": st.session_state["rff_calibration_yes"],
+        "Limited": st.session_state["rff_calibration_limited"],
+        "No": st.session_state["rff_calibration_no"],
+    }[results["calibration_available"]]
+    spare_parts_score = {
+        "Yes": st.session_state["rff_spares_yes"],
+        "Partial": st.session_state["rff_spares_partial"],
+        "No": st.session_state["rff_spares_no"],
+    }[results["spare_parts_available"]]
+    repair_score = {
+        "High": st.session_state["rff_repair_high"],
+        "Medium": st.session_state["rff_repair_medium"],
+        "Low": st.session_state["rff_repair_low"],
+    }[results["repair_feasibility"]]
+
+    rff = (manufacturer_score + calibration_score + spare_parts_score + repair_score) / 4 * 100
+    results["rff"] = rff
+    results["residual_technical_value"] = (
+        results["current_replacement_cost"]
+        * (results["rfvi"] / 100)
+        * (results["ruf"] / 100)
+        * (rff / 100)
+    )
+    st.session_state["arat_results"] = results
+
+
 st.sidebar.title("ARAT Navigation")
 page = st.sidebar.radio(
     "Go to",
@@ -549,6 +612,13 @@ if page == "Assessment":
         "purchase_price": purchase_price,
         "residual_value_rate": residual_value_rate,
         "residual_value": residual_value,
+        # Keep the source assessment inputs so Results can be refreshed
+        # immediately when partner-adjustable RFVI/RFF parameters change.
+        "subsystem_scores": subsystem_scores,
+        "manufacturer_support": manufacturer_support,
+        "calibration_available": calibration_available,
+        "spare_parts_available": spare_parts_available,
+        "repair_feasibility": repair_feasibility,
     }
 
 elif page == "Results":
@@ -913,7 +983,10 @@ elif page == "Parameters & Reference Data":
         for key in all_parameter_keys:
             st.session_state[key] = float(st.session_state[f"_ui_{key}"])
         st.session_state["arat_parameters_applied"] = True
-        st.success("Parameter changes applied. Assessment calculations will use the updated values.")
+        _refresh_saved_results_from_parameters()
+        st.success(
+            "Parameter changes applied. Assessment and Results now use the updated values."
+        )
         st.rerun()
 
     current_weight_sum = sum(st.session_state[key] for key, _ in weight_labels)
