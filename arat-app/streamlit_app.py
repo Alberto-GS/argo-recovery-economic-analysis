@@ -1220,43 +1220,91 @@ elif page == "Methodology":
 
     st.subheader("1. Residual Functional Value Index (RFVI)")
     st.markdown(
-        "Measures the overall functional condition of the recovered float based "
-        "on the assessment of its seven technical subsystems. The RFVI is "
-        "calculated as a weighted average of their assessment scores (0–5), "
-        "with each subsystem assigned a predefined weight according to its "
-        "relative importance. The result is normalised to a 0–100 scale, where "
-        "100 represents a fully functional float. **Documentation & Traceability "
-        "does not contribute to the RFVI** and is retained solely as a qualitative "
-        "assessment of the availability of ownership, deployment, technical and "
-        "logistical records."
+        "**What does it measure?**\\n\\n"
+        "The RFVI gives an overall picture of the recovered float's technical "
+        "condition. It combines the scores assigned to seven key subsystems: "
+        "hull / pressure case, buoyancy, hydraulics, battery, telemetry and "
+        "electronics, CTD sensor and BGC sensors. Each subsystem contributes "
+        "according to its assigned weight, and the result is expressed on a "
+        "0–100 scale.\\n\\n"
+        "**Why does it matter?**\\n\\n"
+        "A recovered float may look intact but still have problems in one or "
+        "more internal systems. The RFVI helps summarise its condition and "
+        "highlights whether technical inspection, maintenance or repair may "
+        "be needed.\\n\\n"
+        "**How should I interpret the result?**\\n\\n"
+        "A higher RFVI means that the assessed subsystems are generally in "
+        "better condition. A lower score indicates more significant technical "
+        "issues. Documentation & Traceability is assessed separately and "
+        "does not contribute to the RFVI."
     )
 
     st.divider()
     st.subheader("2. Residual Usage Factor (RUF)")
     st.markdown(
-        "Estimates the remaining operational usability of the float based on its "
-        "age and completed profiling cycles. The two parameters are combined to "
-        "produce a 0–100 index, where higher values indicate greater remaining "
-        "operational usability."
+        "**What does it measure?**\\n\\n"
+        "The RUF estimates how much of the float's expected operational use "
+        "may still remain. It considers both the float's age and the number "
+        "of completed profiling cycles, comparing them with its estimated "
+        "useful life and expected operational capacity. Age and completed "
+        "cycles each contribute 50% to the calculation.\\n\\n"
+        "**Why does it matter?**\\n\\n"
+        "Two floats of the same age may have had very different levels of use. "
+        "For example, a float that has completed relatively few profiles may "
+        "have more operational use remaining than one that has completed many "
+        "profiles. Looking at age and cycles together gives a more useful "
+        "indication than looking at age alone.\\n\\n"
+        "**How should I interpret the result?**\\n\\n"
+        "A higher RUF indicates more estimated operational use remaining. "
+        "A lower score indicates that a larger share of the expected service "
+        "life or profiling capacity has already been used. It is an indicative "
+        "estimate, not a prediction of the exact date when a float will fail."
     )
 
     st.divider()
     st.subheader("3. Refurbishment Feasibility Factor (RFF)")
     st.markdown(
-        "Measures refurbishment feasibility based on four criteria: manufacturer "
-        "support, calibration availability, spare-parts availability and repair "
-        "feasibility. Each categorical response is assigned a predefined "
-        "numerical value, and the average is normalised to a 0–100 scale. Higher "
-        "values indicate greater refurbishment feasibility."
+        "**What does it measure?**\\n\\n"
+        "The RFF indicates how favourable the conditions are for restoring "
+        "a recovered float to operational condition. It considers four "
+        "practical aspects: manufacturer support, calibration availability, "
+        "spare-parts availability and repair feasibility. Each response is "
+        "assigned a score, and the four scores are averaged and expressed "
+        "on a 0–100 scale.\\n\\n"
+        "**Why does it matter?**\\n\\n"
+        "A float may have technical problems but still be possible to repair. "
+        "However, refurbishment can be difficult if the manufacturer no "
+        "longer provides support, calibration is unavailable, spare parts "
+        "cannot be obtained or the repair itself is not feasible.\\n\\n"
+        "**How should I interpret the result?**\\n\\n"
+        "A higher RFF means that the conditions for refurbishment are more "
+        "favourable. A lower score points to greater obstacles to restoring "
+        "the float. A high score does not guarantee that refurbishment will "
+        "be technically successful or economically worthwhile."
     )
 
     st.divider()
     st.subheader("4. Residual Technical Value (€)")
     st.markdown(
-        "Estimates the remaining technical value of the recovered float based "
-        "on its condition, usability and refurbishment potential. The value is "
-        "calculated by combining the Current Replacement Cost with the three "
-        "assessment indices:"
+        "**What does it measure?**\\n\\n"
+        "The Residual Technical Value (RTV) estimates how much technical "
+        "value a recovered float retains compared with the cost of replacing "
+        "it with an equivalent new float. It combines the current replacement "
+        "cost with the RFVI, RUF and RFF indicators.\\n\\n"
+        "**Why does it matter?**\\n\\n"
+        "The price of a new float alone does not tell us what a recovered "
+        "float is still worth technically. Its condition, remaining expected "
+        "use and the possibility of refurbishment all affect the value it "
+        "may retain. RTV brings these aspects together in one indicative "
+        "estimate.\\n\\n"
+        "**How should I interpret the result?**\\n\\n"
+        "A higher RTV means that the float retains a greater estimated "
+        "proportion of its replacement value. A lower RTV means that its "
+        "condition, remaining use or refurbishment prospects reduce that "
+        "estimated value. RTV is a technical valuation indicator, not a "
+        "second-hand market price or a complete measure of recovery "
+        "profitability. Transportation, mobilisation and other logistics "
+        "costs are not included."
     )
     st.latex(
         r"\text{Residual Technical Value} = "
@@ -1264,9 +1312,8 @@ elif page == "Methodology":
         r"\times \text{RUF} \times \text{RFF}"
     )
     st.markdown(
-        "RFVI, RUF and RFF are expressed as fractions of 100. This produces a "
-        "value that decreases when the float has poorer technical condition, "
-        "greater operational wear, or lower refurbishment feasibility."
+        "RFVI, RUF and RFF are used as fractions of 100 in this calculation. "
+        "For example, an indicator value of 80% is entered as 0.80."
     )
 
     st.divider()
