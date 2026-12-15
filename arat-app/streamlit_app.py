@@ -401,6 +401,48 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 .arat-footer-eu {width:min(820px,76%);height:auto;object-fit:contain;flex:1 1 auto;}
 @media (max-width:700px) {.arat-footer{flex-direction:column;align-items:flex-start;gap:1rem}.arat-footer-project{max-width:180px;width:34%}.arat-footer-eu{width:100%}}
 @media (max-width:900px) {.block-container{padding-left:1.2rem;padding-right:1.2rem}h1{font-size:1.8rem !important}}
+/* Mobile navigation: keep Streamlit's collapsed-sidebar control visible. */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stHeader"] button[aria-label="Open sidebar"],
+[data-testid="stHeader"] button[aria-label="Close sidebar"] {
+  opacity:1 !important;
+  visibility:visible !important;
+}
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stHeader"] button[aria-label="Open sidebar"],
+[data-testid="stHeader"] button[aria-label="Close sidebar"] {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:2.5rem !important;
+  min-height:2.5rem !important;
+  background:#123047 !important;
+  color:#FEC91D !important;
+  border:1px solid #006F9D !important;
+  border-radius:8px !important;
+  box-shadow:0 2px 6px rgba(16,42,67,.18) !important;
+  z-index:1000010 !important;
+}
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stHeader"] button[aria-label="Open sidebar"] svg,
+[data-testid="stHeader"] button[aria-label="Close sidebar"] svg {
+  color:#FEC91D !important;
+  fill:#FEC91D !important;
+  stroke:#FEC91D !important;
+  opacity:1 !important;
+}
+@media (max-width: 768px) {
+  [data-testid="stSidebarCollapsedControl"] {
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    z-index:1000010 !important;
+  }
+  [data-testid="stHeader"] {
+    min-height:3.25rem !important;
+  }
+}
 [role="tooltip"],[data-testid="stTooltipContent"],[data-baseweb="tooltip"],
 [role="tooltip"] *,[data-testid="stTooltipContent"] *,[data-baseweb="tooltip"] * {color:#FFFFFF !important;}
 </style>
