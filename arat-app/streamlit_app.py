@@ -256,9 +256,9 @@ p,label,.stCaption {color:var(--arat-ink);}
   letter-spacing:normal !important;
 }
 
-/* Calendar popup: the inspected Streamlit build places it in the
-   floating portal and exposes the calendar container as role=application. */
-#stFloatingOverlayPortal [role="application"] {
+/* Calendar popup: target the exact calendar root identified in Firefox.
+   Streamlit gives this element data-testid="stDateInputCalendar". */
+#stFloatingOverlayPortal [data-testid="stDateInputCalendar"] {
   background:#123047 !important;
   background-color:#123047 !important;
   color:#FFFFFF !important;
@@ -267,6 +267,14 @@ p,label,.stCaption {color:var(--arat-ink);}
   box-shadow:0 8px 24px rgba(16,42,67,.22) !important;
   color-scheme:dark !important;
   font-family:'DM Sans',sans-serif !important;
+}
+
+/* The date segment currently focused in the input was retaining Streamlit red. */
+[data-testid="stMain"] [data-testid="stDateInputField"] [data-focused="true"] {
+  background:#FEC91D !important;
+  background-color:#FEC91D !important;
+  color:#123047 !important;
+  border-radius:5px !important;
 }
 
 /* Apply ARAT typography and readable text to the whole calendar. */
@@ -310,6 +318,15 @@ p,label,.stCaption {color:var(--arat-ink);}
   border:1px solid #FEC91D !important;
   border-radius:8px !important;
   font-weight:700 !important;
+}
+
+/* React-Aria marks the focused day/segment with data-focused.
+   Override the built-in red focus highlight with ARAT yellow. */
+#stFloatingOverlayPortal [data-testid="stDateInputCalendar"] [data-focused="true"] {
+  background:#FEC91D !important;
+  background-color:#FEC91D !important;
+  color:#123047 !important;
+  border-color:#FEC91D !important;
 }
 
 /* Dates outside the current month remain subdued but readable. */
