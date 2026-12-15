@@ -503,6 +503,122 @@ st.markdown(
         opacity: 1 !important;
     }
 
+
+    /* =========================================================
+       FINAL READABILITY + PARAMETER CARD CONSISTENCY
+       ========================================================= */
+
+    /* Methodology: MathJax/KaTeX formulas must render in dark ink */
+    [data-testid="stLatex"],
+    [data-testid="stLatex"] *,
+    [data-testid="stMarkdownContainer"] .katex,
+    [data-testid="stMarkdownContainer"] .katex *,
+    [data-testid="stMarkdownContainer"] mjx-container,
+    [data-testid="stMarkdownContainer"] mjx-container *,
+    [data-testid="stMarkdownContainer"] svg text,
+    [data-testid="stMarkdownContainer"] svg tspan {
+        color: #263746 !important;
+        fill: #263746 !important;
+        stroke: none !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stLatex"] {
+        background: #FFFFFF !important;
+        border: 1px solid #D8E2E9 !important;
+        border-left: 4px solid #006F9D !important;
+        border-radius: 12px !important;
+        padding: 18px 22px !important;
+        margin: 14px 0 !important;
+    }
+
+    /* Methodology text, captions and lists: no washed-out grey */
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] p {
+        color: #34495A !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong {
+        color: #183B50 !important;
+        opacity: 1 !important;
+    }
+
+    /* Parameters: use the same white, bordered card language as st.metric */
+    [data-testid="stNumberInput"],
+    [data-testid="stTextInput"],
+    [data-testid="stSelectbox"],
+    [data-testid="stDateInput"],
+    [data-testid="stMultiSelect"] {
+        background: #FFFFFF !important;
+        border: 1px solid #D8E2E9 !important;
+        border-radius: 12px !important;
+        padding: 12px 14px 10px 14px !important;
+        box-shadow: 0 2px 8px rgba(16,42,67,0.035) !important;
+    }
+    [data-testid="stNumberInput"] input,
+    [data-testid="stTextInput"] input,
+    [data-testid="stDateInput"] input {
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stWidgetLabel"] * {
+        color: #24485D !important;
+        opacity: 1 !important;
+    }
+
+    /* Apply parameter changes: same corporate blue action as other primary buttons */
+    [data-testid="stFormSubmitButton"] button,
+    [data-testid="stForm"] button[kind="primary"],
+    .stFormSubmitButton button {
+        background: #006F9D !important;
+        background-color: #006F9D !important;
+        color: #FFFFFF !important;
+        border: 1px solid #006F9D !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stFormSubmitButton"] button:hover,
+    [data-testid="stForm"] button[kind="primary"]:hover {
+        background: #00577D !important;
+        color: #FFFFFF !important;
+        border-color: #00577D !important;
+    }
+
+    /* Operational capacity table: readable body text and links */
+    [data-testid="stTable"] table,
+    [data-testid="stDataFrame"] {
+        color: #263746 !important;
+    }
+    [data-testid="stTable"] th,
+    [data-testid="stTable"] th *,
+    [data-testid="stTable"] td,
+    [data-testid="stTable"] td *,
+    [data-testid="stDataFrame"] * {
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stTable"] th {
+        background: #EAF4F8 !important;
+        color: #123047 !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stTable"] td {
+        background: #FFFFFF !important;
+        color: #263746 !important;
+    }
+    [data-testid="stTable"] a {
+        color: #006F9D !important;
+        text-decoration: underline !important;
+        font-weight: 600 !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
