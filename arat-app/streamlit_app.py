@@ -11,6 +11,180 @@ st.set_page_config(
     layout="wide"
 )
 
+
+# ============================================================
+# ARAT VISUAL DESIGN SYSTEM — presentation only
+# ============================================================
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+    :root {
+        --arat-navy: #102A43;
+        --arat-blue: #176B87;
+        --arat-teal: #25A6A1;
+        --arat-ink: #243B53;
+        --arat-muted: #627D98;
+        --arat-line: #D9E2EC;
+        --arat-surface: #FFFFFF;
+        --arat-canvas: #F4F7FA;
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'DM Sans', sans-serif;
+        color: var(--arat-ink);
+    }
+    .stApp { background: var(--arat-canvas); }
+    [data-testid="stHeader"] { background: rgba(244,247,250,0.92); }
+    [data-testid="stToolbar"] { right: 1.5rem; }
+    .block-container {
+        max-width: 1440px;
+        padding-top: 2.0rem;
+        padding-bottom: 4rem;
+        padding-left: 3rem;
+        padding-right: 3rem;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Manrope', sans-serif !important;
+        color: var(--arat-navy) !important;
+        letter-spacing: -0.025em;
+    }
+    h1 { font-weight: 800 !important; font-size: 2.15rem !important; }
+    h2 { font-weight: 750 !important; font-size: 1.55rem !important; }
+    h3 { font-weight: 700 !important; font-size: 1.18rem !important; }
+    p, label, .stCaption { color: var(--arat-ink); }
+    [data-testid="stCaptionContainer"] p { color: var(--arat-muted); font-size: 0.88rem; }
+
+    /* Brand header */
+    [data-testid="stMainBlockContainer"] > div:first-child h1 {
+        margin-bottom: 0.05rem;
+    }
+    [data-testid="stMainBlockContainer"] > div:first-child h1 + div h3 {
+        color: var(--arat-muted) !important;
+        font-family: 'DM Sans', sans-serif !important;
+        font-size: 0.98rem !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.015em;
+    }
+
+    /* Sidebar navigation */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #102A43 0%, #163B56 100%);
+        border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p { color: #F0F6FA !important; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        color: #D9E8F0 !important;
+        padding: 0.35rem 0.45rem;
+        border-radius: 8px;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+        background: rgba(37,166,161,0.20);
+        color: #FFFFFF !important;
+        font-weight: 700;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] { gap: 0.35rem; }
+
+    /* Inputs */
+    [data-testid="stTextInput"] input,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stDateInput"] input,
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 9px;
+        color: var(--arat-ink);
+    }
+    [data-testid="stTextInput"] input:focus,
+    [data-testid="stNumberInput"] input:focus,
+    [data-testid="stTextArea"] textarea:focus {
+        border-color: var(--arat-teal);
+        box-shadow: 0 0 0 1px var(--arat-teal);
+    }
+    [data-testid="stWidgetLabel"] p {
+        color: #334E68 !important;
+        font-weight: 600;
+        font-size: 0.88rem;
+    }
+
+    /* Buttons */
+    .stButton > button, .stFormSubmitButton > button {
+        border-radius: 9px;
+        min-height: 2.65rem;
+        font-weight: 700;
+        border: 1px solid var(--arat-blue);
+        transition: all 0.15s ease-in-out;
+    }
+    .stButton > button[kind="primary"],
+    .stFormSubmitButton > button[kind="primary"] {
+        background: var(--arat-blue);
+        color: white;
+        border-color: var(--arat-blue);
+    }
+    .stButton > button:hover, .stFormSubmitButton > button:hover {
+        border-color: var(--arat-teal);
+        color: var(--arat-teal);
+    }
+
+    /* Metrics and information panels */
+    [data-testid="stMetric"] {
+        background: var(--arat-surface);
+        border: 1px solid var(--arat-line);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        box-shadow: 0 2px 8px rgba(16,42,67,0.035);
+    }
+    [data-testid="stMetricLabel"] p {
+        color: var(--arat-muted) !important;
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+    [data-testid="stMetricValue"] {
+        color: var(--arat-navy);
+        font-family: 'Manrope', sans-serif;
+        font-weight: 800;
+    }
+    [data-testid="stAlert"] { border-radius: 11px; border-width: 1px; }
+
+    /* Tables, separators and content rhythm */
+    [data-testid="stMarkdownContainer"] table {
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        border: 1px solid var(--arat-line);
+        border-radius: 10px;
+        background: white;
+    }
+    [data-testid="stMarkdownContainer"] th {
+        background: #EAF1F6;
+        color: var(--arat-navy);
+        font-weight: 700;
+    }
+    [data-testid="stMarkdownContainer"] td,
+    [data-testid="stMarkdownContainer"] th {
+        padding: 0.72rem 0.8rem;
+        border-bottom: 1px solid #E8EEF3;
+    }
+    hr { border-color: var(--arat-line); margin-top: 1.5rem; margin-bottom: 1.5rem; }
+    [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+        scroll-margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+        .block-container { padding-left: 1.2rem; padding-right: 1.2rem; }
+        h1 { font-size: 1.8rem !important; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # ============================================================
 # HEADER AND NAVIGATION
 # ============================================================
