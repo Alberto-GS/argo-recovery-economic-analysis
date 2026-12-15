@@ -55,6 +55,17 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stMain"] [data-testid="stSelectbox"],
 [data-testid="stMain"] [data-testid="stMultiSelect"] {color-scheme:light !important;}
 
+/* Streamlit text-input root wrapper: this is the outer element that was retaining the dark theme. */
+[data-testid="stMain"] [data-testid="stTextInputRootElement"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  outline:none !important;
+  color-scheme:light !important;
+}
+
 /* Text, date and textarea input shells */
 [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"],
 [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"],
