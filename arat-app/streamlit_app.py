@@ -619,6 +619,48 @@ st.markdown(
         font-weight: 600 !important;
     }
 
+
+
+    /* FINAL OVERRIDE: BaseWeb draws the dark outline on its INPUT WRAPPER,
+       not only on the HTML input. Apply this after all previous theme rules. */
+    [data-testid="stMain"] [data-testid="stTextInput"] div[data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stDateInput"] div[data-baseweb="input"],
+    [data-testid="stMain"] [data-testid="stTextArea"] div[data-baseweb="textarea"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #C9DFE9 !important;
+        border-color: #C9DFE9 !important;
+        border-radius: 9px !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stMain"] [data-testid="stTextInput"] div[data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stDateInput"] div[data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-testid="stTextArea"] div[data-baseweb="textarea"]:focus-within,
+    [data-testid="stMain"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] div[data-baseweb="select"] > div:focus-within {
+        border: 1px solid #006F9D !important;
+        border-color: #006F9D !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+        outline: none !important;
+    }
+
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stNumberInput"] input,
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextArea"] textarea {
+        background: transparent !important;
+        color: #263746 !important;
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
