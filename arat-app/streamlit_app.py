@@ -129,6 +129,10 @@ p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stMain"] [data-testid="stDateInputField"] *,
 [data-testid="stMain"] [data-testid="stDateInputField"] [role="spinbutton"] {
   color:#263746 !important;
+  font-family:'DM Sans',sans-serif !important;
+  font-size:1rem !important;
+  font-weight:400 !important;
+  letter-spacing:normal !important;
   color-scheme:light !important;
 }
 [data-testid="stMain"] [data-testid="stDateInputField"]:focus-within {
