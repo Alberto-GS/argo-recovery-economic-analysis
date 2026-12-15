@@ -1,29 +1,48 @@
-
 import streamlit as st
 
+# Page configuration
 st.set_page_config(
-    page_title="ARAT - Argo Float Recovery Assessment Tool",
+    page_title="ARAT | Argo Recovery Assessment Tool",
     page_icon="🌊",
     layout="wide"
 )
 
-st.title("🌊 Argo Float Recovery Assessment Tool")
-st.subheader("ARAT — Version 1.0")
+# Main title
+st.title("🌊 ARAT")
+st.subheader("Argo Recovery Assessment Tool")
 
-st.markdown("""
-Welcome to the Argo Float Recovery Assessment Tool (ARAT).
+st.markdown("---")
 
-This application is designed to support the assessment of recovered
-Argo floats and provide guidance on their potential refurbishment,
-redeployment and economic valuation.
-""")
+st.markdown(
+    """
+    ### Float Recovery Assessment
 
-st.divider()
+    ARAT is a decision-support tool designed to assess recovered
+    Argo floats and support decisions on their future recovery pathway.
 
-st.info(
-    "The interactive assessment tool is currently under development."
+    Select **Assessment** in the sidebar to begin.
+    """
 )
 
-st.markdown("""
-**Developed in the framework of the Euro-Argo community.**
-""")
+# Sidebar
+st.sidebar.title("ARAT Navigation")
+st.sidebar.markdown("")
+
+page = st.sidebar.radio(
+    "Go to",
+    [
+        "Assessment",
+        "Results",
+        "Methodology",
+        "Parameters & Reference Data"
+    ]
+)
+
+if page == "Assessment":
+    st.header("Assessment")
+elif page == "Results":
+    st.header("Results")
+elif page == "Methodology":
+    st.header("Methodology")
+elif page == "Parameters & Reference Data":
+    st.header("Parameters & Reference Data")
