@@ -420,6 +420,89 @@ st.markdown(
     }
 
 
+
+    /* FINAL CONSISTENT LIGHT THEME — Assessment, Methodology and Parameters */
+    [data-testid="stMain"], [data-testid="stMain"] * {
+        color-scheme: light !important;
+    }
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] em {
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] p,
+    [data-testid="stMain"] .stCaption {
+        color: #526B7A !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] label p {
+        color: #24485D !important;
+        opacity: 1 !important;
+    }
+    /* BaseWeb selectbox: style the actual control surface, not only its wrapper */
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [role="combobox"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] span,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] input,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] svg,
+    [data-testid="stMain"] [data-testid="stMultiSelect"] [data-baseweb="select"] span {
+        color: #263746 !important;
+        fill: #006F9D !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInput"] button {
+        background: #EAF4F8 !important;
+        color: #006F9D !important;
+        border: 1px solid #C9DFE9 !important;
+    }
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stNumberInput"] input,
+    [data-testid="stMain"] textarea {
+        background: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #B9CBD6 !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    /* Markdown lists and instructional copy must never inherit pale theme text */
+    [data-testid="stMain"] ul,
+    [data-testid="stMain"] ol,
+    [data-testid="stMain"] li {
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+    /* Native Streamlit notices replaced by a consistent custom light notice */
+    [data-testid="stMain"] [data-testid="stAlert"] {
+        background: #EAF4F8 !important;
+        background-color: #EAF4F8 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-left: 5px solid #006F9D !important;
+        border-radius: 9px !important;
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stAlert"] * {
+        color: #263746 !important;
+        opacity: 1 !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -1173,9 +1256,14 @@ elif page == "Methodology":
         "**Documentation & Traceability** is retained as a qualitative "
         "assessment only and does not affect the automatic pathway recommendation."
     )
-    st.info(
-        "This output is intended as a decision-support recommendation, rather "
-        "than a substitute for expert technical assessment."
+    st.markdown(
+        """<div style="background:#EAF4F8;border:1px solid #C9DFE9;
+        border-left:5px solid #006F9D;border-radius:9px;padding:14px 18px;
+        color:#263746;margin:10px 0;">
+        This output is intended as a decision-support recommendation, rather
+        than a substitute for expert technical assessment.
+        </div>""",
+        unsafe_allow_html=True,
     )
     st.markdown(
         "**Refurbishment feasibility criteria:** refurbishment is considered "
@@ -1272,9 +1360,14 @@ elif page == "Parameters & Reference Data":
             key="residual_deep_pct"
         )
 
-    st.info(
-        "Workbook defaults: Core = 1.0%, BGC = 1.5%, Deep = 2.0%. "
-        "Each partner can modify these values to reflect its own valuation criteria."
+    st.markdown(
+        """<div style="background:#EAF4F8;border:1px solid #C9DFE9;
+        border-left:5px solid #006F9D;border-radius:9px;padding:14px 18px;
+        color:#263746;margin:10px 0;">
+        Workbook defaults: Core = 1.0%, BGC = 1.5%, Deep = 2.0%.
+        Each partner can modify these values to reflect its own valuation criteria.
+        </div>""",
+        unsafe_allow_html=True,
     )
 
     st.divider()
@@ -1283,11 +1376,16 @@ elif page == "Parameters & Reference Data":
         "Adjust the relative contribution of each technical subsystem to the RFVI. "
         "Documentation & Traceability remains qualitative and is not included."
     )
-    st.warning(
-        "Important: RFVI weights directly influence the technical assessment, "
-        "Residual Technical Value and related outputs. Define and validate them "
-        "with the float manufacturer or relevant technical experts. Modify them "
-        "cautiously and document any changes."
+    st.markdown(
+        """<div style="background:#FFF7DE;border:1px solid #F2D77B;
+        border-left:5px solid #D6A500;border-radius:9px;padding:14px 18px;
+        color:#4A3A08;margin:10px 0;">
+        <strong style="color:#4A3A08;">Important:</strong> RFVI weights directly
+        influence the technical assessment, Residual Technical Value and related
+        outputs. Define and validate them with the float manufacturer or relevant
+        technical experts. Modify them cautiously and document any changes.
+        </div>""",
+        unsafe_allow_html=True,
     )
 
     weight_labels = [
@@ -1372,8 +1470,13 @@ elif page == "Parameters & Reference Data":
             st.session_state[key] = float(st.session_state[f"_ui_{key}"])
         st.session_state["arat_parameters_applied"] = True
         _refresh_saved_results_from_parameters()
-        st.success(
-            "Parameter changes applied. Assessment and Results now use the updated values."
+        st.markdown(
+            """<div style="background:#E8F5EE;border:1px solid #B9DEC9;
+            border-left:5px solid #278653;border-radius:9px;padding:12px 16px;
+            color:#155B37;margin:10px 0;">
+            Parameter changes applied. Assessment and Results now use the updated values.
+            </div>""",
+            unsafe_allow_html=True,
         )
         st.rerun()
 
