@@ -2124,3 +2124,82 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# ============================================================
+# LAST-RESORT ASSESSMENT INPUT NORMALISATION
+# Streamlit/React-Aria may paint borders on nested elements whose
+# internal test IDs differ between releases. Keep the widget card
+# untouched; normalise only the rendered control descendants.
+# ============================================================
+st.markdown(
+    """
+    <style>
+    /* Text inputs and date inputs: neutralise every nested control surface. */
+    [data-testid="stMain"] [data-testid="stTextInput"] input,
+    [data-testid="stMain"] [data-testid="stDateInput"] input,
+    [data-testid="stMain"] [data-testid="stTextArea"] textarea,
+    [data-testid="stMain"] [data-testid="stTextInput"] [role="textbox"],
+    [data-testid="stMain"] [data-testid="stDateInput"] [role="textbox"],
+    [data-testid="stMain"] [data-testid="stTextArea"] [role="textbox"] {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border: 1px solid #C9DFE9 !important;
+        border-color: #C9DFE9 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        color-scheme: light !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+
+    /* The wrapper immediately surrounding text/date/textarea controls. */
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb],
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb],
+    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb],
+    [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb] > div,
+    [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb] > div,
+    [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb] > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        border-color: #C9DFE9 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+    }
+
+    /* Selectbox: remove dark fill from the arrow compartment as well. */
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"],
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"] > div,
+    [data-testid="stMain"] [data-testid="stSelectbox"] [role="combobox"] > div > div {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #263746 !important;
+        border-color: #C9DFE9 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        color-scheme: light !important;
+    }
+
+    /* Restore a restrained blue focus state only while interacting. */
+    [data-testid="stMain"] [data-testid="stTextInput"]:focus-within input,
+    [data-testid="stMain"] [data-testid="stDateInput"]:focus-within input,
+    [data-testid="stMain"] [data-testid="stTextArea"]:focus-within textarea,
+    [data-testid="stMain"] [data-testid="stSelectbox"]:focus-within [role="combobox"] {
+        border-color: #006F9D !important;
+        box-shadow: 0 0 0 2px rgba(0,111,157,0.12) !important;
+        outline: 0 !important;
+    }
+
+    /* Keep calendar and dropdown icons blue on the light control surface. */
+    [data-testid="stMain"] [data-testid="stDateInput"] svg,
+    [data-testid="stMain"] [data-testid="stSelectbox"] svg {
+        color: #006F9D !important;
+        fill: #006F9D !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
