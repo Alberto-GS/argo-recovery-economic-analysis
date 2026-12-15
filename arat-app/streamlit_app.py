@@ -23,6 +23,37 @@ st.session_state.setdefault("residual_core_pct", 1.0)
 st.session_state.setdefault("residual_bgc_pct", 1.5)
 st.session_state.setdefault("residual_deep_pct", 2.0)
 
+# Partner-adjustable RFVI subsystem weights (ARAT v1.0 defaults).
+_rfvi_defaults = {
+    "weight_hull": 0.20,
+    "weight_buoyancy": 0.10,
+    "weight_hydraulics": 0.10,
+    "weight_battery": 0.10,
+    "weight_telemetry": 0.15,
+    "weight_ctd": 0.15,
+    "weight_bgc": 0.10,
+}
+for _key, _value in _rfvi_defaults.items():
+    st.session_state.setdefault(_key, _value)
+
+# Partner-adjustable RFF scoring mappings (ARAT v1.0 defaults).
+_rff_defaults = {
+    "rff_manufacturer_full": 1.0,
+    "rff_manufacturer_limited": 0.6,
+    "rff_manufacturer_none": 0.2,
+    "rff_calibration_yes": 1.0,
+    "rff_calibration_limited": 0.7,
+    "rff_calibration_no": 0.3,
+    "rff_spares_yes": 1.0,
+    "rff_spares_partial": 0.6,
+    "rff_spares_no": 0.2,
+    "rff_repair_high": 1.0,
+    "rff_repair_medium": 0.6,
+    "rff_repair_low": 0.3,
+}
+for _key, _value in _rff_defaults.items():
+    st.session_state.setdefault(_key, _value)
+
 
 st.sidebar.title("ARAT Navigation")
 page = st.sidebar.radio(
@@ -230,8 +261,16 @@ if page == "Assessment":
         bgc_score,
     ]
 
-    # Weights from ARAT v1.0 Parameters sheet (sum = 0.90).
-    subsystem_weights = [0.20, 0.10, 0.10, 0.10, 0.15, 0.15, 0.10]
+    # Partner-adjustable weights configured in Parameters & Reference Data.
+    subsystem_weights = [
+        st.session_state["weight_hull"],
+        st.session_state["weight_buoyancy"],
+        st.session_state["weight_hydraulics"],
+        st.session_state["weight_battery"],
+        st.session_state["weight_telemetry"],
+        st.session_state["weight_ctd"],
+        st.session_state["weight_bgc"],
+    ]
 
     weighted_score = sum(
         score * weight
@@ -303,27 +342,27 @@ if page == "Assessment":
     st.header("Refurbishment Feasibility Factor (RFF)")
 
     manufacturer_score = {
-        "Full": 1.0,
-        "Limited": 0.6,
-        "None": 0.2
+        "Full": st.session_state["rff_manufacturer_full"],
+        "Limited": st.session_state["rff_manufacturer_limited"],
+        "None": st.session_state["rff_manufacturer_none"],
     }[manufacturer_support]
 
     calibration_score = {
-        "Yes": 1.0,
-        "Limited": 0.7,
-        "No": 0.3
+        "Yes": st.session_state["rff_calibration_yes"],
+        "Limited": st.session_state["rff_calibration_limited"],
+        "No": st.session_state["rff_calibration_no"],
     }[calibration_available]
 
     spare_parts_score = {
-        "Yes": 1.0,
-        "Partial": 0.6,
-        "No": 0.2
+        "Yes": st.session_state["rff_spares_yes"],
+        "Partial": st.session_state["rff_spares_partial"],
+        "No": st.session_state["rff_spares_no"],
     }[spare_parts_available]
 
     repair_score = {
-        "High": 1.0,
-        "Medium": 0.6,
-        "Low": 0.3
+        "High": st.session_state["rff_repair_high"],
+        "Medium": st.session_state["rff_repair_medium"],
+        "Low": st.session_state["rff_repair_low"],
     }[repair_feasibility]
 
     rff = (
@@ -770,50 +809,94 @@ elif page == "Parameters & Reference Data":
     st.divider()
     st.subheader("2. RFVI Subsystem Weights")
     st.caption(
-        "Weights transcribed from the Parameters sheet. Documentation & "
-        "Traceability is qualitative only and has no RFVI weight."
+        "Adjust the relative contribution of each technical subsystem to the RFVI. "
+        "Documentation & Traceability remains qualitative and is not included."
     )
-    rfvi_weights_data = {
-        "Technical subsystem": [
-            "Hull / Pressure Case",
-            "Buoyancy System",
-            "Hydraulics",
-            "Battery System",
-            "Telemetry & Electronics",
-            "CTD Sensor",
-            "BGC Sensors",
-        ],
-        "Weight": [0.20, 0.10, 0.10, 0.10, 0.15, 0.15, 0.10],
-    }
-    st.dataframe(rfvi_weights_data, hide_index=True, use_container_width=True)
+    st.warning(
+        "Important: RFVI weights directly influence the technical assessment, "
+        "Residual Technical Value and related outputs. Define and validate them "
+        "with the float manufacturer or relevant technical experts. Modify them "
+        "cautiously and document any changes."
+    )
+
+    weight_labels = [
+        ("weight_hull", "Hull / Pressure Case"),
+        ("weight_buoyancy", "Buoyancy System"),
+        ("weight_hydraulics", "Hydraulics"),
+        ("weight_battery", "Battery System"),
+        ("weight_telemetry", "Telemetry & Electronics"),
+        ("weight_ctd", "CTD Sensor"),
+        ("weight_bgc", "BGC Sensors"),
+    ]
+    weight_columns = st.columns(2)
+    for index, (key, label) in enumerate(weight_labels):
+        with weight_columns[index % 2]:
+            st.number_input(
+                f"{label} weight",
+                min_value=0.0,
+                max_value=1.0,
+                step=0.01,
+                format="%.2f",
+                key=key,
+                help="Relative weight used by the RFVI calculation."
+            )
+
+    current_weight_sum = sum(st.session_state[key] for key, _ in weight_labels)
+    st.metric("Sum of RFVI weights", f"{current_weight_sum:.2f}")
     st.caption(
-        "The listed weights sum to 0.90. The application normalises the "
-        "weighted score by the sum of the seven weights, as implemented "
-        "for RFVI. These reference weights are displayed here; they are "
-        "not yet editable in this interface."
+        "The RFVI calculation normalises the weighted score by the sum of the "
+        "weights. Therefore, weights do not have to sum to exactly 1.00; their "
+        "relative proportions determine their influence. The ARAT v1.0 defaults sum to 0.90."
     )
 
     st.divider()
     st.subheader("3. RFF Scoring Mappings")
-    st.caption("Numerical mappings used to calculate the Refurbishment Feasibility Factor.")
-    rff_mapping_data = {
-        "Criterion": [
-            "Manufacturer Support — Full",
-            "Manufacturer Support — Limited",
-            "Manufacturer Support — None",
-            "Calibration Available — Yes",
-            "Calibration Available — Limited",
-            "Calibration Available — No",
-            "Spare Parts — Yes",
-            "Spare Parts — Partial",
-            "Spare Parts — No",
-            "Repair Feasibility — High",
-            "Repair Feasibility — Medium",
-            "Repair Feasibility — Low",
-        ],
-        "Score": [1.0, 0.6, 0.2, 1.0, 0.7, 0.3, 1.0, 0.6, 0.2, 1.0, 0.6, 0.3],
-    }
-    st.dataframe(rff_mapping_data, hide_index=True, use_container_width=True)
+    st.caption(
+        "Edit the numerical score assigned to each response. Scores are expressed "
+        "on a 0–1 scale and are averaged to calculate the RFF."
+    )
+    st.warning(
+        "Important: These mappings influence the Refurbishment Feasibility Factor "
+        "and the estimated Residual Technical Value. Set them using documented "
+        "technical and operational criteria, and change them cautiously."
+    )
+
+    rff_groups = [
+        ("Manufacturer Support", [
+            ("rff_manufacturer_full", "Full"),
+            ("rff_manufacturer_limited", "Limited"),
+            ("rff_manufacturer_none", "None"),
+        ]),
+        ("Calibration Available", [
+            ("rff_calibration_yes", "Yes"),
+            ("rff_calibration_limited", "Limited"),
+            ("rff_calibration_no", "No"),
+        ]),
+        ("Spare Parts", [
+            ("rff_spares_yes", "Yes"),
+            ("rff_spares_partial", "Partial"),
+            ("rff_spares_no", "No"),
+        ]),
+        ("Repair Feasibility", [
+            ("rff_repair_high", "High"),
+            ("rff_repair_medium", "Medium"),
+            ("rff_repair_low", "Low"),
+        ]),
+    ]
+    for group_label, mappings in rff_groups:
+        st.markdown(f"**{group_label}**")
+        mapping_columns = st.columns(len(mappings))
+        for column, (key, option_label) in zip(mapping_columns, mappings):
+            with column:
+                st.number_input(
+                    option_label,
+                    min_value=0.0,
+                    max_value=1.0,
+                    step=0.05,
+                    format="%.2f",
+                    key=key,
+                    help="Score used in the RFF calculation (0–1)."
+                )
 
     st.divider()
     st.subheader("4. Expected Operational Capacity by Model")
@@ -823,28 +906,28 @@ elif page == "Parameters & Reference Data":
         "Expected Operational Capacity in Assessment."
     )
     capacity_data = [
-        ["Core – NKE ARVOR-L", "TS, 2000 m, average CTD acquisition", 190, "NKE - ARVOR-L", "Manufacturer specification"],
-        ["Core – NKE ARVOR-L", "TS, 2000 m, in ECO Ifremer mode", 250, "NKE - ARVOR-L", "Manufacturer specification"],
-        ["Core – NKE ARVOR-I", "TS, 2000 m", 300, "NKE – ARVOR-I", "Manufacturer specification"],
-        ["Core – NKE ARVOR DO-I", "TS + DO, 2000 m", 300, "NKE – ARVOR DO-I", "Manufacturer specification"],
-        ["Deep – NKE Deep-Arvor", "CTD, 4000 m", 150, "(nke Instrumentation)", "Manufacturer specification"],
-        ["Deep – NKE Deep-Arvor", "CTD + DO, 4000 m, continuous pumping", 130, "(American Meteorological Society Journals)", "Peer-reviewed technical study / energy-budget assessment"],
-        ["Deep – NKE Deep-Arvor", "Spot sampling, 4000 m", 200, "(Frontiers)", "Technical/energy specification"],
-        ["BGC – NKE PROVOR CTS4", "Standard BGC, 6 core variables", 181, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a, metric resolution", 207, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "Standard + UVP", 180, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "1 profile at 2000 m every 3 cycles; others at 1000 m", 213, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a metric resolution, mixed-depth", 207, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "(+)UVP, mixed-depth configuration", 180, "(Euro-Argo ERIC)", "Ifremer/Euro-Argo configuration estimate"],
-        ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "(Frontiers)", "Energy-budget estimate"],
-        ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "(Frontiers)", "Energy-budget estimate"],
+        ["Core – NKE ARVOR-L", "TS, 2000 m, average CTD acquisition", 190, "NKE – ARVOR-L", "Manufacturer specification", "https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf"],
+        ["Core – NKE ARVOR-L", "TS, 2000 m, in ECO Ifremer mode", 250, "NKE – ARVOR-L", "Manufacturer specification", "https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf"],
+        ["Core – NKE ARVOR-I", "TS, 2000 m", 300, "NKE – ARVOR-I", "Manufacturer specification", "https://nke-instrumentation.com/produit/arvor-i/?utm_source=chatgpt.com"],
+        ["Core – NKE ARVOR DO-I", "TS + DO, 2000 m", 300, "NKE – ARVOR DO-I", "Manufacturer specification", "https://nke-instrumentation.com/produit/arvor-do-i/?utm_source=chatgpt.com"],
+        ["Deep – NKE Deep-Arvor", "CTD, 4000 m", 150, "NKE – Deep-Arvor", "Manufacturer specification", "https://nke-instrumentation.com/produit/deep-arvor/?utm_source=chatgpt.com"],
+        ["Deep – NKE Deep-Arvor", "CTD + DO, 4000 m, continuous pumping", 130, "AMS Journals", "Peer-reviewed technical study / energy-budget assessment", "https://journals.ametsoc.org/view/journals/atot/33/5/jtech-d-15-0214_1.xml?utm_source=chatgpt.com"],
+        ["Deep – NKE Deep-Arvor", "Spot sampling, 4000 m", 200, "Frontiers", "Technical/energy specification", "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2020.577446/full?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "Standard BGC, 6 core variables", 181, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a, metric resolution", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "Standard + UVP", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "1 profile at 2000 m every 3 cycles; others at 1000 m", 213, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "BBP + Chl-a metric resolution, mixed-depth", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "(+)UVP, mixed-depth configuration", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate", "https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com"],
+        ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "Frontiers", "Energy-budget estimate", "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com"],
+        ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "Frontiers", "Energy-budget estimate", "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com"],
     ]
     st.dataframe(
         {
             "Mission / Platform": [row[0] for row in capacity_data],
             "Configuration / Depth": [row[1] for row in capacity_data],
             "Expected Profiles / Cycles": [row[2] for row in capacity_data],
-            "Source": [row[3] for row in capacity_data],
+            "Source": [f"[{row[3]}]({row[5]})" for row in capacity_data],
             "Evidence Type": [row[4] for row in capacity_data],
         },
         hide_index=True,
