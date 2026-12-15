@@ -1745,23 +1745,40 @@ elif page == "Parameters & Reference Data":
         safe_url = source_url.replace("&", "&amp;").replace('"', "&quot;")
         evidence_link = (
             f'<a href="{safe_url}" target="_blank" '
-            f'rel="noopener noreferrer" style="color: inherit; '
-            f'text-decoration: underline; text-decoration-color: #888;">'
+            f'rel="noopener noreferrer" '
+            f'style="color:#006F9D !important; font-weight:600; '
+            f'text-decoration:underline; text-decoration-color:#006F9D; '
+            f'opacity:1 !important;">'
             f'{safe_label}</a>'
         )
+        cell_style = "color:#123047 !important; opacity:1 !important; background:#FFFFFF;"
         table_rows.append(
-            f"<tr><td>{row[0]}</td><td>{row[1]}</td>"
-            f"<td style='text-align:right'>{row[2]}</td>"
-            f"<td>{evidence_link}</td></tr>"
+            f"<tr><td style='{cell_style}'>{row[0]}</td>"
+            f"<td style='{cell_style}'>{row[1]}</td>"
+            f"<td style='{cell_style} text-align:right; font-weight:600'>{row[2]}</td>"
+            f"<td style='{cell_style}'>{evidence_link}</td></tr>"
         )
 
     table_html = (
-        "<table style='width:100%; border-collapse:collapse;'>"
+        "<style>"
+        ".arat-capacity-table{width:100%;border-collapse:collapse;"
+        "border:1px solid #D8E2E9;border-radius:10px;overflow:hidden;"
+        "background:#FFFFFF;color:#123047 !important;}"
+        ".arat-capacity-table th{background:#EAF4F8;color:#123047 !important;"
+        "font-weight:700;text-align:left;padding:13px 15px;"
+        "border-bottom:1px solid #D8E2E9;opacity:1 !important;}"
+        ".arat-capacity-table td{background:#FFFFFF;color:#123047 !important;"
+        "padding:13px 15px;border-bottom:1px solid #E5EDF2;"
+        "opacity:1 !important;font-weight:500;}"
+        ".arat-capacity-table tr:last-child td{border-bottom:0;}"
+        ".arat-capacity-table a{color:#006F9D !important;opacity:1 !important;}"
+        "</style>"
+        "<table class='arat-capacity-table' style='width:100%;border-collapse:collapse;'>"
         "<thead><tr>"
-        "<th style='text-align:left'>Mission / Platform</th>"
-        "<th style='text-align:left'>Configuration / Depth</th>"
+        "<th>Mission / Platform</th>"
+        "<th>Configuration / Depth</th>"
         "<th style='text-align:right'>Expected Profiles / Cycles</th>"
-        "<th style='text-align:left'>Evidence Type</th>"
+        "<th>Evidence Type</th>"
         "</tr></thead><tbody>"
         + "".join(table_rows)
         + "</tbody></table>"
