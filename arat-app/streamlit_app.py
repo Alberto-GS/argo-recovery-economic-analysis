@@ -2013,6 +2013,32 @@ st.markdown(
         border-radius: 8px !important;
         box-shadow: none !important;
     }
+
+    /* Keep disabled +/- controls legible when a value reaches its limit.
+       The control remains disabled; this only restores icon visibility. */
+    [data-testid="stNumberInput"] button:disabled {
+        opacity: 1 !important;
+        color: #006F9D !important;
+    }
+    [data-testid="stNumberInput"] button:disabled svg,
+    [data-testid="stNumberInput"] button:disabled svg * {
+        opacity: 1 !important;
+        color: #006F9D !important;
+        fill: #006F9D !important;
+        stroke: #006F9D !important;
+    }
+
+    /* Improve contrast of Streamlit help tooltips (the small info squares). */
+    [role="tooltip"],
+    [data-testid="stTooltipContent"],
+    [data-baseweb="tooltip"] {
+        color: #FFFFFF !important;
+    }
+    [role="tooltip"] *,
+    [data-testid="stTooltipContent"] *,
+    [data-baseweb="tooltip"] * {
+        color: #FFFFFF !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
