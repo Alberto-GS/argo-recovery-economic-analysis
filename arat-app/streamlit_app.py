@@ -922,14 +922,40 @@ elif page == "Parameters & Reference Data":
         ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "Frontiers", "Energy-budget estimate", "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com"],
         ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "Frontiers", "Energy-budget estimate", "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com"],
     ]
-    st.dataframe(
-        {
-            "Mission / Platform": [row[0] for row in capacity_data],
-            "Configuration / Depth": [row[1] for row in capacity_data],
-            "Expected Profiles / Cycles": [row[2] for row in capacity_data],
-            "Source": [f"[{row[3]}]({row[5]})" for row in capacity_data],
-            "Evidence Type": [row[4] for row in capacity_data],
-        },
-        hide_index=True,
-        use_container_width=True
+    # Render evidence descriptions as discreet clickable links.
+    # This avoids exposing long URLs or displaying Markdown syntax in the table.
+    table_rows = []
+    for row in capacity_data:
+        evidence_label = row[4]
+        source_url = row[5]
+        safe_label = (
+            evidence_label.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+        )
+        safe_url = source_url.replace("&", "&amp;").replace('"', "&quot;")
+        evidence_link = (
+            f'<a href="{safe_url}" target="_blank" '
+            f'rel="noopener noreferrer" style="color: inherit; '
+            f'text-decoration: underline; text-decoration-color: #888;">'
+            f'{safe_label}</a>'
+        )
+        table_rows.append(
+            f"<tr><td>{row[0]}</td><td>{row[1]}</td>"
+            f"<td style='text-align:right'>{row[2]}</td>"
+            f"<td>{evidence_link}</td></tr>"
+        )
+
+    table_html = (
+        "<table style='width:100%; border-collapse:collapse;'>"
+        "<thead><tr>"
+        "<th style='text-align:left'>Mission / Platform</th>"
+        "<th style='text-align:left'>Configuration / Depth</th>"
+        "<th style='text-align:right'>Expected Profiles / Cycles</th>"
+        "<th style='text-align:left'>Evidence Type</th>"
+        "</tr></thead><tbody>"
+        + "".join(table_rows)
+        + "</tbody></table>"
     )
+    st.markdown(table_html, unsafe_allow_html=True)
