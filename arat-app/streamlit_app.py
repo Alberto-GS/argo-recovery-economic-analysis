@@ -858,8 +858,36 @@ elif page == "Results":
         c1.metric("RFVI",f"{r['rfvi']:.2f}%")
         c2.metric("RUF",f"{r['ruf']:.2f}%")
         c3.metric("RFF",f"{r['rff']:.2f}%")
-        pathway_color={"Redeploy":"#16834A","Refurbish":"#B7791F","Retire":"#B83232"}[r["recovery_pathway"]]
-        st.markdown(f"<div style='padding:14px 18px;border-radius:8px;background:#F5F8FA;border-left:5px solid {pathway_color};'><strong>Recommended Recovery Pathway:</strong> {r['recovery_pathway']}</div>",unsafe_allow_html=True)
+        pathway = r["recovery_pathway"]
+        if pathway == "Redeploy":
+            pathway_bg, pathway_border, pathway_text, pathway_dot = (
+                "#E8F5EE", "#278653", "#155B37", "#278653"
+            )
+        elif pathway == "Refurbish":
+            pathway_bg, pathway_border, pathway_text, pathway_dot = (
+                "#FFF5D9", "#C58A00", "#765400", "#D99A00"
+            )
+        else:
+            pathway_bg, pathway_border, pathway_text, pathway_dot = (
+                "#FCEBEC", "#C94B50", "#8B252B", "#C94B50"
+            )
+        st.markdown(
+            f"""
+            <div style="display:flex;align-items:center;gap:14px;
+                        background:{pathway_bg};border:1px solid {pathway_border};
+                        border-left:6px solid {pathway_border};border-radius:10px;
+                        padding:18px 22px;margin:8px 0 12px 0;">
+              <span style="display:inline-block;width:15px;height:15px;
+                           border-radius:50%;background:{pathway_dot};"></span>
+              <span style="font-size:1.12rem;font-weight:800;
+                           letter-spacing:0.03em;color:{pathway_text};">
+                {pathway.upper()}
+              </span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption(r["pathway_explanation"])
         st.subheader("RFVI Component Weights and Scores")
         rows=[{"Component":k,"Score (0–5)":r["subsystem_scores"][k],"RFVI Weight":f"{v*100:.2f}%"} for k,v in r["rfvi_weights_used"].items()]
         table_rows="".join(
