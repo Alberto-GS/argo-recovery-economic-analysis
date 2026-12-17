@@ -1659,141 +1659,142 @@ else:
         unsafe_allow_html=True,
     )
 
+
+# ============================================================
+# ============================================================
+    # EXPECTED OPERATIONAL CAPACITY REFERENCE TABLE
+    # Restored from the ARAT v1.0 Operational_Capacity_by_model worksheet.
+    # These references support the Expected Operational Capacity input used by RUF.
+    # ============================================================
+    st.divider()
+    st.subheader("4. Expected Operational Capacity by Model")
+    st.caption(
+        "Reference capacities and supporting evidence transcribed from the ARAT v1.0 "
+        "Operational_Capacity_by_model worksheet. Use the row matching the float model "
+        "and operating configuration to inform the Expected Operational Capacity "
+        "(cycles) entered in Assessment. These are reference estimates, not universal limits."
+    )
+    capacity_data = [
+        ['Core – NKE ARVOR-L', 'TS, 2000 m, average CTD acquisition', 190, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
+        ['Core – NKE ARVOR-L', 'TS, 2000 m, in ECO Ifremer mode', 250, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
+        ['Core – NKE ARVOR-I', 'TS, 2000 m', 300, 'NKE – ARVOR-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-i/?utm_source=chatgpt.com'],
+        ['Core – NKE ARVOR DO-I', 'TS + DO, 2000 m', 300, 'NKE – ARVOR DO-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-do-i/?utm_source=chatgpt.com'],
+        ['Deep – NKE Deep-Arvor', 'CTD, 4000 m', 150, 'NKE – Deep-Arvor', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/deep-arvor/?utm_source=chatgpt.com'],
+        ['Deep – NKE Deep-Arvor', 'CTD + DO, 4000 m, continuous pumping', 130, 'AMS Journals', 'Peer-reviewed technical study / energy-budget assessment', 'https://journals.ametsoc.org/view/journals/atot/33/5/jtech-d-15-0214_1.xml?utm_source=chatgpt.com'],
+        ['Deep – NKE Deep-Arvor', 'Spot sampling, 4000 m', 200, 'Frontiers', 'Technical/energy specification', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2020.577446/full?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', 'Standard BGC, 6 core variables', 181, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a, metric resolution', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', 'Standard + UVP', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', '1 profile at 2000 m every 3 cycles; others at 1000 m', 213, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a metric resolution, mixed-depth configuration', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', '(+)UVP, mixed-depth configuration', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+        ['BGC – NKE PROVOR CTS4', '2000 m, specific energy-budget configuration', 327, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
+        ['BGC – UW SOCCOM APEX', '2000 m, specific BGC configuration', 262, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
+    ]
+    # Render as a light, v1.0-style HTML table, preserving the clickable
+    # source references from the original ARAT v1.0 implementation.
+    import html as _html
+    
+    _capacity_rows_html = []
+    for _mission, _configuration, _cycles, _source, _evidence, _source_url in capacity_data:
+        _safe_source = _html.escape(str(_source), quote=True)
+        _safe_evidence = _html.escape(str(_evidence), quote=True)
+        _safe_url = _html.escape(str(_source_url), quote=True)
+        _source_link = (
+            f'<a class="capacity-source-link" href="{_safe_url}" '
+            f'target="_blank" rel="noopener noreferrer">{_safe_source}</a>'
+        )
+        _capacity_rows_html.append(
+            "<tr>"
+            f"<td>{_html.escape(str(_mission))}</td>"
+            f"<td>{_html.escape(str(_configuration))}</td>"
+            f'<td class="capacity-number">{int(_cycles)}</td>'
+            f'<td><span class="capacity-source">{_source_link}</span>'
+            f'<span class="capacity-evidence">{_safe_evidence}</span></td>'
+            "</tr>"
+        )
+    
+    
+    st.markdown(
+        """
+        <style>
+        .arat-capacity-table-wrap {
+            width: 100%; overflow-x: auto; margin: 0.35rem 0 0.8rem 0;
+            border: 1px solid #D5E0E5 !important;
+            border-radius: 4px; background: #FFFFFF;
+            box-shadow: none !important; outline: none !important;
+        }
+        /* Isolate this table from the application's global Streamlit table rules. */
+        [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table,
+        [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table thead,
+        [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tbody,
+        [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tr {
+            width: 100%; border: 0 !important; outline: 0 !important;
+            border-radius: 0 !important; box-shadow: none !important;
+            border-collapse: collapse !important; background: #FFFFFF;
+        }
+        [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table {
+            color: #18384B; font-size: 0.96rem; line-height: 1.55;
+            table-layout: auto;
+        }
+        .arat-capacity-table thead th {
+            background: #E8F3F7 !important; color: #18384B !important; font-weight: 700;
+            text-align: left; padding: 15px 18px;
+            border: 0 !important; border-right: 1px solid #C9D8DF !important;
+            border-bottom: 1px solid #C9D8DF !important;
+        }
+        .arat-capacity-table thead th:last-child,
+        .arat-capacity-table tbody td:last-child { border-right: 0 !important; }
+        .arat-capacity-table tbody td {
+            background: #FFFFFF !important; color: #18384B !important; padding: 14px 18px;
+            vertical-align: middle; border: 0 !important;
+            border-right: 1px solid #D5E0E5 !important;
+            border-bottom: 1px solid #E1E8EB !important;
+        }
+        .arat-capacity-table tbody tr:last-child td {
+            border-bottom: 0 !important;
+        }
+        .arat-capacity-table .capacity-number {
+            text-align: left; font-weight: 700; white-space: nowrap;
+        }
+        .arat-capacity-table .capacity-source {
+            display: block; color: #08799B; font-weight: 700;
+        }
+        .arat-capacity-table .capacity-source-link {
+            color: #08799B !important; font-weight: 700;
+            text-decoration: underline; text-decoration-color: #08799B;
+            text-underline-offset: 2px;
+        }
+        .arat-capacity-table .capacity-source-link:hover {
+            color: #006F9D !important; text-decoration-thickness: 2px;
+        }
+        .arat-capacity-table .capacity-evidence {
+            display: block; color: #365466; font-size: 0.88rem; margin-top: 2px;
+        }
+        </style>
+        <div class=\"arat-capacity-table-wrap\">
+          <table class=\"arat-capacity-table\">
+            <thead><tr>
+              <th>Mission / Platform</th>
+              <th>Configuration / Depth</th>
+              <th>Expected Profiles / Cycles</th>
+              <th>Evidence Type</th>
+            </tr></thead>
+            <tbody>""" + "".join(_capacity_rows_html) + """</tbody>
+          </table>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    
+    st.caption(
+        "Calculation note: the RUF uses the Expected Operational Capacity value entered "
+        "in Assessment together with Completed Cycles. This reference table documents "
+        "the evidence base for choosing that input; it does not silently override the "
+        "user-entered value."
+    )
+
 st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v2.0 — Development version · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
-
-# ============================================================
-# ============================================================
-# EXPECTED OPERATIONAL CAPACITY REFERENCE TABLE
-# Restored from the ARAT v1.0 Operational_Capacity_by_model worksheet.
-# These references support the Expected Operational Capacity input used by RUF.
-# ============================================================
-st.divider()
-st.subheader("4. Expected Operational Capacity by Model")
-st.caption(
-    "Reference capacities and supporting evidence transcribed from the ARAT v1.0 "
-    "Operational_Capacity_by_model worksheet. Use the row matching the float model "
-    "and operating configuration to inform the Expected Operational Capacity "
-    "(cycles) entered in Assessment. These are reference estimates, not universal limits."
-)
-capacity_data = [
-    ['Core – NKE ARVOR-L', 'TS, 2000 m, average CTD acquisition', 190, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
-    ['Core – NKE ARVOR-L', 'TS, 2000 m, in ECO Ifremer mode', 250, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
-    ['Core – NKE ARVOR-I', 'TS, 2000 m', 300, 'NKE – ARVOR-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-i/?utm_source=chatgpt.com'],
-    ['Core – NKE ARVOR DO-I', 'TS + DO, 2000 m', 300, 'NKE – ARVOR DO-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-do-i/?utm_source=chatgpt.com'],
-    ['Deep – NKE Deep-Arvor', 'CTD, 4000 m', 150, 'NKE – Deep-Arvor', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/deep-arvor/?utm_source=chatgpt.com'],
-    ['Deep – NKE Deep-Arvor', 'CTD + DO, 4000 m, continuous pumping', 130, 'AMS Journals', 'Peer-reviewed technical study / energy-budget assessment', 'https://journals.ametsoc.org/view/journals/atot/33/5/jtech-d-15-0214_1.xml?utm_source=chatgpt.com'],
-    ['Deep – NKE Deep-Arvor', 'Spot sampling, 4000 m', 200, 'Frontiers', 'Technical/energy specification', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2020.577446/full?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', 'Standard BGC, 6 core variables', 181, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a, metric resolution', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', 'Standard + UVP', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', '1 profile at 2000 m every 3 cycles; others at 1000 m', 213, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a metric resolution, mixed-depth configuration', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', '(+)UVP, mixed-depth configuration', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
-    ['BGC – NKE PROVOR CTS4', '2000 m, specific energy-budget configuration', 327, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
-    ['BGC – UW SOCCOM APEX', '2000 m, specific BGC configuration', 262, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
-]
-# Render as a light, v1.0-style HTML table, preserving the clickable
-# source references from the original ARAT v1.0 implementation.
-import html as _html
-
-_capacity_rows_html = []
-for _mission, _configuration, _cycles, _source, _evidence, _source_url in capacity_data:
-    _safe_source = _html.escape(str(_source), quote=True)
-    _safe_evidence = _html.escape(str(_evidence), quote=True)
-    _safe_url = _html.escape(str(_source_url), quote=True)
-    _source_link = (
-        f'<a class="capacity-source-link" href="{_safe_url}" '
-        f'target="_blank" rel="noopener noreferrer">{_safe_source}</a>'
-    )
-    _capacity_rows_html.append(
-        "<tr>"
-        f"<td>{_html.escape(str(_mission))}</td>"
-        f"<td>{_html.escape(str(_configuration))}</td>"
-        f'<td class="capacity-number">{int(_cycles)}</td>'
-        f'<td><span class="capacity-source">{_source_link}</span>'
-        f'<span class="capacity-evidence">{_safe_evidence}</span></td>'
-        "</tr>"
-    )
-
-
-st.markdown(
-    """
-    <style>
-    .arat-capacity-table-wrap {
-        width: 100%; overflow-x: auto; margin: 0.35rem 0 0.8rem 0;
-        border: 1px solid #D5E0E5 !important;
-        border-radius: 4px; background: #FFFFFF;
-        box-shadow: none !important; outline: none !important;
-    }
-    /* Isolate this table from the application's global Streamlit table rules. */
-    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table,
-    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table thead,
-    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tbody,
-    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tr {
-        width: 100%; border: 0 !important; outline: 0 !important;
-        border-radius: 0 !important; box-shadow: none !important;
-        border-collapse: collapse !important; background: #FFFFFF;
-    }
-    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table {
-        color: #18384B; font-size: 0.96rem; line-height: 1.55;
-        table-layout: auto;
-    }
-    .arat-capacity-table thead th {
-        background: #E8F3F7 !important; color: #18384B !important; font-weight: 700;
-        text-align: left; padding: 15px 18px;
-        border: 0 !important; border-right: 1px solid #C9D8DF !important;
-        border-bottom: 1px solid #C9D8DF !important;
-    }
-    .arat-capacity-table thead th:last-child,
-    .arat-capacity-table tbody td:last-child { border-right: 0 !important; }
-    .arat-capacity-table tbody td {
-        background: #FFFFFF !important; color: #18384B !important; padding: 14px 18px;
-        vertical-align: middle; border: 0 !important;
-        border-right: 1px solid #D5E0E5 !important;
-        border-bottom: 1px solid #E1E8EB !important;
-    }
-    .arat-capacity-table tbody tr:last-child td {
-        border-bottom: 0 !important;
-    }
-    .arat-capacity-table .capacity-number {
-        text-align: left; font-weight: 700; white-space: nowrap;
-    }
-    .arat-capacity-table .capacity-source {
-        display: block; color: #08799B; font-weight: 700;
-    }
-    .arat-capacity-table .capacity-source-link {
-        color: #08799B !important; font-weight: 700;
-        text-decoration: underline; text-decoration-color: #08799B;
-        text-underline-offset: 2px;
-    }
-    .arat-capacity-table .capacity-source-link:hover {
-        color: #006F9D !important; text-decoration-thickness: 2px;
-    }
-    .arat-capacity-table .capacity-evidence {
-        display: block; color: #365466; font-size: 0.88rem; margin-top: 2px;
-    }
-    </style>
-    <div class=\"arat-capacity-table-wrap\">
-      <table class=\"arat-capacity-table\">
-        <thead><tr>
-          <th>Mission / Platform</th>
-          <th>Configuration / Depth</th>
-          <th>Expected Profiles / Cycles</th>
-          <th>Evidence Type</th>
-        </tr></thead>
-        <tbody>""" + "".join(_capacity_rows_html) + """</tbody>
-      </table>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.caption(
-    "Calculation note: the RUF uses the Expected Operational Capacity value entered "
-    "in Assessment together with Completed Cycles. This reference table documents "
-    "the evidence base for choosing that input; it does not silently override the "
-    "user-entered value."
-)
 
 # EURO-ARGO ONE / EUROPEAN UNION BRANDING
 # Original embedded logos restored from ARAT v1.0.
