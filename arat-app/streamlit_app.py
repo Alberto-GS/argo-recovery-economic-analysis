@@ -951,6 +951,89 @@ page = st.sidebar.radio("Go to", pages)
 
 score_labels = {0:"0 — Non-functional",1:"1 — Very poor",2:"2 — Poor",3:"3 — Fair",4:"4 — Good",5:"5 — Fully functional"}
 
+
+def _calculate_current_assessment():
+    """Recalculate every ARAT result from the current Assessment widget state."""
+    mission = st.session_state.get("a_mission", "BGC")
+    allowed = list(DEFAULT_SENSOR_COSTS) if mission == "BGC" else ["Oxygen optode"]
+    selected = [s for s in st.session_state.get("a_sensors", []) if s in allowed]
+    dual = "Combined dual module (Chlorophyll + Backscatter)"
+    if dual in selected:
+        selected = [s for s in selected if s not in ["Chlorophyll fluorescence sensor", "Optical backscatter sensor"]]
+
+    float_id = st.session_state.get("a_float_id", "6901249")
+    recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+    recovery_location = st.session_state.get("a_recovery_location", "North Atlantic Ocean")
+    technical_status = st.session_state.get("a_status", "Operational with minor issues")
+    purchase_price = float(st.session_state.get("a_purchase", 30000.0))
+    age = float(st.session_state.get("a_age", 3.0))
+    useful_life = float(st.session_state.get("a_life", 4.77))
+    operational_capacity = int(st.session_state.get("a_capacity", 300))
+    completed_cycles = int(st.session_state.get("a_cycles", 20))
+    maximum_profile_depth = int(st.session_state.get("a_profile_depth", 2000))
+    maximum_depth = int(st.session_state.get("a_max_depth", 2000))
+    known_anomalies = st.session_state.get("a_anomalies", "None")
+    documentation_score = int(st.session_state.get("score_documentation", 3))
+    tax_rate = float(st.session_state.get("a_tax", 20.0))
+
+    common_scores = {
+        name: int(st.session_state.get(f"score_{name}", 3 if name in ["Hull / Pressure Case", "Telemetry & Electronics"] else 5))
+        for name in COMMON_WEIGHTS
+    }
+    sensor_scores = {sensor: int(st.session_state.get(f"score_sensor_{sensor}", 5)) for sensor in selected}
+    all_scores = {**common_scores, **sensor_scores}
+
+    base_cost = float(st.session_state.get(f"base_{mission}", DEFAULT_BASE_COSTS[mission]))
+    sensor_costs = {sensor: float(st.session_state.get(f"sensor_{sensor}", DEFAULT_SENSOR_COSTS[sensor])) for sensor in selected}
+    replacement_cost = base_cost + sum(sensor_costs.values())
+    common_block_share = base_cost / replacement_cost if replacement_cost else 0.0
+    common_weight_sum = sum(COMMON_WEIGHTS.values())
+    weights = {name: common_block_share * (weight / common_weight_sum) for name, weight in COMMON_WEIGHTS.items()}
+    for sensor, cost in sensor_costs.items():
+        weights[sensor] = cost / replacement_cost if replacement_cost else 0.0
+    rfvi = (sum(all_scores[key] * weights[key] for key in weights) / 5 * 100) if replacement_cost > 0 else 0.0
+    ruf = 100 - ((min(age, useful_life) / useful_life) * 50 + (min(completed_cycles, operational_capacity) / operational_capacity) * 50)
+
+    mapping = {
+        criterion: {option: float(st.session_state.get(f"rff_{criterion}_{option}", value)) for option, value in options.items()}
+        for criterion, options in RFF_DEFAULTS.items()
+    }
+    manufacturer = st.session_state.get("a_manufacturer", "None")
+    calibration = st.session_state.get("a_calibration", "Yes")
+    spares = st.session_state.get("a_spares", "Yes")
+    repair = st.session_state.get("a_repair", "Medium")
+    rff = (mapping["Manufacturer Support"][manufacturer] + mapping["Calibration Available"][calibration] + mapping["Spare Parts Availability"][spares] + mapping["Repair Feasibility"][repair]) / 4 * 100
+
+    if all(score >= 3 for score in all_scores.values()):
+        pathway = "Redeploy"
+    elif manufacturer == "None" or calibration == "No" or spares == "No" or repair == "Low":
+        pathway = "Retire"
+    else:
+        pathway = "Refurbish"
+
+    rtv = replacement_cost * (rfvi / 100) * (ruf / 100) * (rff / 100)
+    residual_rate = float(st.session_state.get(f"residual_{mission}", {"Core": 1.0, "BGC": 1.5, "Deep": 2.0}[mission]))
+    residual_value = purchase_price * residual_rate / 100
+    book_value = purchase_price * ((residual_value / purchase_price) ** (min(age, useful_life) / useful_life)) if purchase_price > 0 and residual_value > 0 else 0.0
+    import_charges = book_value * tax_rate / 100
+
+    return {
+        "float_id": float_id, "recovery_date": recovery_date, "recovery_location": recovery_location,
+        "technical_status": technical_status, "mission_type": mission, "purchase_price": purchase_price,
+        "age": age, "useful_life": useful_life, "operational_capacity": operational_capacity,
+        "completed_cycles": completed_cycles, "maximum_profile_depth": maximum_profile_depth,
+        "maximum_depth": maximum_depth, "known_anomalies": known_anomalies,
+        "base_platform_cost": base_cost, "sensor_costs": sensor_costs, "installed_sensors": selected,
+        "current_replacement_cost": replacement_cost, "subsystem_scores": all_scores,
+        "documentation_score": documentation_score, "rfvi_weights_used": weights, "rfvi": rfvi,
+        "ruf": ruf, "rff": rff, "recovery_pathway": pathway, "residual_technical_value": rtv,
+        "residual_value_rate": residual_rate, "book_value": book_value,
+        "applicable_tax_rate": tax_rate, "estimated_import_charges": import_charges,
+        "manufacturer_support": manufacturer, "calibration_available": calibration,
+        "spare_parts_available": spares, "repair_feasibility": repair, "rff_mappings_used": mapping,
+    }
+
+
 if page == "Assessment":
     st.markdown("""<div style="background:#EAF4F8;border:1px solid #C9DFE9;border-left:5px solid #006F9D;border-radius:9px;padding:18px 22px;color:#263746;margin-bottom:18px;"><strong>ARAT (Argo Recovery Assessment Tool)</strong> is a practical decision-support tool that translates the condition of recovered Argo floats into actionable recovery, refurbishment and valuation pathways, supporting informed decision-making.<hr style="border:0;border-top:1px solid #C9DFE9;margin:12px 0;">Enter the information available for the recovered float. Open Results to view the technical and economic evaluation.</div>""", unsafe_allow_html=True)
     st.header("Float Identification")
@@ -1042,7 +1125,9 @@ if page == "Assessment":
     # Summary indicators are intentionally displayed only in Results.
 
 elif page == "Results":
-    r = st.session_state.get("arat_v2_results")
+    # Rebuild from live widget state on every visit; do not rely on a stale cached snapshot.
+    r = _calculate_current_assessment()
+    st.session_state["arat_v2_results"] = r
     st.header("Assessment Results")
     st.caption("Summary of the latest assessment entered in the Assessment section.")
 
