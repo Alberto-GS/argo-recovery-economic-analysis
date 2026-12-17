@@ -673,31 +673,63 @@ button[data-testid="stBaseButton-secondary"]:hover {
   padding:12px 16px 16px 16px !important;
 }
 /* Light RFVI table used inside the expander. */
-.arat-rfvi-details-table {
-  width:100%;
-  border-collapse:collapse;
-  background:#FFFFFF;
-  color:#263746;
-  font-size:.94rem;
+/* Explicitly neutralise Streamlit/browser table borders, including dark-theme defaults. */
+[data-testid="stExpander"] {
+  border:1px solid #D8E2E9 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] details > summary,
+[data-testid="stExpander"] [data-testid="stExpanderDetails"],
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] {
+  border-color:#E3EBF0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+.arat-rfvi-details-table,
+[data-testid="stExpander"] .arat-rfvi-details-table {
+  width:100% !important;
+  border:0 !important;
+  outline:0 !important;
+  border-collapse:collapse !important;
+  border-spacing:0 !important;
+  background:#FFFFFF !important;
+  color:#263746 !important;
+  font-size:.94rem !important;
+  box-shadow:none !important;
+}
+.arat-rfvi-details-table thead,
+.arat-rfvi-details-table tbody,
+.arat-rfvi-details-table tr {
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
 }
 .arat-rfvi-details-table th {
-  background:#EAF1F6;
-  color:#123047;
-  font-weight:700;
-  text-align:left;
-  padding:11px 13px;
-  border-bottom:1px solid #D8E2E9;
+  background:#EAF1F6 !important;
+  color:#123047 !important;
+  font-weight:700 !important;
+  text-align:left !important;
+  padding:11px 13px !important;
+  border:0 !important;
+  border-bottom:1px solid #D8E2E9 !important;
+  box-shadow:none !important;
 }
 .arat-rfvi-details-table td {
-  background:#FFFFFF;
-  color:#263746;
-  padding:10px 13px;
-  border-bottom:1px solid #E8EEF3;
+  background:#FFFFFF !important;
+  color:#263746 !important;
+  padding:10px 13px !important;
+  border:0 !important;
+  border-bottom:1px solid #E8EEF3 !important;
+  box-shadow:none !important;
 }
 .arat-rfvi-details-table tr:nth-child(even) td {
-  background:#F7F9FB;
+  background:#F7F9FB !important;
 }
-.arat-rfvi-details-table tr:last-child td {border-bottom:0;}
+.arat-rfvi-details-table tr:last-child td {
+  border-bottom:0 !important;
+}
 
 /* Metrics, alerts and tables */
 [data-testid="stMetric"] {background:#FFFFFF;border:1px solid var(--arat-line);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(16,42,67,.035);}
