@@ -1501,6 +1501,11 @@ else:
         cols=st.columns(len(options))
         for col,(option,default) in zip(cols,options.items()):
             with col: st.number_input(f"{option}",min_value=0.0,max_value=1.0,step=0.05,key=f"rff_{criterion}_{option}")
-    st.info("Parameter changes are held in the current Streamlit session. They are not permanently saved or shared automatically with other partners.")
+    st.markdown(
+        """<div style="background:#EAF4F8;border:1px solid #C9DFE9;border-left:5px solid #006F9D;border-radius:9px;padding:14px 20px;color:#263746;margin-top:18px;">
+        Parameter changes are held in the current Streamlit session. They are not permanently saved or shared automatically with other partners.
+        </div>""",
+        unsafe_allow_html=True,
+    )
 
 st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v2.0 — Development version · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
