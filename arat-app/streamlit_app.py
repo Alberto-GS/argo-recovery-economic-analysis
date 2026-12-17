@@ -1692,17 +1692,71 @@ capacity_data = [
     ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "Frontiers", "Energy-budget estimate"],
     ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "Frontiers", "Energy-budget estimate"],
 ]
-capacity_columns = [
-    "Mission / Platform", "Configuration / Depth", "Expected Profiles / Cycles",
-    "Source", "Type of Evidence"
-]
-st.dataframe(capacity_data, column_config={
-    "Mission / Platform": st.column_config.TextColumn("Mission / Platform", width="medium"),
-    "Configuration / Depth": st.column_config.TextColumn("Configuration / Depth", width="large"),
-    "Expected Profiles / Cycles": st.column_config.NumberColumn("Expected Profiles / Cycles", format="%d"),
-    "Source": st.column_config.TextColumn("Source", width="medium"),
-    "Type of Evidence": st.column_config.TextColumn("Type of Evidence", width="large"),
-}, hide_index=True, use_container_width=True)
+# Render as a light, v1.0-style HTML table so it remains readable even when
+# the Streamlit application is using a dark theme.
+import html as _html
+
+_capacity_rows_html = []
+for _mission, _configuration, _cycles, _source, _evidence in capacity_data:
+    _capacity_rows_html.append(
+        "<tr>"
+        f"<td>{_html.escape(str(_mission))}</td>"
+        f"<td>{_html.escape(str(_configuration))}</td>"
+        f"<td class=\"capacity-number\">{int(_cycles)}</td>"
+        f"<td><span class=\"capacity-source\">{_html.escape(str(_source))}</span>"
+        f"<span class=\"capacity-evidence\">{_html.escape(str(_evidence))}</span></td>"
+        "</tr>"
+    )
+
+st.markdown(
+    """
+    <style>
+    .arat-capacity-table-wrap {
+        width: 100%; overflow-x: auto; margin: 0.35rem 0 0.8rem 0;
+        border: 1px solid #D5E0E5; border-radius: 4px; background: #FFFFFF;
+    }
+    table.arat-capacity-table {
+        width: 100%; border-collapse: collapse; background: #FFFFFF;
+        color: #18384B; font-size: 0.96rem; line-height: 1.55;
+    }
+    .arat-capacity-table thead th {
+        background: #E8F3F7; color: #18384B; font-weight: 700;
+        text-align: left; padding: 15px 18px;
+        border-right: 1px solid #C9D8DF; border-bottom: 1px solid #C9D8DF;
+    }
+    .arat-capacity-table thead th:last-child,
+    .arat-capacity-table tbody td:last-child { border-right: 0; }
+    .arat-capacity-table tbody td {
+        background: #FFFFFF; color: #18384B; padding: 14px 18px;
+        vertical-align: middle; border-right: 1px solid #D5E0E5;
+        border-bottom: 1px solid #E1E8EB;
+    }
+    .arat-capacity-table tbody tr:last-child td { border-bottom: 0; }
+    .arat-capacity-table .capacity-number {
+        text-align: right; font-weight: 700; white-space: nowrap;
+    }
+    .arat-capacity-table .capacity-source {
+        display: block; color: #08799B; font-weight: 700;
+    }
+    .arat-capacity-table .capacity-evidence {
+        display: block; color: #365466; font-size: 0.88rem; margin-top: 2px;
+    }
+    </style>
+    <div class=\"arat-capacity-table-wrap\">
+      <table class=\"arat-capacity-table\">
+        <thead><tr>
+          <th>Mission / Platform</th>
+          <th>Configuration / Depth</th>
+          <th style=\"text-align:right\">Expected Profiles / Cycles</th>
+          <th>Evidence Type</th>
+        </tr></thead>
+        <tbody>""" + "".join(_capacity_rows_html) + """</tbody>
+      </table>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.caption(
     "Calculation note: the RUF uses the Expected Operational Capacity value entered "
     "in Assessment together with Completed Cycles. This reference table documents "
