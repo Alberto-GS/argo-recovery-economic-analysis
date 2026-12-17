@@ -737,23 +737,34 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
-/* Keep the OUTER success-alert wrapper and its inner content in the
-   same light-blue ARAT notice style (Streamlit applies green to the wrapper). */
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div,
-[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
-[data-testid="stAlert"][kind="success"],
+/* Success confirmation: style ONE layer only. Streamlit nests the content
+   inside an alert wrapper; styling both layers creates overlapping boxes. */
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  background:transparent !important;
+  background-color:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  box-shadow:none !important;
+}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
   background:#EAF4F8 !important;
   background-color:#EAF4F8 !important;
   color:#263746 !important;
   border:1px solid #C9DFE9 !important;
   border-left:5px solid #006F9D !important;
   border-radius:11px !important;
+  padding:1rem 1.1rem !important;
   box-shadow:none !important;
 }
-[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] *,
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
+[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  box-shadow:none !important;
+}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) * {
   color:#263746 !important;
   -webkit-text-fill-color:#263746 !important;
   opacity:1 !important;
