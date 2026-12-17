@@ -78,16 +78,6 @@ def _build_assessment_pdf(results):
         ("Original Purchase Price", f"€{results.get('purchase_price', 0):,.2f}"),
         ("Residual value assumption", f"{results.get('residual_value_rate', 0):.2f}%"),
     ])
-    story.append(Paragraph(
-        "Technical Assessment indicators (RFVI, RUF and RFF) are calculated "
-        "independently of the selected platform configuration (Core, BGC or Deep). "
-        "They reflect the assessed condition, operational history and refurbishment "
-        "feasibility of the recovered float. Therefore, changing the platform "
-        "configuration may affect the Economic Assessment without necessarily "
-        "changing the Technical Assessment results, provided that the underlying "
-        "assessment inputs remain unchanged.",
-        styles["ARATv2Small"]
-    ))
     add_table("Technical assessment", [
         ("RFVI", f"{results['rfvi']:.2f}%"),
         ("RUF", f"{results['ruf']:.2f}%"),
@@ -747,6 +737,23 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
+/* Keep Streamlit success confirmations in the same light-blue ARAT notice style. */
+[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
+[data-testid="stAlert"][kind="success"],
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  background:#EAF4F8 !important;
+  color:#263746 !important;
+  border:1px solid #C9DFE9 !important;
+  border-left:5px solid #006F9D !important;
+  border-radius:11px !important;
+  box-shadow:none !important;
+}
+[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] *,
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
+  color:#263746 !important;
+  -webkit-text-fill-color:#263746 !important;
+  opacity:1 !important;
+}
 [data-testid="stMarkdownContainer"] table {border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--arat-line);border-radius:10px;background:#FFFFFF;}
 [data-testid="stMarkdownContainer"] th {background:#EAF1F6;color:var(--arat-navy);font-weight:700;}
 [data-testid="stMarkdownContainer"] td,[data-testid="stMarkdownContainer"] th {padding:.72rem .8rem;border-bottom:1px solid #E8EEF3;}
@@ -916,30 +923,6 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 }
 [role="tooltip"],[data-testid="stTooltipContent"],[data-baseweb="tooltip"],
 [role="tooltip"] *,[data-testid="stTooltipContent"] *,[data-baseweb="tooltip"] * {color:#FFFFFF !important;}
-
-/* Validation confirmation: use ARAT's light blue palette rather than the
-   default dark success banner, keeping the message readable and consistent. */
-[data-testid="stAlert"][kind="success"],
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
-  background:#EAF4F8 !important;
-  background-color:#EAF4F8 !important;
-  border:1px solid #B9D8E5 !important;
-  border-left:5px solid #006F9D !important;
-  border-radius:9px !important;
-  color:#123047 !important;
-  box-shadow:none !important;
-}
-[data-testid="stAlert"][kind="success"] *,
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
-  color:#123047 !important;
-  -webkit-text-fill-color:#123047 !important;
-}
-[data-testid="stAlert"][kind="success"] svg,
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) svg {
-  fill:#006F9D !important;
-  color:#006F9D !important;
-}
-
 </style>
     """,
     unsafe_allow_html=True,
@@ -1163,23 +1146,13 @@ if page == "Assessment":
         "to calculate and save the results. Results will not be updated until "
         "the current inputs are validated."
     )
+    # Center the validation action within the page.
     validate_left, validate_center, validate_right = st.columns([1, 2, 1])
     with validate_center:
-        validate_clicked = st.button(
-            "Validate Inputs & Update Results",
-            type="primary",
-            key="validate_assessment",
-            use_container_width=True,
-        )
-    if validate_clicked:
-        # Re-read the live widget state at the moment of validation rather than
-        # relying on local variables assembled earlier in the page execution.
-        validated_result = _calculate_current_assessment()
-        st.session_state["arat_v2_results"] = validated_result.copy()
-        st.session_state["arat_v2_results_validated"] = True
-        st.session_state["arat_v2_validation_timestamp"] = date.today().isoformat()
-        st.success("Assessment validated. Results have been updated.")
-
+        if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
+            st.session_state["arat_v2_results"] = result.copy()
+            st.session_state["arat_v2_results_validated"] = True
+            st.success("Assessment validated. Results have been updated.")
 
 elif page == "Results":
     # Results displays only the last explicitly validated assessment snapshot.
@@ -1202,6 +1175,7 @@ elif page == "Results":
             "Installed additional instruments: "
             + (", ".join(r["installed_sensors"]) if r["installed_sensors"] else "None")
         )
+
         st.divider()
         st.subheader("Economic Assessment")
         econ1, econ2, econ3 = st.columns(3)
@@ -1228,15 +1202,6 @@ elif page == "Results":
 
         st.divider()
         st.subheader("Technical Assessment")
-        st.caption(
-            "Technical Assessment indicators (RFVI, RUF and RFF) are calculated "
-            "independently of the selected platform configuration (Core, BGC or Deep). "
-            "They reflect the assessed condition, operational history and refurbishment "
-            "feasibility of the recovered float. Therefore, changing the platform "
-            "configuration may affect the Economic Assessment without necessarily "
-            "changing the Technical Assessment results, provided that the underlying "
-            "assessment inputs remain unchanged."
-        )
         tech1, tech2, tech3 = st.columns(3)
         tech1.metric("RFVI", f"{r['rfvi']:.2f}%")
         tech2.metric("RUF", f"{r['ruf']:.2f}%")
