@@ -1,8 +1,217 @@
-from datetime import date
+from datetime import date, datetime
 import base64
 from pathlib import Path
+from io import BytesIO
 
 import streamlit as st
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
+
+
+
+# ============================================================
+# ASSESSMENT EXPORTS — session-based Excel and PDF reports
+# ============================================================
+def _format_export_value(value):
+    if value is None:
+        return "Not available"
+    if isinstance(value, date):
+        return value.strftime("%d %b %Y")
+    if isinstance(value, float):
+        return round(value, 4)
+    return value
+
+
+def _build_assessment_excel(results):
+    """Create a self-contained Excel workbook for the current assessment."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Results Summary"
+    ws.append(["ARAT — Argo Recovery Assessment Tool"])
+    ws.append(["Assessment summary"])
+    ws.append([])
+    summary_rows = [
+        ("Float ID", results.get("float_id")),
+        ("Recovery Date", results.get("recovery_date")),
+        ("Recovery Location", results.get("recovery_location")),
+        ("Mission Type", results.get("mission_type")),
+        ("Current Technical Status", results.get("technical_status")),
+        ("Age (years)", results.get("age")),
+        ("Estimated Useful Life (years)", results.get("useful_life")),
+        ("Completed Cycles", results.get("completed_cycles")),
+        ("Expected Operational Capacity (cycles)", results.get("operational_capacity")),
+        ("Maximum Profile Depth (m)", results.get("maximum_profile_depth")),
+        ("Maximum Depth (m)", results.get("maximum_depth")),
+        ("Recommended Recovery Pathway", results.get("recovery_pathway")),
+        ("RFVI (%)", results.get("rfvi")),
+        ("RUF (%)", results.get("ruf")),
+        ("RFF (%)", results.get("rff")),
+        ("Residual Technical Value (€)", results.get("residual_technical_value")),
+        ("Book Value (€)", results.get("book_value")),
+        ("Applicable Tax Rate (%)", results.get("applicable_tax_rate")),
+        ("Estimated Import Charges (€)", results.get("estimated_import_charges")),
+        ("Current Replacement Cost (€)", results.get("current_replacement_cost")),
+        ("Original Purchase Price (€)", results.get("purchase_price")),
+        ("Known Anomalies", results.get("known_anomalies")),
+    ]
+    for label, value in summary_rows:
+        ws.append([label, _format_export_value(value)])
+
+    inputs = wb.create_sheet("Assessment Inputs")
+    inputs.append(["Assessment item", "Recorded value"])
+    for label, value in results.get("subsystem_score_items", []):
+        inputs.append([label, value])
+    for label, key in [
+        ("Manufacturer Support", "manufacturer_support"),
+        ("Calibration Available", "calibration_available"),
+        ("Spare Parts Available", "spare_parts_available"),
+        ("Repair Feasibility", "repair_feasibility"),
+    ]:
+        inputs.append([label, results.get(key, "Not available")])
+
+    params = wb.create_sheet("Parameters Used")
+    params.append(["Parameter", "Value"])
+    for label, value in results.get("rfvi_weights_used", {}).items():
+        params.append([f"RFVI weight — {label}", value])
+    for label, value in results.get("rff_mappings_used", {}).items():
+        params.append([f"RFF mapping — {label}", value])
+    params.append(["Residual value assumption (%)", results.get("residual_value_rate")])
+
+    navy = "123047"
+    blue = "006F9D"
+    yellow = "FEC91D"
+    thin_blue = Side(style="thin", color="D8E2E9")
+    for sheet in wb.worksheets:
+        sheet.freeze_panes = "A3" if sheet == ws else "A2"
+        sheet.column_dimensions["A"].width = 42
+        sheet.column_dimensions["B"].width = 34
+        for cell in sheet[1]:
+            cell.fill = PatternFill("solid", fgColor=navy)
+            cell.font = Font(name="Arial", bold=True, color="FFFFFF", size=12)
+            cell.alignment = Alignment(vertical="center")
+        sheet.row_dimensions[1].height = 24
+        for row in sheet.iter_rows(min_row=2):
+            for cell in row:
+                cell.border = Border(bottom=thin_blue)
+                cell.alignment = Alignment(vertical="top", wrap_text=True)
+        if sheet == ws:
+            for cell in sheet[2]:
+                cell.fill = PatternFill("solid", fgColor=blue)
+                cell.font = Font(bold=True, color="FFFFFF")
+            for row in sheet.iter_rows(min_row=4):
+                row[0].font = Font(bold=True, color=navy)
+        else:
+            for cell in sheet[1]:
+                cell.fill = PatternFill("solid", fgColor=navy)
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return output.getvalue()
+
+
+def _build_assessment_pdf(results):
+    """Create a concise PDF report for the current assessment."""
+    output = BytesIO()
+    doc = SimpleDocTemplate(
+        output, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
+        topMargin=17*mm, bottomMargin=17*mm
+    )
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(
+        name="ARATTitle", parent=styles["Title"], textColor=colors.HexColor("#123047"),
+        fontName="Helvetica-Bold", fontSize=19, leading=23, alignment=TA_CENTER,
+        spaceAfter=5*mm
+    ))
+    styles.add(ParagraphStyle(
+        name="ARATSection", parent=styles["Heading2"], textColor=colors.HexColor("#006F9D"),
+        fontName="Helvetica-Bold", fontSize=12, leading=15, spaceBefore=4*mm, spaceAfter=2*mm
+    ))
+    styles.add(ParagraphStyle(
+        name="ARATSmall", parent=styles["BodyText"], fontSize=8, leading=11,
+        textColor=colors.HexColor("#607789")
+    ))
+    story = [
+        Paragraph("Argo Recovery Assessment Tool (ARAT)", styles["ARATTitle"]),
+        Paragraph("Assessment report — ARAT v1.0", styles["ARATSmall"]),
+        Spacer(1, 4*mm),
+    ]
+
+    def add_table(title, rows):
+        story.append(Paragraph(title, styles["ARATSection"]))
+        data = [["Item", "Assessment result"]] + [
+            [str(k), str(_format_export_value(v))] for k, v in rows
+        ]
+        table = Table(data, colWidths=[72*mm, 96*mm], repeatRows=1)
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#123047")),
+            ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
+            ("FONTNAME", (0,1), (0,-1), "Helvetica-Bold"),
+            ("FONTSIZE", (0,0), (-1,-1), 8),
+            ("LEADING", (0,0), (-1,-1), 10),
+            ("GRID", (0,0), (-1,-1), 0.35, colors.HexColor("#D8E2E9")),
+            ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F5F8FA")]),
+            ("VALIGN", (0,0), (-1,-1), "TOP"),
+            ("LEFTPADDING", (0,0), (-1,-1), 6),
+            ("RIGHTPADDING", (0,0), (-1,-1), 6),
+            ("TOPPADDING", (0,0), (-1,-1), 5),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 5),
+        ]))
+        story.append(table)
+
+    add_table("Float summary", [
+        ("Float ID", results.get("float_id")),
+        ("Recovery date", results.get("recovery_date")),
+        ("Recovery location", results.get("recovery_location")),
+        ("Mission type", results.get("mission_type")),
+        ("Current technical status", results.get("technical_status")),
+    ])
+    add_table("Technical assessment", [
+        ("RFVI", f"{results['rfvi']:.2f}%"),
+        ("RUF", f"{results['ruf']:.2f}%" if results.get("ruf") is not None else "Not available"),
+        ("RFF", f"{results['rff']:.2f}%"),
+        ("Recommended recovery pathway", results.get("recovery_pathway")),
+    ])
+    add_table("Economic assessment", [
+        ("Residual Technical Value", f"€{results['residual_technical_value']:,.2f}" if results.get("residual_technical_value") is not None else "Not available"),
+        ("Book Value", f"€{results['book_value']:,.2f}" if results.get("book_value") is not None else "Not available"),
+        ("Applicable Tax Rate", f"{results['applicable_tax_rate']:.2f}%" if results.get("applicable_tax_rate") is not None else "Not available"),
+        ("Estimated Import Charges", f"€{results['estimated_import_charges']:,.2f}" if results.get("estimated_import_charges") is not None else "Not available"),
+        ("Current Replacement Cost", f"€{results['current_replacement_cost']:,.2f}"),
+        ("Original Purchase Price", f"€{results['purchase_price']:,.2f}"),
+    ])
+    add_table("Subsystem assessment", results.get("subsystem_score_items", []))
+    add_table("Refurbishment assessment", [
+        ("Manufacturer Support", results.get("manufacturer_support")),
+        ("Calibration Available", results.get("calibration_available")),
+        ("Spare Parts Available", results.get("spare_parts_available")),
+        ("Repair Feasibility", results.get("repair_feasibility")),
+    ])
+    story.extend([
+        Spacer(1, 4*mm),
+        Paragraph(
+            "Data storage: This report is generated from the current assessment session. "
+            "ARAT v1.0 does not permanently store or centrally share assessment data. "
+            "Download and retain this report if you need a record of the assessment.",
+            styles["ARATSmall"]
+        ),
+        Spacer(1, 2*mm),
+        Paragraph(
+            "This report is a summary of the information entered and indicators calculated "
+            "in ARAT. It should be interpreted alongside the Methodology and Scope and Limitations.",
+            styles["ARATSmall"]
+        ),
+    ])
+    doc.build(story)
+    output.seek(0)
+    return output.getvalue()
+
 
 # ============================================================
 # PAGE CONFIGURATION
@@ -645,6 +854,29 @@ def _refresh_saved_results_from_parameters():
         * (results["ruf"] / 100)
         * (rff / 100)
     )
+    results["rfvi_weights_used"] = {
+        "Hull / Pressure Case": st.session_state["weight_hull"],
+        "Buoyancy System": st.session_state["weight_buoyancy"],
+        "Hydraulics": st.session_state["weight_hydraulics"],
+        "Battery System": st.session_state["weight_battery"],
+        "Telemetry & Electronics": st.session_state["weight_telemetry"],
+        "CTD Sensor": st.session_state["weight_ctd"],
+        "BGC Sensors": st.session_state["weight_bgc"],
+    }
+    results["rff_mappings_used"] = {
+        "Manufacturer Support — Full": st.session_state["rff_manufacturer_full"],
+        "Manufacturer Support — Limited": st.session_state["rff_manufacturer_limited"],
+        "Manufacturer Support — None": st.session_state["rff_manufacturer_none"],
+        "Calibration — Yes": st.session_state["rff_calibration_yes"],
+        "Calibration — Limited": st.session_state["rff_calibration_limited"],
+        "Calibration — No": st.session_state["rff_calibration_no"],
+        "Spare Parts — Yes": st.session_state["rff_spares_yes"],
+        "Spare Parts — Partial": st.session_state["rff_spares_partial"],
+        "Spare Parts — No": st.session_state["rff_spares_no"],
+        "Repair Feasibility — High": st.session_state["rff_repair_high"],
+        "Repair Feasibility — Medium": st.session_state["rff_repair_medium"],
+        "Repair Feasibility — Low": st.session_state["rff_repair_low"],
+    }
     st.session_state["arat_results"] = results
 
 
@@ -1072,6 +1304,42 @@ if page == "Assessment":
         "calibration_available": calibration_available,
         "spare_parts_available": spare_parts_available,
         "repair_feasibility": repair_feasibility,
+        "useful_life": useful_life,
+        "operational_capacity": operational_capacity,
+        "known_anomalies": known_anomalies,
+        "subsystem_score_items": [
+            ("Hull / Pressure Case", hull_score),
+            ("Buoyancy System", buoyancy_score),
+            ("Hydraulics", hydraulics_score),
+            ("Battery System", battery_score),
+            ("Telemetry & Electronics", telemetry_score),
+            ("CTD Sensor", ctd_score),
+            ("BGC Sensors", bgc_score),
+            ("Documentation & Traceability", documentation_score),
+        ],
+        "rfvi_weights_used": {
+            "Hull / Pressure Case": st.session_state["weight_hull"],
+            "Buoyancy System": st.session_state["weight_buoyancy"],
+            "Hydraulics": st.session_state["weight_hydraulics"],
+            "Battery System": st.session_state["weight_battery"],
+            "Telemetry & Electronics": st.session_state["weight_telemetry"],
+            "CTD Sensor": st.session_state["weight_ctd"],
+            "BGC Sensors": st.session_state["weight_bgc"],
+        },
+        "rff_mappings_used": {
+            "Manufacturer Support — Full": st.session_state["rff_manufacturer_full"],
+            "Manufacturer Support — Limited": st.session_state["rff_manufacturer_limited"],
+            "Manufacturer Support — None": st.session_state["rff_manufacturer_none"],
+            "Calibration — Yes": st.session_state["rff_calibration_yes"],
+            "Calibration — Limited": st.session_state["rff_calibration_limited"],
+            "Calibration — No": st.session_state["rff_calibration_no"],
+            "Spare Parts — Yes": st.session_state["rff_spares_yes"],
+            "Spare Parts — Partial": st.session_state["rff_spares_partial"],
+            "Spare Parts — No": st.session_state["rff_spares_no"],
+            "Repair Feasibility — High": st.session_state["rff_repair_high"],
+            "Repair Feasibility — Medium": st.session_state["rff_repair_medium"],
+            "Repair Feasibility — Low": st.session_state["rff_repair_low"],
+        },
     }
 
 elif page == "Results":
@@ -1210,6 +1478,49 @@ elif page == "Results":
             "This page summarizes the latest values calculated in Assessment. "
             "To modify the assessment, return to the Assessment section."
         )
+
+        st.divider()
+        st.subheader("Download Assessment Report")
+        st.markdown(
+            """
+            <div style="background:#EAF4F8;border:1px solid #C9DFE9;
+                        border-left:5px solid #006F9D;border-radius:10px;
+                        padding:15px 19px;margin:6px 0 16px 0;color:#263746;">
+              <div style="font-weight:800;color:#00577D;margin-bottom:6px;">
+                Assessment session and data storage
+              </div>
+              Assessment data are available only during the current session.
+              ARAT does not permanently store or centrally share your assessment.
+              Please download and retain a copy before leaving or closing the session.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        download_col1, download_col2 = st.columns(2)
+        safe_float_id = "".join(
+            character if character.isalnum() or character in ("-", "_") else "_"
+            for character in str(results.get("float_id") or "assessment")
+        )
+        with download_col1:
+            st.download_button(
+                label="Download Excel",
+                data=_build_assessment_excel(results),
+                file_name=f"ARAT_assessment_{safe_float_id}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                type="primary",
+                help="Download the assessment inputs, results and parameter values as an Excel workbook.",
+            )
+        with download_col2:
+            st.download_button(
+                label="Download PDF",
+                data=_build_assessment_pdf(results),
+                file_name=f"ARAT_assessment_{safe_float_id}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                type="primary",
+                help="Download a concise PDF summary of the current assessment.",
+            )
 
 elif page == "Methodology":
     st.header("Methodology")
