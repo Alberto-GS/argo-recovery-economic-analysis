@@ -1662,6 +1662,54 @@ else:
 st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v2.0 — Development version · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
 
 # ============================================================
+# ============================================================
+# EXPECTED OPERATIONAL CAPACITY REFERENCE TABLE
+# Restored from the ARAT v1.0 Operational_Capacity_by_model worksheet.
+# These references support the Expected Operational Capacity input used by RUF.
+# ============================================================
+st.divider()
+st.subheader("4. Expected Operational Capacity by Model")
+st.caption(
+    "Reference capacities and supporting evidence transcribed from the ARAT v1.0 "
+    "Operational_Capacity_by_model worksheet. Use the row matching the float model "
+    "and operating configuration to inform the Expected Operational Capacity "
+    "(cycles) entered in Assessment. These are reference estimates, not universal limits."
+)
+capacity_data = [
+    ["Core – NKE ARVOR-L", "TS, 2000 m, average CTD acquisition", 190, "NKE – ARVOR-L", "Manufacturer specification"],
+    ["Core – NKE ARVOR-L", "TS, 2000 m, in ECO Ifremer mode", 250, "NKE – ARVOR-L", "Manufacturer specification"],
+    ["Core – NKE ARVOR-I", "TS, 2000 m", 300, "NKE – ARVOR-I", "Manufacturer specification"],
+    ["Core – NKE ARVOR DO-I", "TS + DO, 2000 m", 300, "NKE – ARVOR DO-I", "Manufacturer specification"],
+    ["Deep – NKE Deep-Arvor", "CTD, 4000 m", 150, "NKE – Deep-Arvor", "Manufacturer specification"],
+    ["Deep – NKE Deep-Arvor", "CTD + DO, 4000 m, continuous pumping", 130, "AMS Journals", "Peer-reviewed technical study / energy-budget assessment"],
+    ["Deep – NKE Deep-Arvor", "Spot sampling, 4000 m", 200, "Frontiers", "Technical/energy specification"],
+    ["BGC – NKE PROVOR CTS4", "Standard BGC, 6 core variables", 181, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "BBP + Chl-a, metric resolution", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "Standard + UVP", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "1 profile at 2000 m every 3 cycles; others at 1000 m", 213, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "BBP + Chl-a metric resolution, mixed-depth configuration", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "(+)UVP, mixed-depth configuration", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
+    ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "Frontiers", "Energy-budget estimate"],
+    ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "Frontiers", "Energy-budget estimate"],
+]
+capacity_columns = [
+    "Mission / Platform", "Configuration / Depth", "Expected Profiles / Cycles",
+    "Source", "Type of Evidence"
+]
+st.dataframe(capacity_data, column_config={
+    "Mission / Platform": st.column_config.TextColumn("Mission / Platform", width="medium"),
+    "Configuration / Depth": st.column_config.TextColumn("Configuration / Depth", width="large"),
+    "Expected Profiles / Cycles": st.column_config.NumberColumn("Expected Profiles / Cycles", format="%d"),
+    "Source": st.column_config.TextColumn("Source", width="medium"),
+    "Type of Evidence": st.column_config.TextColumn("Type of Evidence", width="large"),
+}, hide_index=True, use_container_width=True)
+st.caption(
+    "Calculation note: the RUF uses the Expected Operational Capacity value entered "
+    "in Assessment together with Completed Cycles. This reference table documents "
+    "the evidence base for choosing that input; it does not silently override the "
+    "user-entered value."
+)
+
 # EURO-ARGO ONE / EUROPEAN UNION BRANDING
 # Original embedded logos restored from ARAT v1.0.
 # ============================================================
