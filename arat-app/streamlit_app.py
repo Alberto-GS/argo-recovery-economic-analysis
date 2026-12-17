@@ -1619,7 +1619,7 @@ else:
             f"{sensor} — current new purchase price (€)",
             min_value=0.0,step=100.0,key=f"sensor_{sensor}"
         )
-    st.subheader("1. Residual Value at End of Estimated Useful Life")
+    st.subheader("Residual Value at End of Estimated Useful Life")
     st.write(
         "Set the residual value as a percentage of the original purchase price. "
         "The selected percentage is used in the exponential Book Value "
@@ -1655,7 +1655,7 @@ else:
     # These references support the Expected Operational Capacity input used by RUF.
     # ============================================================
     st.divider()
-    st.subheader("4. Expected Operational Capacity by Model")
+    st.subheader("Expected Operational Capacity by Model")
     st.caption(
         "Reference capacities and supporting evidence transcribed from the ARAT v1.0 "
         "Operational_Capacity_by_model worksheet. Use the row matching the float model "
