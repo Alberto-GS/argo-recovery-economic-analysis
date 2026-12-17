@@ -1130,9 +1130,46 @@ if page == "Assessment":
         "the current inputs are validated."
     )
     if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
-        st.session_state["arat_v2_results"] = result.copy()
+        # Re-read the live widget state at the moment of validation rather than
+        # relying on local variables assembled earlier in the page execution.
+        validated_result = _calculate_current_assessment()
+        st.session_state["arat_v2_results"] = validated_result.copy()
         st.session_state["arat_v2_results_validated"] = True
+        st.session_state["arat_v2_validation_timestamp"] = date.today().isoformat()
         st.success("Assessment validated. Results have been updated.")
+
+    # TEMPORARY DIAGNOSTICS: compare the live Assessment inputs with the
+    # snapshot saved by the validation button. This section can be removed
+    # once the state/update issue has been identified.
+    st.divider()
+    with st.expander("Temporary calculation diagnostics", expanded=True):
+        saved = st.session_state.get("arat_v2_results")
+        live_mission = st.session_state.get("a_mission", "Not available")
+        st.write("**Current Assessment widget state**")
+        d1, d2, d3 = st.columns(3)
+        d1.metric("Selected configuration", str(live_mission))
+        live_base = st.session_state.get(f"base_{live_mission}", DEFAULT_BASE_COSTS.get(live_mission, 0.0))
+        d2.metric("Platform base cost", f"€{float(live_base):,.2f}")
+        live_sensors = st.session_state.get("a_sensors", [])
+        live_allowed = list(DEFAULT_SENSOR_COSTS) if live_mission == "BGC" else ["Oxygen optode"]
+        live_sensors = [x for x in live_sensors if x in live_allowed]
+        if "Combined dual module (Chlorophyll + Backscatter)" in live_sensors:
+            live_sensors = [x for x in live_sensors if x not in ["Chlorophyll fluorescence sensor", "Optical backscatter sensor"]]
+        live_replacement = float(live_base) + sum(float(st.session_state.get(f"sensor_{x}", DEFAULT_SENSOR_COSTS[x])) for x in live_sensors)
+        d3.metric("Calculated replacement cost", f"€{live_replacement:,.2f}")
+        live_residual = st.session_state.get(f"residual_{live_mission}", "Not available")
+        st.write(f"**Residual value assumption for selected configuration:** {live_residual}%")
+        st.write(f"**Installed additional instruments detected:** {', '.join(live_sensors) if live_sensors else 'None'}")
+        st.divider()
+        st.write("**Last validated snapshot (the values Results should display)**")
+        if saved:
+            s1, s2, s3 = st.columns(3)
+            s1.metric("Saved configuration", str(saved.get("mission_type", "Not available")))
+            s2.metric("Saved platform base cost", f"€{float(saved.get('base_platform_cost', 0)):,.2f}")
+            s3.metric("Saved replacement cost", f"€{float(saved.get('current_replacement_cost', 0)):,.2f}")
+            st.write(f"**Saved residual value assumption:** {saved.get('residual_value_rate', 'Not available')}%")
+        else:
+            st.info("No assessment has been validated in this session yet.")
 
 elif page == "Results":
     # Results displays only the last explicitly validated assessment snapshot.
@@ -1155,6 +1192,10 @@ elif page == "Results":
             "Installed additional instruments: "
             + (", ".join(r["installed_sensors"]) if r["installed_sensors"] else "None")
         )
+        with st.expander("Temporary calculation diagnostics"):
+            st.write(f"Saved platform base cost: €{float(r.get('base_platform_cost', 0)):,.2f}")
+            st.write(f"Saved residual value assumption: {r.get('residual_value_rate', 'Not available')}%")
+            st.write(f"Validation date: {st.session_state.get('arat_v2_validation_timestamp', 'Not recorded')}")
 
         st.divider()
         st.subheader("Economic Assessment")
