@@ -1,5 +1,112 @@
 from datetime import date
+from io import BytesIO
 import streamlit as st
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+
+
+def _build_assessment_pdf(results):
+    """Build a downloadable PDF report for the current ARAT v2.0 assessment."""
+    output = BytesIO()
+    doc = SimpleDocTemplate(
+        output, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
+        topMargin=17*mm, bottomMargin=17*mm
+    )
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(
+        name="ARATv2Title", parent=styles["Title"],
+        textColor=colors.HexColor("#123047"), fontName="Helvetica-Bold",
+        fontSize=19, leading=23, alignment=1, spaceAfter=5*mm
+    ))
+    styles.add(ParagraphStyle(
+        name="ARATv2Section", parent=styles["Heading2"],
+        textColor=colors.HexColor("#006F9D"), fontName="Helvetica-Bold",
+        fontSize=12, leading=15, spaceBefore=4*mm, spaceAfter=2*mm
+    ))
+    styles.add(ParagraphStyle(
+        name="ARATv2Small", parent=styles["BodyText"],
+        fontSize=8, leading=11, textColor=colors.HexColor("#607789")
+    ))
+    story = [
+        Paragraph("Argo Recovery Assessment Tool (ARAT)", styles["ARATv2Title"]),
+        Paragraph("Assessment report — ARAT v2.0 Development", styles["ARATv2Small"]),
+        Spacer(1, 4*mm),
+    ]
+
+    def add_table(title, rows):
+        story.append(Paragraph(title, styles["ARATv2Section"]))
+        data = [["Item", "Assessment result"]] + [
+            [str(k), str(v if v is not None else "Not available")] for k, v in rows
+        ]
+        table = Table(data, colWidths=[72*mm, 96*mm], repeatRows=1)
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#123047")),
+            ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
+            ("FONTNAME", (0,1), (0,-1), "Helvetica-Bold"),
+            ("FONTSIZE", (0,0), (-1,-1), 8),
+            ("LEADING", (0,0), (-1,-1), 10),
+            ("GRID", (0,0), (-1,-1), 0.35, colors.HexColor("#D8E2E9")),
+            ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F5F8FA")]),
+            ("VALIGN", (0,0), (-1,-1), "TOP"),
+            ("LEFTPADDING", (0,0), (-1,-1), 6),
+            ("RIGHTPADDING", (0,0), (-1,-1), 6),
+            ("TOPPADDING", (0,0), (-1,-1), 5),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 5),
+        ]))
+        story.append(table)
+
+    add_table("Float summary", [
+        ("Float ID", results.get("float_id")),
+        ("Configuration", results.get("mission_type")),
+        ("Installed additional instruments", ", ".join(results.get("installed_sensors", [])) or "None"),
+        ("Current replacement cost", f"€{results.get('current_replacement_cost', 0):,.2f}"),
+        ("Recovery date", results.get("recovery_date")),
+        ("Recovery location", results.get("recovery_location")),
+        ("Current technical status", results.get("technical_status")),
+    ])
+    add_table("Economic assessment", [
+        ("Residual Technical Value (RTV)", f"€{results['residual_technical_value']:,.2f}"),
+        ("Book Value", f"€{results['book_value']:,.2f}"),
+        ("Applicable Tax Rate", f"{results['applicable_tax_rate']:.2f}%"),
+        ("Estimated Import Charges", f"€{results['estimated_import_charges']:,.2f}"),
+        ("Original Purchase Price", f"€{results.get('purchase_price', 0):,.2f}"),
+        ("Residual value assumption", f"{results.get('residual_value_rate', 0):.2f}%"),
+    ])
+    add_table("Technical assessment", [
+        ("RFVI", f"{results['rfvi']:.2f}%"),
+        ("RUF", f"{results['ruf']:.2f}%"),
+        ("RFF", f"{results['rff']:.2f}%"),
+        ("Recommended Recovery Pathway", results.get("recovery_pathway")),
+    ])
+    add_table("Subsystem condition and RFVI weights", [
+        (name, f"Score: {results['subsystem_scores'].get(name, '—')} · Weight: {weight*100:.2f}%")
+        for name, weight in results.get("rfvi_weights_used", {}).items()
+    ])
+    add_table("Refurbishment assessment", [
+        ("Manufacturer Support", results.get("manufacturer_support")),
+        ("Calibration Available", results.get("calibration_available")),
+        ("Spare Parts Available", results.get("spare_parts_available")),
+        ("Repair Feasibility", results.get("repair_feasibility")),
+    ])
+    story.extend([
+        Spacer(1, 4*mm),
+        Paragraph(
+            "This report summarises the information entered and indicators calculated "
+            "during the current ARAT v2.0 session. Assessment data are not permanently "
+            "stored or centrally shared by ARAT. Recovery and transport costs are outside "
+            "the scope of this assessment.",
+            styles["ARATv2Small"]
+        )
+    ])
+    doc.build(story)
+    output.seek(0)
+    return output.getvalue()
+
 
 st.set_page_config(page_title="ARAT v2.0 | Argo Recovery Assessment Tool", layout="wide")
 
@@ -842,22 +949,55 @@ if page == "Assessment":
     # Summary indicators are intentionally displayed only in Results.
 
 elif page == "Results":
-    r=st.session_state.get("arat_v2_results")
+    r = st.session_state.get("arat_v2_results")
     st.header("Assessment Results")
+    st.caption("Summary of the latest assessment entered in the Assessment section.")
+
     if not r:
         st.info("Complete the Assessment page first. Results will appear here.")
     else:
+        # Keep the float identity visible, but make the economic outputs the main focus.
         st.subheader("Float Summary")
-        c1,c2,c3=st.columns(3)
-        c1.metric("Float ID",r["float_id"])
-        c2.metric("Configuration",r["mission_type"])
-        c3.metric("Replacement Cost",f"€{r['current_replacement_cost']:,.2f}")
-        st.caption("Installed additional instruments: "+(", ".join(r["installed_sensors"]) if r["installed_sensors"] else "None"))
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Float ID", r["float_id"])
+        c2.metric("Configuration", r["mission_type"])
+        c3.metric("Current Replacement Cost", f"€{r['current_replacement_cost']:,.2f}")
+        st.caption(
+            "Installed additional instruments: "
+            + (", ".join(r["installed_sensors"]) if r["installed_sensors"] else "None")
+        )
+
+        st.divider()
+        st.subheader("Economic Assessment")
+        econ1, econ2, econ3 = st.columns(3)
+        econ1.metric(
+            "Residual Technical Value",
+            f"€{r['residual_technical_value']:,.2f}"
+            if r.get("residual_technical_value") is not None else "Not available"
+        )
+        econ2.metric(
+            "Book Value",
+            f"€{r['book_value']:,.2f}"
+            if r.get("book_value") is not None else "Not available"
+        )
+        econ3.metric(
+            "Estimated Import Charges",
+            f"€{r['estimated_import_charges']:,.2f}"
+            if r.get("estimated_import_charges") is not None else "Not available"
+        )
+        st.caption(
+            f"Applicable tax rate: {r['applicable_tax_rate']:.2f}% · "
+            f"Residual value assumption: {r['residual_value_rate']:.2f}% of original purchase price "
+            f"(€{r['purchase_price']:,.2f})."
+        )
+
+        st.divider()
         st.subheader("Technical Assessment")
-        c1,c2,c3=st.columns(3)
-        c1.metric("RFVI",f"{r['rfvi']:.2f}%")
-        c2.metric("RUF",f"{r['ruf']:.2f}%")
-        c3.metric("RFF",f"{r['rff']:.2f}%")
+        tech1, tech2, tech3 = st.columns(3)
+        tech1.metric("RFVI", f"{r['rfvi']:.2f}%")
+        tech2.metric("RUF", f"{r['ruf']:.2f}%")
+        tech3.metric("RFF", f"{r['rff']:.2f}%")
+
         pathway = r["recovery_pathway"]
         if pathway == "Redeploy":
             pathway_bg, pathway_border, pathway_text, pathway_dot = (
@@ -887,32 +1027,74 @@ elif page == "Results":
             """,
             unsafe_allow_html=True,
         )
-        st.subheader("RFVI Component Weights and Scores")
-        rows=[{"Component":k,"Score (0–5)":r["subsystem_scores"][k],"RFVI Weight":f"{v*100:.2f}%"} for k,v in r["rfvi_weights_used"].items()]
-        table_rows="".join(
-            f"<tr style='background:{'#FFFFFF' if i % 2 == 0 else '#F5F8FA'};'>"
-            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;'>{row['Component']}</td>"
-            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;text-align:center;'>{row['Score (0–5)']}</td>"
-            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;'>{row['RFVI Weight']}</td></tr>"
-            for i,row in enumerate(rows)
+
+        with st.expander("View RFVI component weights and scores"):
+            rows = [
+                {
+                    "Component": name,
+                    "Score (0–5)": r["subsystem_scores"][name],
+                    "RFVI Weight": f"{weight*100:.2f}%",
+                }
+                for name, weight in r["rfvi_weights_used"].items()
+            ]
+            st.dataframe(rows, use_container_width=True, hide_index=True)
+
+        st.divider()
+        st.subheader("Download Assessment Report")
+        st.markdown(
+            """
+            <div style="background:#EAF4F8;border:1px solid #C9DFE9;
+                        border-left:5px solid #006F9D;border-radius:10px;
+                        padding:15px 19px;margin:6px 0 16px 0;color:#263746;">
+              <div style="font-weight:800;color:#00577D;margin-bottom:6px;">
+                Assessment session and data storage
+              </div>
+              Assessment data are available only during the current session.
+              ARAT does not permanently store or centrally share your assessment.
+              Download and retain a copy if you need a record of the assessment.
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        rfvi_table=(
-            "<div class='arat-rfvi-table-wrap' style='width:100%;overflow-x:auto;background:#FFFFFF;border:0 !important;outline:0 !important;box-shadow:none !important;'>"
-            "<table class='arat-rfvi-table' style='width:100%;border:0 !important;outline:0 !important;box-shadow:none !important;border-collapse:collapse;border-spacing:0;font-family:DM Sans,sans-serif;font-size:0.95rem;background:#FFFFFF;'>"
-            "<thead><tr style='background:#EAF4F8;'>"
-            "<th style='padding:12px 14px;text-align:left;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>Component</th>"
-            "<th style='padding:12px 14px;text-align:center;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>Score (0–5)</th>"
-            "<th style='padding:12px 14px;text-align:left;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>RFVI Weight</th>"
-            f"</tr></thead><tbody>{table_rows}</tbody></table></div>"
+        safe_float_id = "".join(
+            character if character.isalnum() or character in ("-", "_") else "_"
+            for character in str(r.get("float_id") or "assessment")
         )
-        st.markdown(rfvi_table,unsafe_allow_html=True)
-        st.subheader("Economic Assessment")
-        c1,c2,c3=st.columns(3)
-        c1.metric("Residual Technical Value",f"€{r['residual_technical_value']:,.2f}")
-        c2.metric("Book Value",f"€{r['book_value']:,.2f}")
-        c3.metric("Estimated Import Charges",f"€{r['estimated_import_charges']:,.2f}")
-        st.caption(f"Applicable tax rate: {r['applicable_tax_rate']:.2f}% · Residual value assumption: {r['residual_value_rate']:.2f}%")
-        st.download_button("Download assessment data (CSV)",data=__import__('pandas').DataFrame(rows).to_csv(index=False),file_name=f"ARAT_v2_{r['float_id']}_RFVI.csv",mime="text/csv")
+        export_rows = [
+            ("Float ID", r.get("float_id")),
+            ("Configuration", r.get("mission_type")),
+            ("Installed additional instruments", ", ".join(r.get("installed_sensors", [])) or "None"),
+            ("Current Replacement Cost (€)", r.get("current_replacement_cost")),
+            ("Residual Technical Value (€)", r.get("residual_technical_value")),
+            ("Book Value (€)", r.get("book_value")),
+            ("Applicable Tax Rate (%)", r.get("applicable_tax_rate")),
+            ("Estimated Import Charges (€)", r.get("estimated_import_charges")),
+            ("RFVI (%)", r.get("rfvi")),
+            ("RUF (%)", r.get("ruf")),
+            ("RFF (%)", r.get("rff")),
+            ("Recommended Recovery Pathway", r.get("recovery_pathway")),
+        ]
+        import pandas as pd
+        csv_data = pd.DataFrame(export_rows, columns=["Assessment item", "Result"]).to_csv(index=False)
+        download_col1, download_col2 = st.columns(2)
+        with download_col1:
+            st.download_button(
+                label="Download assessment data (CSV)",
+                data=csv_data,
+                file_name=f"ARAT_v2_{safe_float_id}_assessment.csv",
+                mime="text/csv",
+                use_container_width=True,
+                type="primary",
+            )
+        with download_col2:
+            st.download_button(
+                label="Download assessment report (PDF)",
+                data=_build_assessment_pdf(r),
+                file_name=f"ARAT_v2_{safe_float_id}_assessment.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                type="primary",
+            )
 
 elif page == "Methodology":
     st.header("Methodology")
