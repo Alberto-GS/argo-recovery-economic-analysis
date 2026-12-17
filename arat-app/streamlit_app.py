@@ -540,6 +540,22 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMarkdownContainer"] table {border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--arat-line);border-radius:10px;background:#FFFFFF;}
 [data-testid="stMarkdownContainer"] th {background:#EAF1F6;color:var(--arat-navy);font-weight:700;}
 [data-testid="stMarkdownContainer"] td,[data-testid="stMarkdownContainer"] th {padding:.72rem .8rem;border-bottom:1px solid #E8EEF3;}
+/* RFVI results table: explicitly remove browser/theme outer and vertical borders. */
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table,
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table thead,
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table tbody {
+  border:0 !important; outline:0 !important; box-shadow:none !important;
+}
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table th,
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table td {
+  border-left:0 !important; border-right:0 !important; border-top:0 !important;
+  border-bottom:1px solid #E3EBF0 !important;
+}
+[data-testid="stMarkdownContainer"] table.arat-rfvi-table tr:last-child td {
+  border-bottom:0 !important;
+}
+.arat-rfvi-table-wrap {border:0 !important; outline:0 !important; box-shadow:none !important;}
+
 hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {scroll-margin-top:1rem;}
 
@@ -837,12 +853,12 @@ elif page == "Results":
             for i,row in enumerate(rows)
         )
         rfvi_table=(
-            "<div style='width:100%;overflow-x:auto;border:1px solid #D8E2E9;border-radius:10px;background:#FFFFFF;'>"
-            "<table style='width:100%;border-collapse:collapse;font-family:DM Sans,sans-serif;font-size:0.95rem;background:#FFFFFF;'>"
+            "<div class='arat-rfvi-table-wrap' style='width:100%;overflow-x:auto;background:#FFFFFF;border:0 !important;outline:0 !important;box-shadow:none !important;'>"
+            "<table class='arat-rfvi-table' style='width:100%;border:0 !important;outline:0 !important;box-shadow:none !important;border-collapse:collapse;border-spacing:0;font-family:DM Sans,sans-serif;font-size:0.95rem;background:#FFFFFF;'>"
             "<thead><tr style='background:#EAF4F8;'>"
-            "<th style='padding:12px 14px;text-align:left;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>Component</th>"
-            "<th style='padding:12px 14px;text-align:center;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>Score (0–5)</th>"
-            "<th style='padding:12px 14px;text-align:left;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>RFVI Weight</th>"
+            "<th style='padding:12px 14px;text-align:left;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>Component</th>"
+            "<th style='padding:12px 14px;text-align:center;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>Score (0–5)</th>"
+            "<th style='padding:12px 14px;text-align:left;color:#123047;border:0 !important;border-bottom:1px solid #C9DFE9 !important;font-weight:700;'>RFVI Weight</th>"
             f"</tr></thead><tbody>{table_rows}</tbody></table></div>"
         )
         st.markdown(rfvi_table,unsafe_allow_html=True)
