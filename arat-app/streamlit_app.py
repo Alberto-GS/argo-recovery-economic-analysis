@@ -11,7 +11,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 
 def _build_assessment_pdf(results):
-    """Build a downloadable PDF report for the current ARAT v2.0 assessment."""
+    """Build a downloadable PDF report for the current ARAT v3.0 development assessment."""
     output = BytesIO()
     doc = SimpleDocTemplate(
         output, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
@@ -34,7 +34,7 @@ def _build_assessment_pdf(results):
     ))
     story = [
         Paragraph("Argo Recovery Assessment Tool (ARAT)", styles["ARATv2Title"]),
-        Paragraph("Assessment report — ARAT v2.0 Development", styles["ARATv2Small"]),
+        Paragraph("Assessment report — ARAT v3.0 Development", styles["ARATv2Small"]),
         Spacer(1, 4*mm),
     ]
 
@@ -98,7 +98,7 @@ def _build_assessment_pdf(results):
         Spacer(1, 4*mm),
         Paragraph(
             "This report summarises the information entered and indicators calculated "
-            "during the current ARAT v2.0 session. Assessment data are not permanently "
+            "during the current ARAT v3.0 development session. Assessment data are not permanently "
             "stored or centrally shared by ARAT. Recovery and transport costs are outside "
             "the scope of this assessment.",
             styles["ARATv2Small"]
@@ -109,7 +109,7 @@ def _build_assessment_pdf(results):
     return output.getvalue()
 
 
-st.set_page_config(page_title="ARAT v2.0 | Argo Recovery Assessment Tool", layout="wide")
+st.set_page_config(page_title="ARAT v3.0 | Argo Recovery Assessment Tool", layout="wide")
 
 st.markdown(
     """
@@ -912,7 +912,14 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 )
 
 st.title("Argo Recovery Assessment Tool (ARAT)")
-st.caption("Version 2.0 — Development")
+st.markdown(
+    """<div style="display:inline-flex;align-items:center;gap:8px;margin-top:-8px;margin-bottom:12px;">
+    <span style="background:#FFF4CC;color:#755600;border:1px solid #E8CF78;border-radius:5px;
+    padding:3px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;">DEVELOPMENT</span>
+    <span style="color:#607789;font-size:13px;">Version 3.0</span>
+    </div>""",
+    unsafe_allow_html=True,
+)
 
 # Reference costs: editable by each partner in Parameters & Reference Data.
 DEFAULT_BASE_COSTS = {"Core": 16645.0, "BGC": 40000.0, "Deep": 36878.0}
@@ -1326,7 +1333,7 @@ elif page == "Results":
             st.download_button(
                 label="Download assessment data (CSV)",
                 data=csv_data,
-                file_name=f"ARAT_v2_{safe_float_id}_assessment.csv",
+                file_name=f"ARAT_v3_{safe_float_id}_assessment.csv",
                 mime="text/csv",
                 use_container_width=True,
                 type="primary",
@@ -1335,7 +1342,7 @@ elif page == "Results":
             st.download_button(
                 label="Download assessment report (PDF)",
                 data=_build_assessment_pdf(r),
-                file_name=f"ARAT_v2_{safe_float_id}_assessment.pdf",
+                file_name=f"ARAT_v3_{safe_float_id}_assessment.pdf",
                 mime="application/pdf",
                 use_container_width=True,
                 type="primary",
@@ -1782,7 +1789,7 @@ else:
         "user-entered value."
     )
 
-st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v2.0 — Development version · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
+st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v3.0 — DEVELOPMENT · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
 
 # EURO-ARGO ONE / EUROPEAN UNION BRANDING
 # Original embedded logos restored from ARAT v1.0.
