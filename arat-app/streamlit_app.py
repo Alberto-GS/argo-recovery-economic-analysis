@@ -257,21 +257,53 @@ p,label,.stCaption {color:var(--arat-ink);}
   border-color:#006F9D !important;
   box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
 }
-[data-testid="stMain"] [data-testid="stMultiSelect"] [data-testid="stMultiSelectTag"] {
+/* React-Aria selected tags: the current DOM exposes data-tag on the span,
+   rather than the older stMultiSelectTag test id. Override the red default. */
+[data-testid="stMain"] [data-testid="stMultiSelect"] [data-tag],
+[data-testid="stMain"] [data-testid="stMultiSelect"] [data-tag] > span {
   background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
   color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
   border:1px solid #C9DFE9 !important;
   border-radius:6px !important;
+  box-shadow:none !important;
 }
-/* React-Aria options popup, when opened. */
+[data-testid="stMain"] [data-testid="stMultiSelect"] [data-tag] button {
+  background:transparent !important;
+  color:#006F9D !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] [data-tag] button svg {
+  fill:none !important;
+  stroke:#006F9D !important;
+}
+/* React-Aria options popup, when opened. Streamlit versions differ in the
+   portal wrapper, so target the listbox itself as well as known containers. */
 #stPopover [role="listbox"],
-#stPopover [role="option"] {
+[data-testid="stPopover"] [role="listbox"],
+[role="listbox"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
   color:#263746 !important;
   color-scheme:light !important;
 }
-#stPopover [role="option"][aria-selected="true"] {
+#stPopover [role="option"],
+[data-testid="stPopover"] [role="option"],
+[role="listbox"] [role="option"] {
+  background:#FFFFFF !important;
+  color:#263746 !important;
+  -webkit-text-fill-color:#263746 !important;
+}
+#stPopover [role="option"][aria-selected="true"],
+[data-testid="stPopover"] [role="option"][aria-selected="true"],
+[role="listbox"] [role="option"][aria-selected="true"] {
   background:#EAF4F8 !important;
   color:#123047 !important;
+}
+[role="listbox"] [role="option"]:hover {
+  background:#F2F7FA !important;
 }
 [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
@@ -773,11 +805,8 @@ if page == "Assessment":
     import_charges=book_value*tax_rate/100
     result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"maximum_depth":maximum_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping}
     st.session_state["arat_v2_results"]=result
-    st.success("Assessment calculated. Open Results to review the indicators.")
-    m1,m2,m3=st.columns(3)
-    m1.metric("Replacement Cost",f"€{replacement_cost:,.2f}")
-    m2.metric("RFVI",f"{rfvi:.2f}%")
-    m3.metric("Recommended Pathway",pathway)
+    # Assessment inputs and calculations are stored for the Results page.
+    # Summary indicators are intentionally displayed only in Results.
 
 elif page == "Results":
     r=st.session_state.get("arat_v2_results")
