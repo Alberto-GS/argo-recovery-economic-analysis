@@ -559,36 +559,74 @@ p,label,.stCaption {color:var(--arat-ink);}
   transition:all .15s ease-in-out;
 }
 
-/* Primary actions: ARAT yellow with dark navy text. */
-.stButton > button[kind="primary"],
-.stFormSubmitButton > button[kind="primary"],
+/* Primary actions: ARAT yellow with dark navy text.
+   Include Streamlit's current stBaseButton-primary test id: the older
+   selectors alone do not catch every primary button in recent builds. */
+.stButton button[kind="primary"],
+.stFormSubmitButton button[kind="primary"],
+button[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primary"],
 [data-testid="stBaseButton-primaryFormSubmit"],
 [data-testid="stFormSubmitButton"] button {
   background:#FEC91D !important;
   background-color:#FEC91D !important;
   color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
+  border:1px solid #FEC91D !important;
   border-color:#FEC91D !important;
   box-shadow:none !important;
 }
 
 /* Ensure the button label and any nested icon use navy too. */
-.stButton > button[kind="primary"] *,
-.stFormSubmitButton > button[kind="primary"] *,
+.stButton button[kind="primary"] *,
+.stFormSubmitButton button[kind="primary"] *,
+button[data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-primary"] *,
 [data-testid="stBaseButton-primaryFormSubmit"] *,
 [data-testid="stFormSubmitButton"] button * {
   color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
   fill:#123047 !important;
 }
 
 /* Hover: slightly deeper yellow, preserving navy contrast. */
-.stButton > button[kind="primary"]:hover,
-.stFormSubmitButton > button[kind="primary"]:hover,
+.stButton button[kind="primary"]:hover,
+.stFormSubmitButton button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primary"]:hover,
 [data-testid="stBaseButton-primaryFormSubmit"]:hover,
 [data-testid="stFormSubmitButton"] button:hover {
   background:#E6B400 !important;
   background-color:#E6B400 !important;
   color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
   border-color:#D6A500 !important;
+}
+
+/* Secondary buttons: white surface, navy text and ARAT blue outline. */
+.stButton button[kind="secondary"],
+.stFormSubmitButton button[kind="secondary"],
+button[data-testid="stBaseButton-secondary"] {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
+  border:1px solid #006F9D !important;
+  box-shadow:none !important;
+}
+.stButton button[kind="secondary"] *,
+.stFormSubmitButton button[kind="secondary"] *,
+button[data-testid="stBaseButton-secondary"] * {
+  color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
+  fill:#123047 !important;
+}
+.stButton button[kind="secondary"]:hover,
+.stFormSubmitButton button[kind="secondary"]:hover,
+button[data-testid="stBaseButton-secondary"]:hover {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  border-color:#006F9D !important;
 }
 
 /* Metrics, alerts and tables */
