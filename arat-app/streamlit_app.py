@@ -916,6 +916,30 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 }
 [role="tooltip"],[data-testid="stTooltipContent"],[data-baseweb="tooltip"],
 [role="tooltip"] *,[data-testid="stTooltipContent"] *,[data-baseweb="tooltip"] * {color:#FFFFFF !important;}
+
+/* Validation confirmation: use ARAT's light blue palette rather than the
+   default dark success banner, keeping the message readable and consistent. */
+[data-testid="stAlert"][kind="success"],
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  border:1px solid #B9D8E5 !important;
+  border-left:5px solid #006F9D !important;
+  border-radius:9px !important;
+  color:#123047 !important;
+  box-shadow:none !important;
+}
+[data-testid="stAlert"][kind="success"] *,
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
+  color:#123047 !important;
+  -webkit-text-fill-color:#123047 !important;
+}
+[data-testid="stAlert"][kind="success"] svg,
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) svg {
+  fill:#006F9D !important;
+  color:#006F9D !important;
+}
+
 </style>
     """,
     unsafe_allow_html=True,
@@ -1139,7 +1163,15 @@ if page == "Assessment":
         "to calculate and save the results. Results will not be updated until "
         "the current inputs are validated."
     )
-    if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
+    validate_left, validate_center, validate_right = st.columns([1, 2, 1])
+    with validate_center:
+        validate_clicked = st.button(
+            "Validate Inputs & Update Results",
+            type="primary",
+            key="validate_assessment",
+            use_container_width=True,
+        )
+    if validate_clicked:
         # Re-read the live widget state at the moment of validation rather than
         # relying on local variables assembled earlier in the page execution.
         validated_result = _calculate_current_assessment()
