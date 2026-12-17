@@ -448,6 +448,29 @@ p,label,.stCaption {color:var(--arat-ink);}
   background:#DCECF3 !important;color:#004F73 !important;border-color:#006F9D !important;
 }
 
+/* Keep disabled number-input stepper controls visible.
+   At the configured maximum, Streamlit disables the "+" button and
+   applies its own faded styling. Preserve the disabled behaviour while
+   keeping the plus/minus icon legible in the ARAT palette. */
+[data-testid="stMain"] [data-testid="stNumberInput"] button:disabled,
+[data-testid="stMain"] [data-testid="stNumberInput"] button[aria-disabled="true"] {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  color:#006F9D !important;
+  -webkit-text-fill-color:#006F9D !important;
+  border-color:#C9DFE9 !important;
+  opacity:1 !important;
+  cursor:not-allowed !important;
+}
+[data-testid="stMain"] [data-testid="stNumberInput"] button:disabled *,
+[data-testid="stMain"] [data-testid="stNumberInput"] button[aria-disabled="true"] * {
+  color:#006F9D !important;
+  -webkit-text-fill-color:#006F9D !important;
+  fill:#006F9D !important;
+  stroke:#006F9D !important;
+  opacity:1 !important;
+}
+
 /* ============================================================
    RECOVERY DATE — typography and React-Aria calendar palette
    Streamlit renders this calendar in #stFloatingOverlayPortal.
