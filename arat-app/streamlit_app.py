@@ -1125,9 +1125,10 @@ if page == "Assessment":
     # Summary indicators are intentionally displayed only in Results.
 
 elif page == "Results":
-    # Rebuild from live widget state on every visit; do not rely on a stale cached snapshot.
-    r = _calculate_current_assessment()
-    st.session_state["arat_v2_results"] = r
+    # Use the persistent assessment snapshot created on the Assessment page.
+    # Do not recalculate from widget keys here: Streamlit may clean up widget
+    # state when the Assessment widgets are no longer rendered on this page.
+    r = st.session_state.get("arat_v2_results")
     st.header("Assessment Results")
     st.caption("Summary of the latest assessment entered in the Assessment section.")
 
