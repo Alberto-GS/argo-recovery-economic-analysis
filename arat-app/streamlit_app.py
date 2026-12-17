@@ -203,6 +203,76 @@ p,label,.stCaption {color:var(--arat-ink);}
   color:#263746 !important;
   color-scheme:light !important;
 }
+
+/* Current Streamlit multiselect uses React-Aria. Style its actual outer
+   group (rather than only the legacy BaseWeb elements) to prevent the
+   dark default surface and restore a readable placeholder. */
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox [role="group"] {
+  display:flex !important;
+  align-items:center !important;
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:8px !important;
+  min-height:2.5rem !important;
+  box-shadow:none !important;
+  outline:none !important;
+  color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox input[role="combobox"] {
+  background:transparent !important;
+  background-color:transparent !important;
+  color:#263746 !important;
+  -webkit-text-fill-color:#263746 !important;
+  border:0 !important;
+  outline:none !important;
+  box-shadow:none !important;
+  color-scheme:light !important;
+  opacity:1 !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox input[role="combobox"]::placeholder {
+  color:#607789 !important;
+  -webkit-text-fill-color:#607789 !important;
+  opacity:1 !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox button {
+  background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
+  color:#006F9D !important;
+  border:0 !important;
+  border-left:1px solid #C9DFE9 !important;
+  border-radius:0 7px 7px 0 !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox button:hover {
+  background:#DCECF3 !important;
+  color:#004F73 !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox button svg {
+  fill:none !important;
+  stroke:currentColor !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] .react-aria-ComboBox [role="group"]:focus-within {
+  border-color:#006F9D !important;
+  box-shadow:0 0 0 2px rgba(0,111,157,.12) !important;
+}
+[data-testid="stMain"] [data-testid="stMultiSelect"] [data-testid="stMultiSelectTag"] {
+  background:#EAF4F8 !important;
+  color:#123047 !important;
+  border:1px solid #C9DFE9 !important;
+  border-radius:6px !important;
+}
+/* React-Aria options popup, when opened. */
+#stPopover [role="listbox"],
+#stPopover [role="option"] {
+  color:#263746 !important;
+  color-scheme:light !important;
+}
+#stPopover [role="option"][aria-selected="true"] {
+  background:#EAF4F8 !important;
+  color:#123047 !important;
+}
 [data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-testid="stDateInput"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within,
