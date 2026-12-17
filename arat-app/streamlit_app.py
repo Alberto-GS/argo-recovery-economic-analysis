@@ -1197,27 +1197,243 @@ elif page == "Results":
 
 elif page == "Methodology":
     st.header("Methodology")
+    st.markdown(
+        "This section presents the definitions and decision logic used in "
+        "the ARAT v2.0 technical and economic assessment. It retains the "
+        "explanatory structure of the original ARAT v1.0 methodology, with "
+        "updates only where the assessment methodology has changed."
+    )
+
+    st.divider()
     st.subheader("1. Residual Functional Value Index (RFVI)")
-    st.write("The RFVI summarises the technical condition of the platform and each additional physical instrument installed. CTD is always included. Additional instruments that are not installed are excluded.")
-    st.write("The common platform components retain the relative weighting proportions used in ARAT v1.0. Their combined share is proportional to the platform base cost. Each installed additional instrument receives a share proportional to its reference cost. All weights therefore sum to 100%.")
-    st.latex(r"RFVI=\frac{\sum_i (S_i\times W_i)}{5}\times100")
-    st.write("For the common components, the v1.0 relative weights are normalised within the common platform block. The common block share equals base platform cost divided by total replacement cost. Each installed additional instrument share equals its reference cost divided by total replacement cost.")
-    st.subheader("2. Remaining Useful Functionality (RUF)")
-    st.latex(r"RUF=100-\left[\frac{\min(Age,Life)}{Life}\times50+\frac{\min(Cycles,Capacity)}{Capacity}\times50\right]")
-    st.write("RUF estimates remaining operational capacity using age and completed cycles. It is not an exact prediction of failure.")
+    st.markdown("**What does it measure?**")
+    st.write(
+        "The RFVI gives an overall picture of the recovered float's technical "
+        "condition. It combines the scores assigned to the six common platform "
+        "components — hull / pressure case, buoyancy, hydraulics, battery, "
+        "telemetry and electronics, and CTD sensor — together with each "
+        "additional physical instrument installed. CTD is included in every "
+        "configuration. Additional instruments that are not installed are "
+        "excluded. Each assessed component contributes according to its "
+        "calculated weight, and the result is expressed on a 0–100 scale."
+    )
+    st.markdown("**Why does it matter?**")
+    st.write(
+        "A recovered float may look intact but still have problems in one or "
+        "more internal systems or scientific instruments. The RFVI helps "
+        "summarise its condition and highlights whether technical inspection, "
+        "maintenance or repair may be needed. The weighting approach also "
+        "reflects the relative reference costs of the platform and the "
+        "additional instruments installed."
+    )
+    st.markdown("**How should I interpret the result?**")
+    st.write(
+        "A higher RFVI means that the assessed components are generally in "
+        "better condition. A lower score indicates more significant technical "
+        "issues. The six common components retain the relative weighting "
+        "proportions used in ARAT v1.0, scaled according to the platform base "
+        "cost. Each installed additional instrument receives a weight "
+        "proportional to its reference cost. All component weights are then "
+        "normalised to sum to 100%. A combined dual module is treated as one "
+        "physical instrument, with one score and one reference cost. "
+        "Documentation & Traceability is assessed separately and does not "
+        "contribute to the RFVI."
+    )
+    st.latex(r"RFVI=\frac{\sum_i(S_i\times W_i)}{5}\times100")
+    st.write(
+        "where Sᵢ is the score assigned to component i (on a 1–5 scale) and "
+        "Wᵢ is its normalised weight (expressed as a fraction of 1)."
+    )
+
+    st.divider()
+    st.subheader("2. Residual Usage Factor (RUF)")
+    st.markdown("**What does it measure?**")
+    st.write(
+        "The RUF estimates how much of the float's expected operational use "
+        "may still remain. It considers both the float's age and the number "
+        "of completed profiling cycles, comparing them with its estimated "
+        "useful life and expected operational capacity. Age and completed "
+        "cycles each contribute 50% to the calculation."
+    )
+    st.markdown("**Why does it matter?**")
+    st.write(
+        "Two floats of the same age may have had very different levels of "
+        "use. For example, a float that has completed relatively few profiles "
+        "may have more operational use remaining than one that has completed "
+        "many profiles. Looking at age and cycles together gives a more useful "
+        "indication than looking at age alone."
+    )
+    st.markdown("**How should I interpret the result?**")
+    st.write(
+        "A higher RUF indicates more estimated operational use remaining. "
+        "A lower score indicates that a larger share of the expected service "
+        "life or profiling capacity has already been used. It is an indicative "
+        "estimate, not a prediction of the exact date when a float will fail."
+    )
+    st.latex(
+        r"RUF=100-\left[\frac{\min(Age,Life)}{Life}\times50+"
+        r"\frac{\min(Cycles,Capacity)}{Capacity}\times50\right]"
+    )
+
+    st.divider()
     st.subheader("3. Refurbishment Feasibility Factor (RFF)")
-    st.write("RFF is the mean of the four editable scoring criteria: manufacturer support, calibration availability, spare parts availability and repair feasibility.")
+    st.markdown("**What does it measure?**")
+    st.write(
+        "The RFF indicates how favourable the conditions are for restoring a "
+        "recovered float to operational condition. It considers four practical "
+        "aspects: manufacturer support, calibration availability, spare-parts "
+        "availability and repair feasibility. Each response is assigned a "
+        "score, and the four scores are averaged and expressed on a 0–100 scale."
+    )
+    st.markdown("**Why does it matter?**")
+    st.write(
+        "A float may have technical problems but still be possible to repair. "
+        "However, refurbishment can be difficult if the manufacturer no longer "
+        "provides support, calibration is unavailable, spare parts cannot be "
+        "obtained or the repair itself is not feasible."
+    )
+    st.markdown("**How should I interpret the result?**")
+    st.write(
+        "A higher RFF means that the conditions for refurbishment are more "
+        "favourable. A lower score points to greater obstacles to restoring "
+        "the float. A high score does not guarantee that refurbishment will "
+        "be technically successful or economically worthwhile."
+    )
     st.latex(r"RFF=\frac{F_1+F_2+F_3+F_4}{4}\times100")
-    st.subheader("4. Recommended Recovery Pathway")
-    st.write("Redeploy is recommended when all assessed technical components score at least 3. If any score is below 3, the float is Retired when manufacturer support is None, calibration is unavailable, spare parts are unavailable, or repair feasibility is Low. Otherwise, Refurbish is recommended.")
-    st.subheader("5. Residual Technical Value (RTV)")
-    st.latex(r"RTV=Replacement\ Cost\times RFVI\times RUF\times RFF")
-    st.write("RFVI, RUF and RFF are used as fractions of 100. RTV is an estimated residual technical value, not a market price or resale value.")
-    st.subheader("6. Book Value and Import Charges")
+
+    st.divider()
+    st.subheader("4. Residual Technical Value (€)")
+    st.markdown("**What does it measure?**")
+    st.write(
+        "The Residual Technical Value (RTV) estimates how much technical value "
+        "a recovered float retains compared with the cost of replacing it "
+        "with an equivalent new float. It combines the current replacement "
+        "cost — calculated as the platform base cost plus the reference cost "
+        "of the additional instruments installed — with the RFVI, RUF and RFF "
+        "indicators."
+    )
+    st.markdown("**Why does it matter?**")
+    st.write(
+        "The price of a new float alone does not tell us what a recovered float "
+        "is still worth technically. Its condition, remaining expected use and "
+        "the possibility of refurbishment all affect the value it may retain. "
+        "RTV brings these aspects together in one indicative estimate."
+    )
+    st.markdown("**How should I interpret the result?**")
+    st.write(
+        "A higher RTV means that the float retains a greater estimated "
+        "proportion of its replacement value. A lower RTV means that its "
+        "condition, remaining use or refurbishment prospects reduce that "
+        "estimated value. RTV is a technical valuation indicator, not a "
+        "second-hand market price or a complete measure of recovery "
+        "profitability. Transportation, mobilisation and other logistics "
+        "costs are not included."
+    )
+    st.latex(
+        r"\text{Residual Technical Value}=\text{Current Replacement Cost}"
+        r"\times\text{RFVI}\times\text{RUF}\times\text{RFF}"
+    )
+    st.write(
+        "RFVI, RUF and RFF are used as fractions of 100 in this calculation. "
+        "For example, an indicator value of 80% is entered as 0.80."
+    )
+
+    st.divider()
+    st.subheader("5. Recommended Recovery Pathway")
+    st.write(
+        "Provides an automatic recommendation for the future management of "
+        "the recovered float. The pathway is determined through a simple "
+        "decision rule based on the six common technical components and all "
+        "additional physical instruments installed (excluding Documentation "
+        "& Traceability), together with the feasibility of refurbishment."
+    )
+    st.markdown(
+        "- **Redeploy:** all assessed technical component scores are ≥3.\n"
+        "- **Refurbish:** one or more assessed technical component scores are "
+        "below 3, but refurbishment remains feasible.\n"
+        "- **Retire:** refurbishment is not considered feasible."
+    )
+    st.markdown(
+        "**Documentation & Traceability** is retained as a qualitative "
+        "assessment only and does not affect the automatic pathway recommendation."
+    )
+    st.info(
+        "This output is intended as a decision-support recommendation, rather "
+        "than a substitute for expert technical assessment."
+    )
+    st.markdown(
+        "**Refurbishment feasibility criteria:** refurbishment is considered "
+        "feasible when the float cannot be directly redeployed but none of the "
+        "critical refurbishment criteria indicates a critical constraint: "
+        "manufacturer support must not be “None”, calibration must be available "
+        "or limited, spare parts must be available or partially available, and "
+        "repair feasibility must not be “Low”."
+    )
+
+    st.divider()
+    st.subheader("6. Book Value (€)")
+    st.write(
+        "Book Value provides a transparent and traceable reference value for "
+        "customs valuation where import duties or taxes are applicable. "
+        "Returned Goods relief may apply where the relevant customs conditions "
+        "are fulfilled. The Book Value is calculated using an exponential "
+        "depreciation model, based on the original purchase price, residual "
+        "value, estimated useful life and current age of the float. This provides "
+        "institutions with a traceable and methodologically justified value to "
+        "declare to customs authorities, rather than relying on an arbitrary "
+        "estimation of the recovered float's value. The calculated Book Value "
+        "therefore provides a documented basis for customs valuation, while "
+        "its final acceptance remains subject to the applicable customs rules "
+        "and the competent customs authority."
+    )
     st.latex(r"V_t=V_0\left(\frac{V_r}{V_0}\right)^{t/T}")
-    st.write("Residual value assumptions are Core 1%, BGC 1.5% and Deep 2% of original purchase price. Estimated import charges equal Book Value multiplied by the applicable tax rate.")
-    st.subheader("Scope and Limitations")
-    st.write("ARAT evaluates the technical condition and estimated value of recovered floats. Recovery and transport costs are outside the scope of the tool and are not included in RFVI or RTV. Reference costs are indicative and can be adjusted by each partner.")
+
+    st.divider()
+    st.subheader("7. Operational Use Assumption")
+    st.write(
+        "ARAT intentionally uses completed profiles as a simplified proxy for "
+        "cumulative operational use. Although profiling depth influences the "
+        "energy consumption and mechanical stress associated with each cycle, "
+        "incorporating depth-dependent energy budgets would require a platform- "
+        "and mission-specific model beyond the scope of the current "
+        "technical-economic assessment."
+    )
+
+    st.divider()
+    st.subheader("8. Customs & Import Assessment")
+    st.write(
+        "The ARAT Assessment sheet defines the Applicable Tax Rate as an "
+        "estimated effective tax rate applicable to the specific import case, "
+        "based on the relevant national customs and tax rules. It is not a "
+        "universal EU rate and may include applicable import duties and taxes."
+    )
+    st.write(
+        "Estimated Import Charges are calculated from Book Value and the "
+        "Applicable Tax Rate. This is an indicative estimate and may vary "
+        "according to the applicable customs valuation, national rules and "
+        "any exemptions or reliefs."
+    )
+    st.latex(
+        r"\text{Estimated Import Charges}=\text{Book Value}"
+        r"\times\frac{\text{Applicable Tax Rate}}{100}"
+    )
+
+    st.divider()
+    st.subheader("9. Scope and Limitations")
+    st.write(
+        "ARAT focuses on the technical assessment and economic valuation of "
+        "recovered Argo floats. It does not estimate transportation, shipping, "
+        "mobilisation or other logistics-related costs, which are highly "
+        "dependent on the recovery location, available transport infrastructure, "
+        "operational arrangements and the circumstances of each recovery."
+    )
+    st.write(
+        "These costs should therefore be assessed separately by the relevant "
+        "recovery partners according to their specific operational context. "
+        "ARAT is intended to complement, rather than replace, partner-specific "
+        "logistical and cost assessments. Reference costs used to estimate "
+        "replacement cost are indicative and may be adjusted by each partner."
+    )
 
 else:
     st.header("Parameters & Reference Data")
