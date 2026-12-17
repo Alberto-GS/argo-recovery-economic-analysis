@@ -1357,9 +1357,13 @@ elif page == "Methodology":
         "**Documentation & Traceability** is retained as a qualitative "
         "assessment only and does not affect the automatic pathway recommendation."
     )
-    st.info(
-        "This output is intended as a decision-support recommendation, rather "
-        "than a substitute for expert technical assessment."
+    st.markdown(
+        "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+        "border-left:5px solid #006F9D;border-radius:9px;"
+        "padding:14px 18px;color:#263746;margin:12px 0 18px 0;'>"
+        "This output is intended as a decision-support recommendation, "
+        "rather than a substitute for expert technical assessment.</div>",
+        unsafe_allow_html=True,
     )
     st.markdown(
         "**Refurbishment feasibility criteria:** refurbishment is considered "
