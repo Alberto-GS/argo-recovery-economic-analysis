@@ -887,7 +887,6 @@ elif page == "Results":
             """,
             unsafe_allow_html=True,
         )
-        st.caption(r["pathway_explanation"])
         st.subheader("RFVI Component Weights and Scores")
         rows=[{"Component":k,"Score (0–5)":r["subsystem_scores"][k],"RFVI Weight":f"{v*100:.2f}%"} for k,v in r["rfvi_weights_used"].items()]
         table_rows="".join(
