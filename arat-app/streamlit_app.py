@@ -737,10 +737,18 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
-/* Keep the OUTER success-alert wrapper and its inner content in the
-   same light-blue ARAT notice style (Streamlit applies green to the wrapper). */
+/* Success notices: style only the visible alert, not its outer Streamlit
+   layout wrappers. Styling both layers creates the unwanted double border. */
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div,
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div {
+  background:transparent !important;
+  background-color:transparent !important;
+  border:0 !important;
+  border-left:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
 [data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
 [data-testid="stAlert"][kind="success"],
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
