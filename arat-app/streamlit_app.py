@@ -1120,6 +1120,48 @@ elif page == "Results":
             """,
             unsafe_allow_html=True,
         )
+        if pathway == "Redeploy":
+            pathway_reason = (
+                "All assessed technical component scores are equal to or above 3."
+            )
+        elif pathway == "Refurbish":
+            pathway_reason = (
+                "At least one assessed technical component score is below 3, "
+                "but refurbishment is considered feasible."
+            )
+        else:
+            pathway_reason = (
+                "Refurbishment is not considered feasible under the specified criteria."
+            )
+        st.caption(pathway_reason)
+        st.markdown(
+            """
+            <div style="background:#EAF4F8;border:1px solid #C9DFE9;
+                        border-left:5px solid #006F9D;border-radius:10px;
+                        padding:18px 22px;margin:16px 0 18px 0;color:#263746;">
+              <div style="font-weight:800;color:#00577D;margin-bottom:8px;">
+                Important – Interpretation of the Recommended Recovery Pathway
+              </div>
+              <p style="margin:0 0 16px 0;">
+                This recommendation is generated using a separate rule-based
+                assessment of technical subsystem condition and refurbishment
+                feasibility. It is not derived from the calculated RFVI, RUF or
+                RFF percentages, and it does not account for economic viability,
+                residual technical value, book value or potential import costs.
+                The underlying technical and refurbishment inputs may also
+                contribute to other indicators, but the pathway is determined
+                independently from their calculated values.
+              </p>
+              <p style="margin:0;">
+                Therefore, the pathway should not be interpreted as an overall
+                decision on whether recovery is worthwhile. Review all technical
+                and economic indicators together and apply your own operational
+                and economic judgement before making a final decision.
+              </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
         with st.expander("View RFVI component weights and scores"):
             table_rows = []
