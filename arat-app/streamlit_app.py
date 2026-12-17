@@ -1490,13 +1490,31 @@ else:
         </div>""",
         unsafe_allow_html=True,
     )
-    st.subheader("Platform Base Costs (€)")
+    st.subheader("Current Platform Replacement Costs (€)")
+    st.caption(
+        "Enter the current purchase price of a new platform of each type "
+        "(Core, BGC or Deep), excluding additional instruments. These costs "
+        "are used to calculate RFVI weights and the current replacement cost "
+        "of the recovered float."
+    )
     c1,c2,c3=st.columns(3)
     for col,mission in zip([c1,c2,c3],["Core","BGC","Deep"]):
-        with col: st.number_input(f"{mission} base platform cost (€)",min_value=0.0,step=100.0,key=f"base_{mission}")
-    st.subheader("Additional Instrument Reference Costs (€)")
+        with col:
+            st.number_input(
+                f"{mission} current platform replacement cost (€)",
+                min_value=0.0,step=100.0,key=f"base_{mission}"
+            )
+    st.subheader("Current New Instrument Reference Costs (€)")
+    st.caption(
+        "Enter the current purchase price of each instrument when purchased "
+        "new. These reference costs are used to calculate RFVI weights and "
+        "the current replacement cost of the recovered float."
+    )
     for sensor in DEFAULT_SENSOR_COSTS:
-        st.number_input(sensor,min_value=0.0,step=100.0,key=f"sensor_{sensor}")
+        st.number_input(
+            f"{sensor} — current new purchase price (€)",
+            min_value=0.0,step=100.0,key=f"sensor_{sensor}"
+        )
     st.subheader("1. Residual Value at End of Estimated Useful Life")
     st.write(
         "Set the residual value as a percentage of the original purchase price. "
