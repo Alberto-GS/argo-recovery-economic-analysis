@@ -1484,6 +1484,12 @@ elif page == "Methodology":
 else:
     st.header("Parameters & Reference Data")
     st.caption("Reference costs and scoring mappings can be adjusted by each partner. Changes apply to subsequent assessments in this session.")
+    st.markdown(
+        """<div style="background:#FFF7DB;border:1px solid #EAD98A;border-left:5px solid #D5A900;border-radius:9px;padding:14px 20px;color:#51451B;margin:14px 0 20px 0;">
+        <strong>Important:</strong> RFVI weights directly influence the technical assessment, Residual Technical Value and related outputs. Define and validate them with the float manufacturer or relevant technical experts. Modify them cautiously and document any changes.
+        </div>""",
+        unsafe_allow_html=True,
+    )
     st.subheader("Platform Base Costs (€)")
     c1,c2,c3=st.columns(3)
     for col,mission in zip([c1,c2,c3],["Core","BGC","Deep"]):
