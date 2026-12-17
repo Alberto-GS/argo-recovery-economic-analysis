@@ -741,6 +741,10 @@ button[data-testid="stBaseButton-secondary"]:hover {
    layout wrappers. Styling both layers creates the unwanted double border. */
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
   background:transparent !important;
   background-color:transparent !important;
   border:0 !important;
@@ -752,6 +756,13 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
 [data-testid="stAlert"][kind="success"],
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-height:72px !important;
+  box-sizing:border-box !important;
+  padding:14px 20px !important;
+  margin:0 !important;
   background:#EAF4F8 !important;
   background-color:#EAF4F8 !important;
   color:#263746 !important;
