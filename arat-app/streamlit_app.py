@@ -829,7 +829,23 @@ elif page == "Results":
         st.markdown(f"<div style='padding:14px 18px;border-radius:8px;background:#F5F8FA;border-left:5px solid {pathway_color};'><strong>Recommended Recovery Pathway:</strong> {r['recovery_pathway']}</div>",unsafe_allow_html=True)
         st.subheader("RFVI Component Weights and Scores")
         rows=[{"Component":k,"Score (0–5)":r["subsystem_scores"][k],"RFVI Weight":f"{v*100:.2f}%"} for k,v in r["rfvi_weights_used"].items()]
-        st.dataframe(rows,use_container_width=True,hide_index=True)
+        table_rows="".join(
+            f"<tr style='background:{'#FFFFFF' if i % 2 == 0 else '#F5F8FA'};'>"
+            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;'>{row['Component']}</td>"
+            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;text-align:center;'>{row['Score (0–5)']}</td>"
+            f"<td style='padding:11px 14px;border-bottom:1px solid #D8E2E9;color:#263746;'>{row['RFVI Weight']}</td></tr>"
+            for i,row in enumerate(rows)
+        )
+        rfvi_table=(
+            "<div style='width:100%;overflow-x:auto;border:1px solid #D8E2E9;border-radius:10px;background:#FFFFFF;'>"
+            "<table style='width:100%;border-collapse:collapse;font-family:DM Sans,sans-serif;font-size:0.95rem;background:#FFFFFF;'>"
+            "<thead><tr style='background:#EAF4F8;'>"
+            "<th style='padding:12px 14px;text-align:left;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>Component</th>"
+            "<th style='padding:12px 14px;text-align:center;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>Score (0–5)</th>"
+            "<th style='padding:12px 14px;text-align:left;color:#123047;border-bottom:1px solid #C9DFE9;font-weight:700;'>RFVI Weight</th>"
+            f"</tr></thead><tbody>{table_rows}</tbody></table></div>"
+        )
+        st.markdown(rfvi_table,unsafe_allow_html=True)
         st.subheader("Economic Assessment")
         c1,c2,c3=st.columns(3)
         c1.metric("Residual Technical Value",f"€{r['residual_technical_value']:,.2f}")
