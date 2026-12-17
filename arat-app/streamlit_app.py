@@ -1676,37 +1676,45 @@ st.caption(
     "(cycles) entered in Assessment. These are reference estimates, not universal limits."
 )
 capacity_data = [
-    ["Core – NKE ARVOR-L", "TS, 2000 m, average CTD acquisition", 190, "NKE – ARVOR-L", "Manufacturer specification"],
-    ["Core – NKE ARVOR-L", "TS, 2000 m, in ECO Ifremer mode", 250, "NKE – ARVOR-L", "Manufacturer specification"],
-    ["Core – NKE ARVOR-I", "TS, 2000 m", 300, "NKE – ARVOR-I", "Manufacturer specification"],
-    ["Core – NKE ARVOR DO-I", "TS + DO, 2000 m", 300, "NKE – ARVOR DO-I", "Manufacturer specification"],
-    ["Deep – NKE Deep-Arvor", "CTD, 4000 m", 150, "NKE – Deep-Arvor", "Manufacturer specification"],
-    ["Deep – NKE Deep-Arvor", "CTD + DO, 4000 m, continuous pumping", 130, "AMS Journals", "Peer-reviewed technical study / energy-budget assessment"],
-    ["Deep – NKE Deep-Arvor", "Spot sampling, 4000 m", 200, "Frontiers", "Technical/energy specification"],
-    ["BGC – NKE PROVOR CTS4", "Standard BGC, 6 core variables", 181, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "BBP + Chl-a, metric resolution", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "Standard + UVP", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "1 profile at 2000 m every 3 cycles; others at 1000 m", 213, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "BBP + Chl-a metric resolution, mixed-depth configuration", 207, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "(+)UVP, mixed-depth configuration", 180, "Euro-Argo ERIC", "Ifremer/Euro-Argo configuration estimate"],
-    ["BGC – NKE PROVOR CTS4", "2000 m, specific energy-budget configuration", 327, "Frontiers", "Energy-budget estimate"],
-    ["BGC – UW SOCCOM APEX", "2000 m, specific BGC configuration", 262, "Frontiers", "Energy-budget estimate"],
+    ['Core – NKE ARVOR-L', 'TS, 2000 m, average CTD acquisition', 190, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
+    ['Core – NKE ARVOR-L', 'TS, 2000 m, in ECO Ifremer mode', 250, 'NKE – ARVOR-L', 'Manufacturer specification', 'https://nke-instrumentation.com/wp-content/uploads/2018/01/ARVOR-L_UK2.pdf'],
+    ['Core – NKE ARVOR-I', 'TS, 2000 m', 300, 'NKE – ARVOR-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-i/?utm_source=chatgpt.com'],
+    ['Core – NKE ARVOR DO-I', 'TS + DO, 2000 m', 300, 'NKE – ARVOR DO-I', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/arvor-do-i/?utm_source=chatgpt.com'],
+    ['Deep – NKE Deep-Arvor', 'CTD, 4000 m', 150, 'NKE – Deep-Arvor', 'Manufacturer specification', 'https://nke-instrumentation.com/produit/deep-arvor/?utm_source=chatgpt.com'],
+    ['Deep – NKE Deep-Arvor', 'CTD + DO, 4000 m, continuous pumping', 130, 'AMS Journals', 'Peer-reviewed technical study / energy-budget assessment', 'https://journals.ametsoc.org/view/journals/atot/33/5/jtech-d-15-0214_1.xml?utm_source=chatgpt.com'],
+    ['Deep – NKE Deep-Arvor', 'Spot sampling, 4000 m', 200, 'Frontiers', 'Technical/energy specification', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2020.577446/full?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', 'Standard BGC, 6 core variables', 181, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a, metric resolution', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', 'Standard + UVP', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', '1 profile at 2000 m every 3 cycles; others at 1000 m', 213, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', 'BBP + Chl-a metric resolution, mixed-depth configuration', 207, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', '(+)UVP, mixed-depth configuration', 180, 'Euro-Argo ERIC', 'Ifremer/Euro-Argo configuration estimate', 'https://euroargodev.github.io/techworkshop/assets/slides/03_Herve_Claustre.pdf?utm_source=chatgpt.com'],
+    ['BGC – NKE PROVOR CTS4', '2000 m, specific energy-budget configuration', 327, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
+    ['BGC – UW SOCCOM APEX', '2000 m, specific BGC configuration', 262, 'Frontiers', 'Energy-budget estimate', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00502/full?utm_source=chatgpt.com'],
 ]
-# Render as a light, v1.0-style HTML table so it remains readable even when
-# the Streamlit application is using a dark theme.
+# Render as a light, v1.0-style HTML table, preserving the clickable
+# source references from the original ARAT v1.0 implementation.
 import html as _html
 
 _capacity_rows_html = []
-for _mission, _configuration, _cycles, _source, _evidence in capacity_data:
+for _mission, _configuration, _cycles, _source, _evidence, _source_url in capacity_data:
+    _safe_source = _html.escape(str(_source), quote=True)
+    _safe_evidence = _html.escape(str(_evidence), quote=True)
+    _safe_url = _html.escape(str(_source_url), quote=True)
+    _source_link = (
+        f'<a class="capacity-source-link" href="{_safe_url}" '
+        f'target="_blank" rel="noopener noreferrer">{_safe_source}</a>'
+    )
     _capacity_rows_html.append(
         "<tr>"
         f"<td>{_html.escape(str(_mission))}</td>"
         f"<td>{_html.escape(str(_configuration))}</td>"
-        f"<td class=\"capacity-number\">{int(_cycles)}</td>"
-        f"<td><span class=\"capacity-source\">{_html.escape(str(_source))}</span>"
-        f"<span class=\"capacity-evidence\">{_html.escape(str(_evidence))}</span></td>"
+        f'<td class="capacity-number">{int(_cycles)}</td>'
+        f'<td><span class="capacity-source">{_source_link}</span>'
+        f'<span class="capacity-evidence">{_safe_evidence}</span></td>'
         "</tr>"
     )
+
 
 st.markdown(
     """
@@ -1748,10 +1756,18 @@ st.markdown(
         border-bottom: 0 !important;
     }
     .arat-capacity-table .capacity-number {
-        text-align: right; font-weight: 700; white-space: nowrap;
+        text-align: left; font-weight: 700; white-space: nowrap;
     }
     .arat-capacity-table .capacity-source {
         display: block; color: #08799B; font-weight: 700;
+    }
+    .arat-capacity-table .capacity-source-link {
+        color: #08799B !important; font-weight: 700;
+        text-decoration: underline; text-decoration-color: #08799B;
+        text-underline-offset: 2px;
+    }
+    .arat-capacity-table .capacity-source-link:hover {
+        color: #006F9D !important; text-decoration-thickness: 2px;
     }
     .arat-capacity-table .capacity-evidence {
         display: block; color: #365466; font-size: 0.88rem; margin-top: 2px;
@@ -1762,7 +1778,7 @@ st.markdown(
         <thead><tr>
           <th>Mission / Platform</th>
           <th>Configuration / Depth</th>
-          <th style=\"text-align:right\">Expected Profiles / Cycles</th>
+          <th>Expected Profiles / Cycles</th>
           <th>Evidence Type</th>
         </tr></thead>
         <tbody>""" + "".join(_capacity_rows_html) + """</tbody>
