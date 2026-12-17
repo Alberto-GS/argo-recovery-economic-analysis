@@ -78,6 +78,16 @@ def _build_assessment_pdf(results):
         ("Original Purchase Price", f"€{results.get('purchase_price', 0):,.2f}"),
         ("Residual value assumption", f"{results.get('residual_value_rate', 0):.2f}%"),
     ])
+    story.append(Paragraph(
+        "Technical Assessment indicators (RFVI, RUF and RFF) are calculated "
+        "independently of the selected platform configuration (Core, BGC or Deep). "
+        "They reflect the assessed condition, operational history and refurbishment "
+        "feasibility of the recovered float. Therefore, changing the platform "
+        "configuration may affect the Economic Assessment without necessarily "
+        "changing the Technical Assessment results, provided that the underlying "
+        "assessment inputs remain unchanged.",
+        styles["ARATv2Small"]
+    ))
     add_table("Technical assessment", [
         ("RFVI", f"{results['rfvi']:.2f}%"),
         ("RUF", f"{results['ruf']:.2f}%"),
@@ -1186,6 +1196,15 @@ elif page == "Results":
 
         st.divider()
         st.subheader("Technical Assessment")
+        st.caption(
+            "Technical Assessment indicators (RFVI, RUF and RFF) are calculated "
+            "independently of the selected platform configuration (Core, BGC or Deep). "
+            "They reflect the assessed condition, operational history and refurbishment "
+            "feasibility of the recovered float. Therefore, changing the platform "
+            "configuration may affect the Economic Assessment without necessarily "
+            "changing the Technical Assessment results, provided that the underlying "
+            "assessment inputs remain unchanged."
+        )
         tech1, tech2, tech3 = st.columns(3)
         tech1.metric("RFVI", f"{r['rfvi']:.2f}%")
         tech2.metric("RUF", f"{r['ruf']:.2f}%")
