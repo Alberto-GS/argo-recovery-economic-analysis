@@ -737,46 +737,6 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
-/* Success notices: style only the visible alert, not its outer Streamlit
-   layout wrappers. Styling both layers creates the unwanted double border. */
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div {
-  display:block !important;
-  width:100% !important;
-  max-width:100% !important;
-  box-sizing:border-box !important;
-  background:transparent !important;
-  background-color:transparent !important;
-  border:0 !important;
-  border-left:0 !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-  padding:0 !important;
-}
-[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
-[data-testid="stAlert"][kind="success"],
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
-  display:block !important;
-  width:100% !important;
-  max-width:100% !important;
-  min-height:72px !important;
-  box-sizing:border-box !important;
-  padding:14px 20px !important;
-  margin:0 !important;
-  background:#EAF4F8 !important;
-  background-color:#EAF4F8 !important;
-  color:#263746 !important;
-  border:1px solid #C9DFE9 !important;
-  border-left:5px solid #006F9D !important;
-  border-radius:11px !important;
-  box-shadow:none !important;
-}
-[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] *,
-[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
-  color:#263746 !important;
-  -webkit-text-fill-color:#263746 !important;
-  opacity:1 !important;
-}
 [data-testid="stMarkdownContainer"] table {border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--arat-line);border-radius:10px;background:#FFFFFF;}
 [data-testid="stMarkdownContainer"] th {background:#EAF1F6;color:var(--arat-navy);font-weight:700;}
 [data-testid="stMarkdownContainer"] td,[data-testid="stMarkdownContainer"] th {padding:.72rem .8rem;border-bottom:1px solid #E8EEF3;}
@@ -1171,7 +1131,16 @@ if page == "Assessment":
     if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
         st.session_state["arat_v2_results"] = result.copy()
         st.session_state["arat_v2_results_validated"] = True
-        st.success("Assessment validated. Results have been updated.")
+        # Use the same compact HTML disclaimer treatment used throughout ARAT.
+        # Avoid Streamlit's native success-alert layout, which adds excessive height.
+        st.markdown(
+            "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+            "border-left:5px solid #006F9D;border-radius:9px;"
+            "padding:14px 18px;color:#263746;margin:12px 0 18px 0;'>"
+            "Assessment validated. Results have been updated."
+            "</div>",
+            unsafe_allow_html=True,
+        )
 
 elif page == "Results":
     # Results displays only the last explicitly validated assessment snapshot.
