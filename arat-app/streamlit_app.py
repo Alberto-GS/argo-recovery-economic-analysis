@@ -1120,17 +1120,27 @@ if page == "Assessment":
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
     result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"maximum_depth":maximum_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping}
-    st.session_state["arat_v2_results"]=result
-    # Assessment inputs and calculations are stored for the Results page.
-    # Summary indicators are intentionally displayed only in Results.
+    # Results are updated only when the user explicitly validates the current
+    # Assessment. This avoids silently carrying forward an older snapshot.
+    st.divider()
+    st.subheader("Validate Assessment")
+    st.caption(
+        "After entering or changing assessment data, click the button below "
+        "to calculate and save the results. Results will not be updated until "
+        "the current inputs are validated."
+    )
+    if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
+        st.session_state["arat_v2_results"] = result.copy()
+        st.session_state["arat_v2_results_validated"] = True
+        st.success("Assessment validated. Results have been updated.")
 
 elif page == "Results":
-    # Use the persistent assessment snapshot created on the Assessment page.
-    # Do not recalculate from widget keys here: Streamlit may clean up widget
-    # state when the Assessment widgets are no longer rendered on this page.
+    # Results displays only the last explicitly validated assessment snapshot.
+    # Assessment widget state is not read here because Streamlit may clean up
+    # widget keys when those widgets are no longer rendered.
     r = st.session_state.get("arat_v2_results")
     st.header("Assessment Results")
-    st.caption("Summary of the latest assessment entered in the Assessment section.")
+    st.caption("Summary of the latest validated assessment from the Assessment section.")
 
     if not r:
         st.info("Complete the Assessment page first. Results will appear here.")
