@@ -1491,10 +1491,21 @@ else:
     st.subheader("Additional Instrument Reference Costs (€)")
     for sensor in DEFAULT_SENSOR_COSTS:
         st.number_input(sensor,min_value=0.0,step=100.0,key=f"sensor_{sensor}")
-    st.subheader("Residual Value Assumptions (% of original purchase price)")
+    st.subheader("1. Residual Value at End of Estimated Useful Life")
+    st.write(
+        "Set the residual value as a percentage of the original purchase price. "
+        "The selected percentage is used in the exponential Book Value "
+        "depreciation formula according to the float mission type."
+    )
     c1,c2,c3=st.columns(3)
     for col,mission in zip([c1,c2,c3],["Core","BGC","Deep"]):
         with col: st.number_input(f"{mission} residual value (%)",min_value=0.0,max_value=100.0,step=0.1,key=f"residual_{mission}")
+    st.markdown(
+        """<div style="background:#EAF4F8;border:1px solid #C9DFE9;border-left:5px solid #006F9D;border-radius:9px;padding:14px 20px;color:#263746;margin-top:18px;">
+        <strong>Workbook defaults:</strong> Core = 1.0%, BGC = 1.5%, Deep = 2.0%. Each partner can modify these values to reflect its own valuation criteria.
+        </div>""",
+        unsafe_allow_html=True,
+    )
     st.subheader("RFF Scoring Mappings")
     for criterion,options in RFF_DEFAULTS.items():
         st.markdown(f"**{criterion}**")
