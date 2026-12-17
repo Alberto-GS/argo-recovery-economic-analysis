@@ -1,5 +1,6 @@
 from datetime import date
 from io import BytesIO
+import html
 import streamlit as st
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -638,6 +639,66 @@ button[data-testid="stBaseButton-secondary"]:hover {
   border-color:#006F9D !important;
 }
 
+
+/* RFVI details expander: keep the disclosure panel in ARAT's light visual language. */
+[data-testid="stExpander"] {
+  background:#FFFFFF !important;
+  border:1px solid #D8E2E9 !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] details > summary,
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+  background:#FFFFFF !important;
+  color:#123047 !important;
+}
+[data-testid="stExpander"] details > summary {
+  padding:13px 17px !important;
+  font-weight:700 !important;
+}
+[data-testid="stExpander"] details > summary:hover {
+  background:#EAF4F8 !important;
+  color:#123047 !important;
+}
+[data-testid="stExpander"] details > summary p,
+[data-testid="stExpander"] details > summary span,
+[data-testid="stExpander"] details > summary svg {
+  color:#123047 !important;
+  fill:#123047 !important;
+}
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+  border-top:1px solid #E3EBF0 !important;
+  padding:12px 16px 16px 16px !important;
+}
+/* Light RFVI table used inside the expander. */
+.arat-rfvi-details-table {
+  width:100%;
+  border-collapse:collapse;
+  background:#FFFFFF;
+  color:#263746;
+  font-size:.94rem;
+}
+.arat-rfvi-details-table th {
+  background:#EAF1F6;
+  color:#123047;
+  font-weight:700;
+  text-align:left;
+  padding:11px 13px;
+  border-bottom:1px solid #D8E2E9;
+}
+.arat-rfvi-details-table td {
+  background:#FFFFFF;
+  color:#263746;
+  padding:10px 13px;
+  border-bottom:1px solid #E8EEF3;
+}
+.arat-rfvi-details-table tr:nth-child(even) td {
+  background:#F7F9FB;
+}
+.arat-rfvi-details-table tr:last-child td {border-bottom:0;}
+
 /* Metrics, alerts and tables */
 [data-testid="stMetric"] {background:#FFFFFF;border:1px solid var(--arat-line);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(16,42,67,.035);}
 [data-testid="stMetricLabel"] p {color:var(--arat-muted) !important;font-weight:600;font-size:.82rem;}
@@ -1029,15 +1090,21 @@ elif page == "Results":
         )
 
         with st.expander("View RFVI component weights and scores"):
-            rows = [
-                {
-                    "Component": name,
-                    "Score (0–5)": r["subsystem_scores"][name],
-                    "RFVI Weight": f"{weight*100:.2f}%",
-                }
-                for name, weight in r["rfvi_weights_used"].items()
-            ]
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            table_rows = []
+            for name, weight in r["rfvi_weights_used"].items():
+                component = html.escape(str(name))
+                score = html.escape(str(r["subsystem_scores"].get(name, "—")))
+                percentage = f"{weight*100:.2f}%"
+                table_rows.append(
+                    f"<tr><td>{component}</td><td>{score}</td><td>{percentage}</td></tr>"
+                )
+            rfvi_table_html = (
+                '<table class="arat-rfvi-details-table">'
+                '<thead><tr><th>Component</th><th>Score (0–5)</th>'
+                '<th>RFVI Weight</th></tr></thead>'
+                '<tbody>' + "".join(table_rows) + '</tbody></table>'
+            )
+            st.markdown(rfvi_table_html, unsafe_allow_html=True)
 
         st.divider()
         st.subheader("Download Assessment Report")
