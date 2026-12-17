@@ -1713,25 +1713,40 @@ st.markdown(
     <style>
     .arat-capacity-table-wrap {
         width: 100%; overflow-x: auto; margin: 0.35rem 0 0.8rem 0;
-        border: 1px solid #D5E0E5; border-radius: 4px; background: #FFFFFF;
+        border: 1px solid #D5E0E5 !important;
+        border-radius: 4px; background: #FFFFFF;
+        box-shadow: none !important; outline: none !important;
     }
-    table.arat-capacity-table {
-        width: 100%; border-collapse: collapse; background: #FFFFFF;
+    /* Isolate this table from the application's global Streamlit table rules. */
+    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table,
+    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table thead,
+    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tbody,
+    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table tr {
+        width: 100%; border: 0 !important; outline: 0 !important;
+        border-radius: 0 !important; box-shadow: none !important;
+        border-collapse: collapse !important; background: #FFFFFF;
+    }
+    [data-testid="stMarkdownContainer"] .arat-capacity-table-wrap table.arat-capacity-table {
         color: #18384B; font-size: 0.96rem; line-height: 1.55;
+        table-layout: auto;
     }
     .arat-capacity-table thead th {
-        background: #E8F3F7; color: #18384B; font-weight: 700;
+        background: #E8F3F7 !important; color: #18384B !important; font-weight: 700;
         text-align: left; padding: 15px 18px;
-        border-right: 1px solid #C9D8DF; border-bottom: 1px solid #C9D8DF;
+        border: 0 !important; border-right: 1px solid #C9D8DF !important;
+        border-bottom: 1px solid #C9D8DF !important;
     }
     .arat-capacity-table thead th:last-child,
-    .arat-capacity-table tbody td:last-child { border-right: 0; }
+    .arat-capacity-table tbody td:last-child { border-right: 0 !important; }
     .arat-capacity-table tbody td {
-        background: #FFFFFF; color: #18384B; padding: 14px 18px;
-        vertical-align: middle; border-right: 1px solid #D5E0E5;
-        border-bottom: 1px solid #E1E8EB;
+        background: #FFFFFF !important; color: #18384B !important; padding: 14px 18px;
+        vertical-align: middle; border: 0 !important;
+        border-right: 1px solid #D5E0E5 !important;
+        border-bottom: 1px solid #E1E8EB !important;
     }
-    .arat-capacity-table tbody tr:last-child td { border-bottom: 0; }
+    .arat-capacity-table tbody tr:last-child td {
+        border-bottom: 0 !important;
+    }
     .arat-capacity-table .capacity-number {
         text-align: right; font-weight: 700; white-space: nowrap;
     }
