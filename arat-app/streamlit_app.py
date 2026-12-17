@@ -737,11 +737,15 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
-/* Keep Streamlit success confirmations in the same light-blue ARAT notice style. */
+/* Keep the OUTER success-alert wrapper and its inner content in the
+   same light-blue ARAT notice style (Streamlit applies green to the wrapper). */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div,
 [data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
 [data-testid="stAlert"][kind="success"],
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
   background:#EAF4F8 !important;
+  background-color:#EAF4F8 !important;
   color:#263746 !important;
   border:1px solid #C9DFE9 !important;
   border-left:5px solid #006F9D !important;
@@ -1146,13 +1150,11 @@ if page == "Assessment":
         "to calculate and save the results. Results will not be updated until "
         "the current inputs are validated."
     )
-    # Center the validation action within the page.
-    validate_left, validate_center, validate_right = st.columns([1, 2, 1])
-    with validate_center:
-        if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
-            st.session_state["arat_v2_results"] = result.copy()
-            st.session_state["arat_v2_results_validated"] = True
-            st.success("Assessment validated. Results have been updated.")
+    # Keep the validation action left-aligned, consistent with the rest of the form.
+    if st.button("Validate Inputs & Update Results", type="primary", key="validate_assessment"):
+        st.session_state["arat_v2_results"] = result.copy()
+        st.session_state["arat_v2_results_validated"] = True
+        st.success("Assessment validated. Results have been updated.")
 
 elif page == "Results":
     # Results displays only the last explicitly validated assessment snapshot.
