@@ -737,34 +737,23 @@ button[data-testid="stBaseButton-secondary"]:hover {
 [data-testid="stMetricValue"] {color:var(--arat-navy);font-family:'Manrope',sans-serif;font-weight:800;}
 [data-testid="stAlert"] {border-radius:11px !important;border:1px solid #C9DFE9 !important;border-left:5px solid #006F9D !important;background:#EAF4F8 !important;color:#263746 !important;box-shadow:none !important;}
 [data-testid="stAlert"] * {color:#263746 !important;opacity:1 !important;}
-/* Success confirmation: style ONE layer only. Streamlit nests the content
-   inside an alert wrapper; styling both layers creates overlapping boxes. */
+/* Keep the OUTER success-alert wrapper and its inner content in the
+   same light-blue ARAT notice style (Streamlit applies green to the wrapper). */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) > div,
+[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"],
+[data-testid="stAlert"][kind="success"],
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
-  background:transparent !important;
-  background-color:transparent !important;
-  border:0 !important;
-  border-radius:0 !important;
-  padding:0 !important;
-  box-shadow:none !important;
-}
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
   background:#EAF4F8 !important;
   background-color:#EAF4F8 !important;
   color:#263746 !important;
   border:1px solid #C9DFE9 !important;
   border-left:5px solid #006F9D !important;
   border-radius:11px !important;
-  padding:1rem 1.1rem !important;
   box-shadow:none !important;
 }
-[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] {
-  background:transparent !important;
-  border:0 !important;
-  border-radius:0 !important;
-  padding:0 !important;
-  box-shadow:none !important;
-}
-[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) * {
+[data-testid="stAlertContainer"] [data-testid="stAlertContentSuccess"] *,
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {
   color:#263746 !important;
   -webkit-text-fill-color:#263746 !important;
   opacity:1 !important;
@@ -1003,7 +992,6 @@ def _calculate_current_assessment():
     operational_capacity = int(st.session_state.get("a_capacity", 300))
     completed_cycles = int(st.session_state.get("a_cycles", 20))
     maximum_profile_depth = int(st.session_state.get("a_profile_depth", 2000))
-    maximum_depth = int(st.session_state.get("a_max_depth", 2000))
     known_anomalies = st.session_state.get("a_anomalies", "None")
     documentation_score = int(st.session_state.get("score_documentation", 3))
     tax_rate = float(st.session_state.get("a_tax", 20.0))
@@ -1054,7 +1042,7 @@ def _calculate_current_assessment():
         "technical_status": technical_status, "mission_type": mission, "purchase_price": purchase_price,
         "age": age, "useful_life": useful_life, "operational_capacity": operational_capacity,
         "completed_cycles": completed_cycles, "maximum_profile_depth": maximum_profile_depth,
-        "maximum_depth": maximum_depth, "known_anomalies": known_anomalies,
+        "known_anomalies": known_anomalies,
         "base_platform_cost": base_cost, "sensor_costs": sensor_costs, "installed_sensors": selected,
         "current_replacement_cost": replacement_cost, "subsystem_scores": all_scores,
         "documentation_score": documentation_score, "rfvi_weights_used": weights, "rfvi": rfvi,
@@ -1076,7 +1064,7 @@ if page == "Assessment":
         recovery_location=st.text_input("Recovery Location", "North Atlantic Ocean", key="a_recovery_location")
         technical_status=st.text_input("Current Technical Status", "Operational with minor issues", key="a_status")
     with c2:
-        purchase_price=st.number_input("Purchase Price Back Then (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
+        purchase_price=st.number_input("Original Purchase Price (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
         age=st.number_input("Age (years)",min_value=0.0,value=3.0,step=0.1,key="a_age")
         useful_life=st.number_input("Estimated Useful Life (years)",min_value=0.1,value=4.77,step=0.1,key="a_life")
         operational_capacity=st.number_input("Expected Operational Capacity (cycles)",min_value=1,value=300,step=1,key="a_capacity")
@@ -1085,7 +1073,6 @@ if page == "Assessment":
     c1,c2,c3=st.columns(3)
     with c1: completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
     with c2: maximum_profile_depth=st.number_input("Maximum Profile Depth (m)",min_value=0,value=2000,step=100,key="a_profile_depth")
-    with c3: maximum_depth=st.number_input("Maximum Depth (m)",min_value=0,value=2000,step=100,key="a_max_depth")
     mission=st.selectbox("Platform / Mission Configuration",["Core","BGC","Deep"],index=1,key="a_mission")
     known_anomalies=st.text_area("Known Anomalies", "None",key="a_anomalies")
     st.subheader("Installed additional instrumentation")
@@ -1151,7 +1138,7 @@ if page == "Assessment":
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"maximum_depth":maximum_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping}
+    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping}
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
     st.divider()
