@@ -555,6 +555,23 @@ button[data-testid="stBaseButton-secondary"]:hover {
   border-bottom:0 !important;
 }
 .arat-rfvi-table-wrap {border:0 !important; outline:0 !important; box-shadow:none !important;}
+/* Remove the remaining top rule above the RFVI table header. */
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table,
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table thead,
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table thead tr,
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table thead th,
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table tbody,
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table tbody tr:first-child td {
+  border-top: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+[data-testid="stMarkdownContainer"] .arat-rfvi-table-wrap table.arat-rfvi-table {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+
 
 hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
 [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {scroll-margin-top:1rem;}
