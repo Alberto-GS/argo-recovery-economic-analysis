@@ -1104,11 +1104,31 @@ if page == "Assessment":
     st.header("Refurbishment Assessment")
     c1,c2=st.columns(2)
     with c1:
-        manufacturer=st.selectbox("Manufacturer Support",["Full","Limited","None"],index=2,key="a_manufacturer")
+        manufacturer=st.selectbox(
+            "Manufacturer Support",
+            ["Full","Limited","None"],
+            index=2,
+            key="a_manufacturer",
+            help=(
+                "Refers exclusively to the level of technical support provided by the float "
+                "manufacturer, including technical assistance, troubleshooting and access to "
+                "manufacturer services. It does not reflect the repair capabilities available locally."
+            ),
+        )
         calibration=st.selectbox("Calibration Available",["Yes","Limited","No"],index=0,key="a_calibration")
     with c2:
         spares=st.selectbox("Spare Parts Availability",["Yes","Partial","No"],index=0,key="a_spares")
-        repair=st.selectbox("Repair Feasibility",["High","Medium","Low"],index=1,key="a_repair")
+        repair=st.selectbox(
+            "Repair Feasibility",
+            ["High","Medium","Low"],
+            index=1,
+            key="a_repair",
+            help=(
+                "Refers to the actual feasibility of repairing or refurbishing the float, considering "
+                "both local technical capabilities and, where necessary, access to external or "
+                "manufacturer support."
+            ),
+        )
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
 
