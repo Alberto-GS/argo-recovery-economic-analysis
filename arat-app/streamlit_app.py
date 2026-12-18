@@ -1074,6 +1074,18 @@ if page == "Assessment":
     st.divider()
     st.header("Subsystem Assessment")
     st.caption("Score each installed technical component from 0 (non-functional) to 5 (fully functional). Documentation & Traceability is recorded separately and does not contribute to RFVI.")
+    st.markdown(
+        "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+        "border-left:5px solid #006F9D;border-radius:9px;"
+        "padding:12px 16px;color:#263746;margin:10px 0 16px 0;'>"
+        "<strong>Assessment guidance.</strong> Scores should reflect all available evidence, "
+        "including the subsystem's performance during the mission and findings from local "
+        "inspection after recovery, where feasible. A subsystem should not be considered "
+        "faulty solely because it cannot be directly inspected; the assessment should be "
+        "based on the evidence available."
+        "</div>",
+        unsafe_allow_html=True,
+    )
     common_scores={}
     labels=list(COMMON_WEIGHTS)
     left,right=st.columns(2)
