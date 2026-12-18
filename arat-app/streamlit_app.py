@@ -1277,48 +1277,50 @@ if page == "Assessment":
         "kept outside the economic calculations and reported as unavailable."
     )
 
-    st.subheader("Recovery Location → Laboratory")
-    recovery_transport_status = st.selectbox(
-        "Transport Cost Availability",
-        ["Unknown", "Estimated cost available", "Actual cost known"],
-        index=0,
-        key="a_recovery_transport_status",
-    )
-    recovery_transport_cost = None
-    if recovery_transport_status != "Unknown":
-        recovery_transport_cost = st.number_input(
-            "Transport Cost (€)",
-            min_value=0.0,
-            value=0.0,
-            step=50.0,
-            key="a_recovery_transport_cost",
-        )
-
-    st.divider()
-    st.subheader("Laboratory → Manufacturer")
-    manufacturer_shipment_required = st.selectbox(
-        "Is shipment to the manufacturer required?",
-        ["Not yet determined", "No", "Yes"],
-        index=0,
-        key="a_manufacturer_shipment_required",
-    )
-    manufacturer_transport_status = "Not applicable"
-    manufacturer_transport_cost = None
-    if manufacturer_shipment_required == "Yes":
-        manufacturer_transport_status = st.selectbox(
+    transport_col1, transport_col2 = st.columns(2, gap="large")
+    with transport_col1:
+        st.subheader("Recovery Location → Laboratory")
+        recovery_transport_status = st.selectbox(
             "Transport Cost Availability",
             ["Unknown", "Estimated cost available", "Actual cost known"],
             index=0,
-            key="a_manufacturer_transport_status",
+            key="a_recovery_transport_status",
         )
-        if manufacturer_transport_status != "Unknown":
-            manufacturer_transport_cost = st.number_input(
+        recovery_transport_cost = None
+        if recovery_transport_status != "Unknown":
+            recovery_transport_cost = st.number_input(
                 "Transport Cost (€)",
                 min_value=0.0,
                 value=0.0,
                 step=50.0,
-                key="a_manufacturer_transport_cost",
+                key="a_recovery_transport_cost",
             )
+
+    with transport_col2:
+        st.subheader("Laboratory → Manufacturer")
+        manufacturer_shipment_required = st.selectbox(
+            "Is shipment to the manufacturer required?",
+            ["Not yet determined", "No", "Yes"],
+            index=0,
+            key="a_manufacturer_shipment_required",
+        )
+        manufacturer_transport_status = "Not applicable"
+        manufacturer_transport_cost = None
+        if manufacturer_shipment_required == "Yes":
+            manufacturer_transport_status = st.selectbox(
+                "Transport Cost Availability",
+                ["Unknown", "Estimated cost available", "Actual cost known"],
+                index=0,
+                key="a_manufacturer_transport_status",
+            )
+            if manufacturer_transport_status != "Unknown":
+                manufacturer_transport_cost = st.number_input(
+                    "Transport Cost (€)",
+                    min_value=0.0,
+                    value=0.0,
+                    step=50.0,
+                    key="a_manufacturer_transport_cost",
+                )
 
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
