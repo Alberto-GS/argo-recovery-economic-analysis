@@ -34,6 +34,19 @@ def _calculate_total_transport_cost(results):
     elif shipment_required == "Not yet determined":
         unknown = True
 
+    # Manufacturer -> laboratory is included only when the owner authorises return.
+    if shipment_required == "Yes":
+        return_authorised = results.get("manufacturer_return_authorised", "Not yet determined")
+        if return_authorised == "Yes":
+            return_status = results.get("return_transport_status", "Unknown")
+            return_cost = results.get("return_transport_cost")
+            if return_status == "Unknown" or return_cost is None:
+                unknown = True
+            else:
+                included.append((return_status, float(return_cost)))
+        elif return_authorised == "Not yet determined":
+            unknown = True
+
     subtotal = sum(cost for _, cost in included)
     if unknown:
         status = "Incomplete"
@@ -144,6 +157,16 @@ def _build_assessment_pdf(results):
                 "Unknown — excluded from economic calculations"
                 if results.get("manufacturer_transport_status") == "Unknown"
                 else f"{results.get('manufacturer_transport_status')}: €{results.get('manufacturer_transport_cost', 0):,.2f}"
+            )
+        )),
+        ("Manufacturer → Laboratory", (
+            "Not applicable" if results.get("manufacturer_shipment_required") != "Yes"
+            else "Return not authorised" if results.get("manufacturer_return_authorised") == "No"
+            else "Return decision not yet determined" if results.get("manufacturer_return_authorised") == "Not yet determined"
+            else (
+                "Unknown — excluded from economic calculations"
+                if results.get("return_transport_status") == "Unknown"
+                else f"{results.get('return_transport_status')}: €{results.get('return_transport_cost', 0):,.2f}"
             )
         )),
         ("Total Transport Cost", (
@@ -1322,6 +1345,29 @@ if page == "Assessment":
                     key="a_manufacturer_transport_cost",
                 )
 
+        manufacturer_return_authorised = "Not applicable"
+        return_transport_status = "Not applicable"
+        return_transport_cost = None
+        if manufacturer_shipment_required == "Yes":
+            manufacturer_return_authorised = st.selectbox(
+                "Has the owner authorised the return to the laboratory?",
+                ["Not yet determined", "No", "Yes"],
+                index=0,
+                key="a_manufacturer_return_authorised",
+            )
+            if manufacturer_return_authorised == "Yes":
+                return_transport_status = st.selectbox(
+                    "Return Transport Cost Availability",
+                    ["Unknown", "Estimated cost available", "Actual cost known"],
+                    index=0,
+                    key="a_return_transport_status",
+                )
+                if return_transport_status != "Unknown":
+                    return_transport_cost = st.number_input(
+                        "Return Transport Cost (€)", min_value=0.0, value=0.0,
+                        step=50.0, key="a_return_transport_cost",
+                    )
+
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
 
@@ -1354,7 +1400,10 @@ if page == "Assessment":
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
         "manufacturer_transport_status":manufacturer_transport_status,
-        "manufacturer_transport_cost":manufacturer_transport_cost}
+        "manufacturer_transport_cost":manufacturer_transport_cost,
+        "manufacturer_return_authorised":manufacturer_return_authorised,
+        "return_transport_status":return_transport_status,
+        "return_transport_cost":return_transport_cost}
     result.update(_calculate_total_transport_cost(result))
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
@@ -1453,6 +1502,18 @@ elif page == "Results":
                 _transport_display(r.get("manufacturer_transport_status", "Unknown"),
                                    r.get("manufacturer_transport_cost"))
             )
+        st.markdown("**Manufacturer → Laboratory**")
+        if shipment_required != "Yes":
+            st.write("Not applicable")
+        else:
+            return_decision = r.get("manufacturer_return_authorised", "Not yet determined")
+            if return_decision == "No":
+                st.write("Return not authorised by the owner")
+            elif return_decision == "Not yet determined":
+                st.write("Return decision not yet determined")
+            else:
+                st.write(_transport_display(r.get("return_transport_status", "Unknown"),
+                                            r.get("return_transport_cost")))
 
         st.divider()
         st.markdown("**Total Transport Cost**")
@@ -1463,7 +1524,7 @@ elif page == "Results":
             st.metric("Incomplete", "Not fully determined")
             st.caption(
                 f"Known/estimated subtotal: €{r.get('total_transport_cost_subtotal', 0):,.2f}. "
-                "At least one applicable transport cost is unknown, or the need for manufacturer shipment has not yet been determined."
+                "At least one applicable transport cost is unknown, or a manufacturer shipment/return decision has not yet been determined."
             )
         st.caption(
             "Total Transport Cost is an independent logistics indicator. It does not modify "
@@ -1858,15 +1919,16 @@ elif page == "Methodology":
     st.subheader("9. Recovery & Transport Assessment")
     st.write(
         "The Recovery & Transport Assessment records the availability and value "
-        "of two potential transport legs: from the recovery location to the "
-        "laboratory, and from the laboratory to the manufacturer when required."
+        "of three potential transport legs: from the recovery location to the "
+        "laboratory, from the laboratory to the manufacturer when required, and "
+        "from the manufacturer back to the laboratory when the owner authorises return."
     )
     st.write(
         "Transport costs can be entered as actual costs or estimates. Total Transport Cost "
         "is calculated independently from the applicable transport legs. Its status is "
         "Actual when all included costs are actual, Estimated when at least one included "
         "cost is estimated and none is unknown, and Incomplete when any applicable cost "
-        "is unknown or the need for shipment to the manufacturer has not yet been determined. "
+        "is unknown, or a required manufacturer shipment/return decision has not yet been determined. "
         "For an Incomplete assessment, ARAT reports the known/estimated subtotal without "
         "presenting it as a confirmed total. A shipment explicitly marked as not required "
         "is excluded from the calculation."
