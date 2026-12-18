@@ -9,6 +9,43 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 
+def _calculate_total_transport_cost(results):
+    """Aggregate the applicable transport legs without changing existing indicators."""
+    included = []
+    unknown = False
+
+    # Recovery location -> laboratory is always an applicable transport leg.
+    first_status = results.get("recovery_transport_status", "Unknown")
+    first_cost = results.get("recovery_transport_cost")
+    if first_status == "Unknown" or first_cost is None:
+        unknown = True
+    else:
+        included.append((first_status, float(first_cost)))
+
+    # Laboratory -> manufacturer is conditional on the shipment decision.
+    shipment_required = results.get("manufacturer_shipment_required", "Not yet determined")
+    if shipment_required == "Yes":
+        second_status = results.get("manufacturer_transport_status", "Unknown")
+        second_cost = results.get("manufacturer_transport_cost")
+        if second_status == "Unknown" or second_cost is None:
+            unknown = True
+        else:
+            included.append((second_status, float(second_cost)))
+    elif shipment_required == "Not yet determined":
+        unknown = True
+
+    subtotal = sum(cost for _, cost in included)
+    if unknown:
+        status = "Incomplete"
+    elif all(leg_status == "Actual cost known" for leg_status, _ in included):
+        status = "Actual"
+    else:
+        status = "Estimated"
+
+    return {"total_transport_cost_status": status,
+            "total_transport_cost": subtotal if not unknown else None,
+            "total_transport_cost_subtotal": subtotal}
+
 
 def _build_assessment_pdf(results):
     """Build a downloadable PDF report for the current ARAT v3.0 development assessment."""
@@ -108,6 +145,11 @@ def _build_assessment_pdf(results):
                 if results.get("manufacturer_transport_status") == "Unknown"
                 else f"{results.get('manufacturer_transport_status')}: €{results.get('manufacturer_transport_cost', 0):,.2f}"
             )
+        )),
+        ("Total Transport Cost", (
+            f"{results.get('total_transport_cost_status')}: €{results.get('total_transport_cost'):,.2f}"
+            if results.get("total_transport_cost_status") in ("Actual", "Estimated")
+            else f"Incomplete — known/estimated subtotal: €{results.get('total_transport_cost_subtotal', 0):,.2f}"
         )),
     ])
     story.extend([
@@ -1311,6 +1353,7 @@ if page == "Assessment":
         "manufacturer_shipment_required":manufacturer_shipment_required,
         "manufacturer_transport_status":manufacturer_transport_status,
         "manufacturer_transport_cost":manufacturer_transport_cost}
+    result.update(_calculate_total_transport_cost(result))
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
     st.divider()
@@ -1408,6 +1451,22 @@ elif page == "Results":
                 _transport_display(r.get("manufacturer_transport_status", "Unknown"),
                                    r.get("manufacturer_transport_cost"))
             )
+
+        st.divider()
+        st.markdown("**Total Transport Cost**")
+        total_status = r.get("total_transport_cost_status", "Incomplete")
+        if total_status in ("Actual", "Estimated"):
+            st.metric(total_status, f"€{r.get('total_transport_cost', 0):,.2f}")
+        else:
+            st.metric("Incomplete", "Not fully determined")
+            st.caption(
+                f"Known/estimated subtotal: €{r.get('total_transport_cost_subtotal', 0):,.2f}. "
+                "At least one applicable transport cost is unknown, or the need for manufacturer shipment has not yet been determined."
+            )
+        st.caption(
+            "Total Transport Cost is an independent logistics indicator. It does not modify "
+            "RTV, Book Value, Estimated Import Charges or any existing technical/economic indicator."
+        )
         st.caption(
             "Transport costs are reported separately and are not currently included "
             "in the existing economic indicators. Unknown costs do not affect their calculation."
@@ -1801,21 +1860,25 @@ elif page == "Methodology":
         "laboratory, and from the laboratory to the manufacturer when required."
     )
     st.write(
-        "Transport costs can be entered as actual costs or estimates. When a cost "
-        "is unknown, it is excluded from the economic calculations and reported "
-        "as unavailable. An unknown cost is not treated as zero and does not "
-        "prevent the other ARAT indicators from being calculated. The shipment "
-        "to the manufacturer can also be marked as not required or not yet determined."
+        "Transport costs can be entered as actual costs or estimates. Total Transport Cost "
+        "is calculated independently from the applicable transport legs. Its status is "
+        "Actual when all included costs are actual, Estimated when at least one included "
+        "cost is estimated and none is unknown, and Incomplete when any applicable cost "
+        "is unknown or the need for shipment to the manufacturer has not yet been determined. "
+        "For an Incomplete assessment, ARAT reports the known/estimated subtotal without "
+        "presenting it as a confirmed total. A shipment explicitly marked as not required "
+        "is excluded from the calculation."
     )
 
     st.divider()
     st.subheader("10. Scope and Limitations")
     st.write(
-        "Transport costs are displayed separately and are not currently included "
-        "in the existing economic indicators. Consequently, an economic assessment "
-        "with missing transport costs should be interpreted as incomplete with "
-        "respect to logistics. Reference costs used to estimate replacement cost "
-        "are indicative and may be adjusted by each partner."
+        "Total Transport Cost is an independent logistics indicator. It does not modify "
+        "Residual Technical Value (RTV), Book Value, Estimated Import Charges, or any "
+        "existing technical or economic indicator. When its status is Incomplete, the "
+        "known/estimated subtotal is shown separately and must not be interpreted as a "
+        "confirmed total. Reference costs used to estimate replacement cost are indicative "
+        "and may be adjusted by each partner."
     )
 
 else:
