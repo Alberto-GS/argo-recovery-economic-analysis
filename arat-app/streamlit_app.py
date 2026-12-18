@@ -94,13 +94,29 @@ def _build_assessment_pdf(results):
         ("Spare Parts Available", results.get("spare_parts_available")),
         ("Repair Feasibility", results.get("repair_feasibility")),
     ])
+    add_table("Recovery & transport assessment", [
+        ("Recovery location → Laboratory", (
+            "Unknown — excluded from economic calculations"
+            if results.get("recovery_transport_status", "Unknown") == "Unknown"
+            else f"{results.get('recovery_transport_status')}: €{results.get('recovery_transport_cost', 0):,.2f}"
+        )),
+        ("Laboratory → Manufacturer", (
+            "Not required" if results.get("manufacturer_shipment_required") == "No"
+            else "Not yet determined" if results.get("manufacturer_shipment_required") == "Not yet determined"
+            else (
+                "Unknown — excluded from economic calculations"
+                if results.get("manufacturer_transport_status") == "Unknown"
+                else f"{results.get('manufacturer_transport_status')}: €{results.get('manufacturer_transport_cost', 0):,.2f}"
+            )
+        )),
+    ])
     story.extend([
         Spacer(1, 4*mm),
         Paragraph(
             "This report summarises the information entered and indicators calculated "
             "during the current ARAT v3.0 development session. Assessment data are not permanently "
-            "stored or centrally shared by ARAT. Recovery and transport costs are outside "
-            "the scope of this assessment.",
+            "stored or centrally shared by ARAT. Transport costs are reported separately "
+            "and are not included in the existing economic indicators.",
             styles["ARATv2Small"]
         )
     ])
@@ -1186,6 +1202,56 @@ if page == "Assessment":
             key="a_repair",
             label_visibility="collapsed",
         )
+    st.divider()
+    st.header("Recovery & Transport Assessment")
+    st.caption(
+        "Record transport costs when information is available. Unknown costs are "
+        "kept outside the economic calculations and reported as unavailable."
+    )
+
+    st.subheader("Recovery Location → Laboratory")
+    recovery_transport_status = st.selectbox(
+        "Transport Cost Availability",
+        ["Unknown", "Estimated cost available", "Actual cost known"],
+        index=0,
+        key="a_recovery_transport_status",
+    )
+    recovery_transport_cost = None
+    if recovery_transport_status != "Unknown":
+        recovery_transport_cost = st.number_input(
+            "Transport Cost (€)",
+            min_value=0.0,
+            value=0.0,
+            step=50.0,
+            key="a_recovery_transport_cost",
+        )
+
+    st.divider()
+    st.subheader("Laboratory → Manufacturer")
+    manufacturer_shipment_required = st.selectbox(
+        "Is shipment to the manufacturer required?",
+        ["Not yet determined", "No", "Yes"],
+        index=0,
+        key="a_manufacturer_shipment_required",
+    )
+    manufacturer_transport_status = "Not applicable"
+    manufacturer_transport_cost = None
+    if manufacturer_shipment_required == "Yes":
+        manufacturer_transport_status = st.selectbox(
+            "Transport Cost Availability",
+            ["Unknown", "Estimated cost available", "Actual cost known"],
+            index=0,
+            key="a_manufacturer_transport_status",
+        )
+        if manufacturer_transport_status != "Unknown":
+            manufacturer_transport_cost = st.number_input(
+                "Transport Cost (€)",
+                min_value=0.0,
+                value=0.0,
+                step=50.0,
+                key="a_manufacturer_transport_cost",
+            )
+
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
 
@@ -1213,7 +1279,12 @@ if page == "Assessment":
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping}
+    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
+        "recovery_transport_status":recovery_transport_status,
+        "recovery_transport_cost":recovery_transport_cost,
+        "manufacturer_shipment_required":manufacturer_shipment_required,
+        "manufacturer_transport_status":manufacturer_transport_status,
+        "manufacturer_transport_cost":manufacturer_transport_cost}
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
     st.divider()
@@ -1282,6 +1353,38 @@ elif page == "Results":
             f"Applicable tax rate: {r['applicable_tax_rate']:.2f}% · "
             f"Residual value assumption: {r['residual_value_rate']:.2f}% of original purchase price "
             f"(€{r['purchase_price']:,.2f})."
+        )
+
+        st.divider()
+        st.subheader("Recovery & Transport")
+        def _transport_display(status, cost):
+            if status == "Unknown":
+                return "Unknown — excluded from economic calculations"
+            if status == "Not applicable":
+                return "Not applicable"
+            label = "Actual cost" if status == "Actual cost known" else "Estimated cost"
+            return f"{label}: €{cost:,.2f}" if cost is not None else label
+
+        transport_col1, transport_col2 = st.columns(2)
+        transport_col1.markdown("**Recovery location → Laboratory**")
+        transport_col1.write(
+            _transport_display(r.get("recovery_transport_status", "Unknown"),
+                               r.get("recovery_transport_cost"))
+        )
+        transport_col2.markdown("**Laboratory → Manufacturer**")
+        shipment_required = r.get("manufacturer_shipment_required", "Not yet determined")
+        if shipment_required == "No":
+            transport_col2.write("Not required")
+        elif shipment_required == "Not yet determined":
+            transport_col2.write("Not yet determined")
+        else:
+            transport_col2.write(
+                _transport_display(r.get("manufacturer_transport_status", "Unknown"),
+                                   r.get("manufacturer_transport_cost"))
+            )
+        st.caption(
+            "Transport costs are reported separately and are not currently included "
+            "in the existing economic indicators. Unknown costs do not affect their calculation."
         )
 
         st.divider()
@@ -1665,20 +1768,28 @@ elif page == "Methodology":
     )
 
     st.divider()
-    st.subheader("9. Scope and Limitations")
+    st.subheader("9. Recovery & Transport Assessment")
     st.write(
-        "ARAT focuses on the technical assessment and economic valuation of "
-        "recovered Argo floats. It does not estimate transportation, shipping, "
-        "mobilisation or other logistics-related costs, which are highly "
-        "dependent on the recovery location, available transport infrastructure, "
-        "operational arrangements and the circumstances of each recovery."
+        "The Recovery & Transport Assessment records the availability and value "
+        "of two potential transport legs: from the recovery location to the "
+        "laboratory, and from the laboratory to the manufacturer when required."
     )
     st.write(
-        "These costs should therefore be assessed separately by the relevant "
-        "recovery partners according to their specific operational context. "
-        "ARAT is intended to complement, rather than replace, partner-specific "
-        "logistical and cost assessments. Reference costs used to estimate "
-        "replacement cost are indicative and may be adjusted by each partner."
+        "Transport costs can be entered as actual costs or estimates. When a cost "
+        "is unknown, it is excluded from the economic calculations and reported "
+        "as unavailable. An unknown cost is not treated as zero and does not "
+        "prevent the other ARAT indicators from being calculated. The shipment "
+        "to the manufacturer can also be marked as not required or not yet determined."
+    )
+
+    st.divider()
+    st.subheader("10. Scope and Limitations")
+    st.write(
+        "Transport costs are displayed separately and are not currently included "
+        "in the existing economic indicators. Consequently, an economic assessment "
+        "with missing transport costs should be interpreted as incomplete with "
+        "respect to logistics. Reference costs used to estimate replacement cost "
+        "are indicative and may be adjusted by each partner."
     )
 
 else:
@@ -1878,7 +1989,7 @@ else:
         "user-entered value."
     )
 
-st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v3.0 — DEVELOPMENT · Recovery and transport costs are outside the scope of this tool.</div>",unsafe_allow_html=True)
+st.markdown("<div style='margin-top:42px;padding-top:14px;border-top:1px solid #D8E2E9;color:#607789;font-size:12px;'>ARAT v3.0 — DEVELOPMENT · Transport costs are recorded separately and are not included in existing economic indicators.</div>",unsafe_allow_html=True)
 
 # EURO-ARGO ONE / EUROPEAN UNION BRANDING
 # Original embedded logos restored from ARAT v1.0.
