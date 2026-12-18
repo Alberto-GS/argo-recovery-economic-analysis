@@ -904,8 +904,61 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
     min-height:3.25rem !important;
   }
 }
-[role="tooltip"],[data-testid="stTooltipContent"],[data-baseweb="tooltip"],
-[role="tooltip"] *,[data-testid="stTooltipContent"] *,[data-baseweb="tooltip"] * {color:#FFFFFF !important;}
+/* Custom ARAT help tooltip: light background, readable text, no default black popover. */
+.arat-field-label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#35536A;
+  font-weight:700;
+  font-size:16px;
+  margin:0 0 7px 0;
+}
+.arat-help {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  height:16px;
+  border:1px solid #6F9DB5;
+  border-radius:50%;
+  color:#39718F;
+  background:#F3F8FA;
+  font-size:11px;
+  font-weight:700;
+  line-height:1;
+  cursor:help;
+}
+.arat-help::after {
+  content:attr(data-tooltip);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 9px);
+  transform:translateX(-50%);
+  width:320px;
+  max-width:min(320px, 75vw);
+  padding:10px 12px;
+  border:1px solid #C9DFE9;
+  border-left:4px solid #006F9D;
+  border-radius:8px;
+  background:#F4F8FA;
+  color:#263746;
+  font-size:13px;
+  font-weight:400;
+  line-height:1.45;
+  white-space:normal;
+  box-shadow:0 4px 14px rgba(24,58,78,.14);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  z-index:100000;
+}
+.arat-help:hover::after,
+.arat-help:focus::after {
+  opacity:1;
+  visibility:visible;
+}
 </style>
     """,
     unsafe_allow_html=True,
@@ -1104,30 +1157,34 @@ if page == "Assessment":
     st.header("Refurbishment Assessment")
     c1,c2=st.columns(2)
     with c1:
+        st.markdown(
+            '<div class="arat-field-label">Manufacturer Support '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Refers exclusively to the level of technical support provided by the float manufacturer, including technical assistance, troubleshooting and access to manufacturer services. It does not reflect the repair capabilities available locally.">?</span></div>',
+            unsafe_allow_html=True,
+        )
         manufacturer=st.selectbox(
             "Manufacturer Support",
             ["Full","Limited","None"],
             index=2,
             key="a_manufacturer",
-            help=(
-                "Refers exclusively to the level of technical support provided by the float "
-                "manufacturer, including technical assistance, troubleshooting and access to "
-                "manufacturer services. It does not reflect the repair capabilities available locally."
-            ),
+            label_visibility="collapsed",
         )
         calibration=st.selectbox("Calibration Available",["Yes","Limited","No"],index=0,key="a_calibration")
     with c2:
         spares=st.selectbox("Spare Parts Availability",["Yes","Partial","No"],index=0,key="a_spares")
+        st.markdown(
+            '<div class="arat-field-label">Repair Feasibility '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Refers to the actual feasibility of repairing or refurbishing the float, considering both local technical capabilities and, where necessary, access to external or manufacturer support.">?</span></div>',
+            unsafe_allow_html=True,
+        )
         repair=st.selectbox(
             "Repair Feasibility",
             ["High","Medium","Low"],
             index=1,
             key="a_repair",
-            help=(
-                "Refers to the actual feasibility of repairing or refurbishing the float, considering "
-                "both local technical capabilities and, where necessary, access to external or "
-                "manufacturer support."
-            ),
+            label_visibility="collapsed",
         )
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
