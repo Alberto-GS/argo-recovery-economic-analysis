@@ -1124,7 +1124,7 @@ if page == "Assessment":
         st.markdown(
             '<div class="arat-field-label">Estimated Useful Life (years) '
             '<span class="arat-help" tabindex="0" '
-            'data-tooltip="Estimated useful life values are predefined reference parameters for each float model. These values can be reviewed and modified in the Parameters &amp; Reference Data section.">?</span></div>',
+            'data-tooltip="Reference value based on the average age of floats by type, according to OceanOPS (13 August 2026): Core 6.13 years, Deep 2.48 years and BGC 4.77 years.">?</span></div>',
             unsafe_allow_html=True,
         )
         useful_life=st.number_input(
@@ -1135,7 +1135,20 @@ if page == "Assessment":
             key="a_life",
             label_visibility="collapsed",
         )
-        operational_capacity=st.number_input("Expected Operational Capacity (cycles)",min_value=1,value=300,step=1,key="a_capacity")
+        st.markdown(
+            '<div class="arat-field-label">Expected Operational Capacity (cycles) '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Use the Expected Operational Capacity by Model reference table in the Parameters &amp; Reference Data section to select the expected number of profiles/cycles for the float model and configuration. Enter the corresponding value here.">?</span></div>',
+            unsafe_allow_html=True,
+        )
+        operational_capacity=st.number_input(
+            "Expected Operational Capacity (cycles)",
+            min_value=1,
+            value=300,
+            step=1,
+            key="a_capacity",
+            label_visibility="collapsed",
+        )
     st.divider()
     st.header("Operational History")
     c1,c2,c3=st.columns(3)
