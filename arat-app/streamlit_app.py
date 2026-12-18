@@ -1121,7 +1121,20 @@ if page == "Assessment":
     with c2:
         purchase_price=st.number_input("Original Purchase Price (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
         age=st.number_input("Age (years)",min_value=0.0,value=3.0,step=0.1,key="a_age")
-        useful_life=st.number_input("Estimated Useful Life (years)",min_value=0.1,value=4.77,step=0.1,key="a_life")
+        st.markdown(
+            '<div class="arat-field-label">Estimated Useful Life (years) '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Estimated useful life values are predefined reference parameters for each float model. These values can be reviewed and modified in the Parameters &amp; Reference Data section.">?</span></div>',
+            unsafe_allow_html=True,
+        )
+        useful_life=st.number_input(
+            "Estimated Useful Life (years)",
+            min_value=0.1,
+            value=4.77,
+            step=0.1,
+            key="a_life",
+            label_visibility="collapsed",
+        )
         operational_capacity=st.number_input("Expected Operational Capacity (cycles)",min_value=1,value=300,step=1,key="a_capacity")
     st.divider()
     st.header("Operational History")
