@@ -1143,6 +1143,28 @@ if page == "Assessment":
         known_anomalies=st.text_area("Known Operational Anomalies", "None",key="a_anomalies")
 
     st.divider()
+    st.header("Stage 1 – Recovery Decision")
+    st.caption(
+        "Record the information available before recovery. Operational history and "
+        "preliminary transport costs are reused from the relevant Assessment fields."
+    )
+    known_technical_information = st.text_area(
+        "Known Technical Information", "", key="a_known_technical_information",
+        placeholder="Record relevant information from mission monitoring, telemetry or technical reports.",
+    )
+    stage1_col1, stage1_col2 = st.columns(2)
+    with stage1_col1:
+        recovery_feasibility = st.selectbox(
+            "Recovery Feasibility", ["Not assessed", "High", "Medium", "Low"],
+            index=0, key="a_recovery_feasibility",
+        )
+    with stage1_col2:
+        potential_value = st.selectbox(
+            "Potential Value", ["Not assessed", "High", "Medium", "Low"],
+            index=0, key="a_potential_value",
+        )
+
+    st.divider()
     st.header("Operational and Valuation Parameters")
     c1,c2=st.columns(2)
     with c1:
@@ -1412,7 +1434,7 @@ if page == "Assessment":
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"float_model":float_model,"manufacturer_name":manufacturer_name,"mission_type":mission,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
+    result={"float_id":float_id,"float_model":float_model,"manufacturer_name":manufacturer_name,"mission_type":mission,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"known_technical_information":known_technical_information,"recovery_feasibility":recovery_feasibility,"potential_value":potential_value,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
         "recovery_transport_status":recovery_transport_status,
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
@@ -1458,6 +1480,22 @@ elif page == "Results":
     if not r:
         st.info("Complete the Assessment page first. Results will appear here.")
     else:
+        st.subheader("Stage 1 – Recovery Decision")
+        st.caption("Pre-recovery assessment based on the information available before the float is recovered.")
+        stage1_rows = [
+            ("Operational History", f"Age: {r.get('operational_age', 0.0):.2f} years; completed cycles: {r.get('completed_cycles', '—')}; maximum operating depth: {r.get('maximum_profile_depth', '—')} dbar; known anomalies: {r.get('known_anomalies') or 'Not recorded'}"),
+            ("Technical Information", r.get("known_technical_information") or "Not recorded"),
+            ("Recovery Feasibility", r.get("recovery_feasibility", "Not assessed")),
+            ("Preliminary Recovery Cost", (f"{r.get('total_transport_status', 'Incomplete')}: €{r.get('total_transport_cost', 0.0):,.2f}" if r.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: €{r.get('total_transport_cost', 0.0):,.2f}")),
+            ("Potential Value", r.get("potential_value", "Not assessed")),
+        ]
+        st.table(pd.DataFrame(stage1_rows, columns=["Assessment dimension", "Result"]))
+        st.markdown("**Recovery Recommendation**")
+        st.info("Decision logic not yet implemented. The four approved outcomes are: Recovery Recommended; Recovery Recommended – Further Assessment Required; Recovery Not Recommended; and Insufficient Information.")
+        st.markdown("**Decision Rationale**")
+        st.caption("A reasoned recommendation will appear here once the decision rules for combining the five assessment dimensions have been defined and approved.")
+
+        st.divider()
         # Keep the float identity visible, but make the economic outputs the main focus.
         st.subheader("Float Summary")
         c1, c2, c3 = st.columns(3)
@@ -1653,6 +1691,9 @@ elif page == "Results":
         )
         export_rows = [
             ("Float ID", r.get("float_id")),
+            ("Known Technical Information", r.get("known_technical_information")),
+            ("Recovery Feasibility", r.get("recovery_feasibility")),
+            ("Potential Value", r.get("potential_value")),
             ("Configuration", r.get("mission_type")),
             ("Installed additional instruments", ", ".join(r.get("installed_sensors", [])) or "None"),
             ("Current Replacement Cost (€)", r.get("current_replacement_cost")),
