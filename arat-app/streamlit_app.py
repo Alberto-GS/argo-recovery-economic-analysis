@@ -9,56 +9,6 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 
-def _calculate_total_transport_cost(results):
-    """Aggregate the applicable transport legs without changing existing indicators."""
-    included = []
-    unknown = False
-
-    # Recovery location -> laboratory is always an applicable transport leg.
-    first_status = results.get("recovery_transport_status", "Unknown")
-    first_cost = results.get("recovery_transport_cost")
-    if first_status == "Unknown" or first_cost is None:
-        unknown = True
-    else:
-        included.append((first_status, float(first_cost)))
-
-    # Laboratory -> manufacturer is conditional on the shipment decision.
-    shipment_required = results.get("manufacturer_shipment_required", "Not yet determined")
-    if shipment_required == "Yes":
-        second_status = results.get("manufacturer_transport_status", "Unknown")
-        second_cost = results.get("manufacturer_transport_cost")
-        if second_status == "Unknown" or second_cost is None:
-            unknown = True
-        else:
-            included.append((second_status, float(second_cost)))
-    elif shipment_required == "Not yet determined":
-        unknown = True
-
-    # Manufacturer -> laboratory is included only when the owner authorises return.
-    if shipment_required == "Yes":
-        return_authorised = results.get("manufacturer_return_authorised", "Not yet determined")
-        if return_authorised == "Yes":
-            return_status = results.get("return_transport_status", "Unknown")
-            return_cost = results.get("return_transport_cost")
-            if return_status == "Unknown" or return_cost is None:
-                unknown = True
-            else:
-                included.append((return_status, float(return_cost)))
-        elif return_authorised == "Not yet determined":
-            unknown = True
-
-    subtotal = sum(cost for _, cost in included)
-    if unknown:
-        status = "Incomplete"
-    elif all(leg_status == "Actual cost known" for leg_status, _ in included):
-        status = "Actual"
-    else:
-        status = "Estimated"
-
-    return {"total_transport_cost_status": status,
-            "total_transport_cost": subtotal if not unknown else None,
-            "total_transport_cost_subtotal": subtotal}
-
 
 def _build_assessment_pdf(results):
     """Build a downloadable PDF report for the current ARAT v3.0 development assessment."""
@@ -113,12 +63,19 @@ def _build_assessment_pdf(results):
 
     add_table("Float summary", [
         ("Float ID", results.get("float_id")),
-        ("Configuration", results.get("mission_type")),
+        ("Float type", results.get("float_type")),
+        ("Float model", results.get("float_model")),
+        ("DAC", results.get("dac")),
+        ("Manufacturer", results.get("manufacturer_name")),
+        ("Mission type", results.get("mission_type")),
+        ("Deployment date", results.get("deployment_date")),
+        ("Recovery date", results.get("recovery_date")),
+        ("Operational age (years)", f"{results.get('operational_age', 0):.2f}"),
+        ("Completed cycles", results.get("completed_cycles")),
+        ("Maximum operating depth (dbar)", results.get("maximum_profile_depth")),
+        ("Known operational anomalies", results.get("known_anomalies")),
         ("Installed additional instruments", ", ".join(results.get("installed_sensors", [])) or "None"),
         ("Current replacement cost", f"€{results.get('current_replacement_cost', 0):,.2f}"),
-        ("Recovery date", results.get("recovery_date")),
-        ("Recovery location", results.get("recovery_location")),
-        ("Current technical status", results.get("technical_status")),
     ])
     add_table("Economic assessment", [
         ("Residual Technical Value (RTV)", f"€{results['residual_technical_value']:,.2f}"),
@@ -158,21 +115,6 @@ def _build_assessment_pdf(results):
                 if results.get("manufacturer_transport_status") == "Unknown"
                 else f"{results.get('manufacturer_transport_status')}: €{results.get('manufacturer_transport_cost', 0):,.2f}"
             )
-        )),
-        ("Manufacturer → Laboratory", (
-            "Not applicable" if results.get("manufacturer_shipment_required") != "Yes"
-            else "Return not authorised" if results.get("manufacturer_return_authorised") == "No"
-            else "Return decision not yet determined" if results.get("manufacturer_return_authorised") == "Not yet determined"
-            else (
-                "Unknown — excluded from economic calculations"
-                if results.get("return_transport_status") == "Unknown"
-                else f"{results.get('return_transport_status')}: €{results.get('return_transport_cost', 0):,.2f}"
-            )
-        )),
-        ("Total Transport Cost", (
-            f"{results.get('total_transport_cost_status')}: €{results.get('total_transport_cost'):,.2f}"
-            if results.get("total_transport_cost_status") in ("Actual", "Estimated")
-            else f"Incomplete — known/estimated subtotal: €{results.get('total_transport_cost_subtotal', 0):,.2f}"
         )),
     ])
     story.extend([
@@ -1095,7 +1037,7 @@ score_labels = {0:"0 — Non-functional",1:"1 — Very poor",2:"2 — Poor",3:"3
 
 def _calculate_current_assessment():
     """Recalculate every ARAT result from the current Assessment widget state."""
-    mission = st.session_state.get("a_mission", "BGC")
+    mission = st.session_state.get("a_float_type", "BGC")
     allowed = list(DEFAULT_SENSOR_COSTS) if mission == "BGC" else ["Oxygen optode"]
     selected = [s for s in st.session_state.get("a_sensors", []) if s in allowed]
     dual = "Combined dual module (Chlorophyll + Backscatter)"
@@ -1103,11 +1045,17 @@ def _calculate_current_assessment():
         selected = [s for s in selected if s not in ["Chlorophyll fluorescence sensor", "Optical backscatter sensor"]]
 
     float_id = st.session_state.get("a_float_id", "6901249")
+    float_model = st.session_state.get("a_float_model", "")
+    float_type = mission
+    dac = st.session_state.get("a_dac", "")
+    manufacturer_name = st.session_state.get("a_manufacturer_name", "")
+    mission_type = st.session_state.get("a_mission_type", "")
+    deployment_date = st.session_state.get("a_deployment_date", date(2019, 7, 20))
     recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+    age = max(0.0, (recovery_date - deployment_date).days / 365.25)
     recovery_location = st.session_state.get("a_recovery_location", "North Atlantic Ocean")
     technical_status = st.session_state.get("a_status", "Operational with minor issues")
     purchase_price = float(st.session_state.get("a_purchase", 30000.0))
-    age = float(st.session_state.get("a_age", 3.0))
     useful_life = float(st.session_state.get("a_life", 4.77))
     operational_capacity = int(st.session_state.get("a_capacity", 300))
     completed_cycles = int(st.session_state.get("a_cycles", 20))
@@ -1158,8 +1106,11 @@ def _calculate_current_assessment():
     import_charges = book_value * tax_rate / 100
 
     return {
-        "float_id": float_id, "recovery_date": recovery_date, "recovery_location": recovery_location,
-        "technical_status": technical_status, "mission_type": mission, "purchase_price": purchase_price,
+        "float_id": float_id, "float_model": float_model, "float_type": float_type,
+        "dac": dac, "manufacturer_name": manufacturer_name, "mission_type": mission_type,
+        "deployment_date": deployment_date, "recovery_date": recovery_date,
+        "operational_age": age, "recovery_location": recovery_location,
+        "technical_status": technical_status, "purchase_price": purchase_price,
         "age": age, "useful_life": useful_life, "operational_capacity": operational_capacity,
         "completed_cycles": completed_cycles, "maximum_profile_depth": maximum_profile_depth,
         "known_anomalies": known_anomalies,
@@ -1177,15 +1128,38 @@ def _calculate_current_assessment():
 if page == "Assessment":
     st.markdown("""<div style="background:#EAF4F8;border:1px solid #C9DFE9;border-left:5px solid #006F9D;border-radius:9px;padding:18px 22px;color:#263746;margin-bottom:18px;"><strong>ARAT (Argo Recovery Assessment Tool)</strong> is a practical decision-support tool that translates the condition of recovered Argo floats into actionable recovery, refurbishment and valuation pathways, supporting informed decision-making.<hr style="border:0;border-top:1px solid #C9DFE9;margin:12px 0;">Enter the information available for the recovered float. Open Results to view the technical and economic evaluation.</div>""", unsafe_allow_html=True)
     st.header("Float Identification")
+    id1,id2=st.columns(2)
+    with id1:
+        float_id=st.text_input("Float WMO ID", "6901249", key="a_float_id")
+        float_model=st.text_input("Float Model", "", key="a_float_model")
+        float_type=st.selectbox("Float Type",["Core","BGC","Deep"],index=1,key="a_float_type")
+        mission=float_type
+    with id2:
+        dac=st.text_input("DAC", "", key="a_dac")
+        manufacturer_name=st.text_input("Manufacturer", "", key="a_manufacturer_name")
+        purchase_price=st.number_input("Original Purchase Price (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
+
+    st.divider()
+    st.header("Operational History")
+    hist1,hist2=st.columns(2)
+    with hist1:
+        mission_type=st.text_input("Mission Type", "", key="a_mission_type")
+        deployment_date=st.date_input("Deployment Date", date(2019,7,20), key="a_deployment_date")
+        recovery_date=st.date_input("Recovery Date", date(2022,7,20), min_value=deployment_date, key="a_recovery_date")
+        operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
+        age=operational_age
+        st.metric("Operational Age (years)", f"{operational_age:.2f}")
+    with hist2:
+        completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
+        maximum_profile_depth=st.number_input("Maximum Operating Depth (dbar)",min_value=0,value=2000,step=100,key="a_profile_depth")
+        known_anomalies=st.text_area("Known Operational Anomalies", "None",key="a_anomalies")
+
+    recovery_location=st.session_state.get("a_recovery_location", "")
+    technical_status=st.session_state.get("a_status", "")
+    st.divider()
+    st.header("Operational and Valuation Parameters")
     c1,c2=st.columns(2)
     with c1:
-        float_id=st.text_input("Float ID", "6901249", key="a_float_id")
-        recovery_date=st.date_input("Recovery Date", date(2022,7,20), key="a_recovery_date")
-        recovery_location=st.text_input("Recovery Location", "North Atlantic Ocean", key="a_recovery_location")
-        technical_status=st.text_input("Current Technical Status", "Operational with minor issues", key="a_status")
-    with c2:
-        purchase_price=st.number_input("Original Purchase Price (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
-        age=st.number_input("Age (years)",min_value=0.0,value=3.0,step=0.1,key="a_age")
         st.markdown(
             '<div class="arat-field-label">Estimated Useful Life (years) '
             '<span class="arat-help" tabindex="0" '
@@ -1193,13 +1167,10 @@ if page == "Assessment":
             unsafe_allow_html=True,
         )
         useful_life=st.number_input(
-            "Estimated Useful Life (years)",
-            min_value=0.1,
-            value=4.77,
-            step=0.1,
-            key="a_life",
-            label_visibility="collapsed",
+            "Estimated Useful Life (years)", min_value=0.1, value=4.77,
+            step=0.1, key="a_life", label_visibility="collapsed",
         )
+    with c2:
         st.markdown(
             '<div class="arat-field-label">Expected Operational Capacity (cycles) '
             '<span class="arat-help" tabindex="0" '
@@ -1207,20 +1178,9 @@ if page == "Assessment":
             unsafe_allow_html=True,
         )
         operational_capacity=st.number_input(
-            "Expected Operational Capacity (cycles)",
-            min_value=1,
-            value=300,
-            step=1,
-            key="a_capacity",
-            label_visibility="collapsed",
+            "Expected Operational Capacity (cycles)", min_value=1, value=300,
+            step=1, key="a_capacity", label_visibility="collapsed",
         )
-    st.divider()
-    st.header("Operational History")
-    c1,c2,c3=st.columns(3)
-    with c1: completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
-    with c2: maximum_profile_depth=st.number_input("Maximum Profile Depth (m)",min_value=0,value=2000,step=100,key="a_profile_depth")
-    mission=st.selectbox("Platform / Mission Configuration",["Core","BGC","Deep"],index=1,key="a_mission")
-    known_anomalies=st.text_area("Known Anomalies", "None",key="a_anomalies")
     st.subheader("Installed additional instrumentation")
     st.caption("CTD is included in every platform and is assessed separately below. Select only additional physical instruments actually installed.")
     allowed=list(DEFAULT_SENSOR_COSTS)
@@ -1300,73 +1260,48 @@ if page == "Assessment":
         "kept outside the economic calculations and reported as unavailable."
     )
 
-    transport_col1, transport_col2 = st.columns(2, gap="large")
-    with transport_col1:
-        st.subheader("Recovery Location → Laboratory")
-        recovery_transport_status = st.selectbox(
+    st.subheader("Recovery Location → Laboratory")
+    recovery_transport_status = st.selectbox(
+        "Transport Cost Availability",
+        ["Unknown", "Estimated cost available", "Actual cost known"],
+        index=0,
+        key="a_recovery_transport_status",
+    )
+    recovery_transport_cost = None
+    if recovery_transport_status != "Unknown":
+        recovery_transport_cost = st.number_input(
+            "Transport Cost (€)",
+            min_value=0.0,
+            value=0.0,
+            step=50.0,
+            key="a_recovery_transport_cost",
+        )
+
+    st.divider()
+    st.subheader("Laboratory → Manufacturer")
+    manufacturer_shipment_required = st.selectbox(
+        "Is shipment to the manufacturer required?",
+        ["Not yet determined", "No", "Yes"],
+        index=0,
+        key="a_manufacturer_shipment_required",
+    )
+    manufacturer_transport_status = "Not applicable"
+    manufacturer_transport_cost = None
+    if manufacturer_shipment_required == "Yes":
+        manufacturer_transport_status = st.selectbox(
             "Transport Cost Availability",
             ["Unknown", "Estimated cost available", "Actual cost known"],
             index=0,
-            key="a_recovery_transport_status",
+            key="a_manufacturer_transport_status",
         )
-        recovery_transport_cost = None
-        if recovery_transport_status != "Unknown":
-            recovery_transport_cost = st.number_input(
+        if manufacturer_transport_status != "Unknown":
+            manufacturer_transport_cost = st.number_input(
                 "Transport Cost (€)",
                 min_value=0.0,
                 value=0.0,
                 step=50.0,
-                key="a_recovery_transport_cost",
+                key="a_manufacturer_transport_cost",
             )
-
-    with transport_col2:
-        st.subheader("Laboratory → Manufacturer")
-        manufacturer_shipment_required = st.selectbox(
-            "Is shipment to the manufacturer required?",
-            ["Not yet determined", "No", "Yes"],
-            index=0,
-            key="a_manufacturer_shipment_required",
-        )
-        manufacturer_transport_status = "Not applicable"
-        manufacturer_transport_cost = None
-        if manufacturer_shipment_required == "Yes":
-            manufacturer_transport_status = st.selectbox(
-                "Transport Cost Availability",
-                ["Unknown", "Estimated cost available", "Actual cost known"],
-                index=0,
-                key="a_manufacturer_transport_status",
-            )
-            if manufacturer_transport_status != "Unknown":
-                manufacturer_transport_cost = st.number_input(
-                    "Transport Cost (€)",
-                    min_value=0.0,
-                    value=0.0,
-                    step=50.0,
-                    key="a_manufacturer_transport_cost",
-                )
-
-        manufacturer_return_authorised = "Not applicable"
-        return_transport_status = "Not applicable"
-        return_transport_cost = None
-        if manufacturer_shipment_required == "Yes":
-            manufacturer_return_authorised = st.selectbox(
-                "Has the owner authorised the return to the laboratory?",
-                ["Not yet determined", "No", "Yes"],
-                index=0,
-                key="a_manufacturer_return_authorised",
-            )
-            if manufacturer_return_authorised == "Yes":
-                return_transport_status = st.selectbox(
-                    "Return Transport Cost Availability",
-                    ["Unknown", "Estimated cost available", "Actual cost known"],
-                    index=0,
-                    key="a_return_transport_status",
-                )
-                if return_transport_status != "Unknown":
-                    return_transport_cost = st.number_input(
-                        "Return Transport Cost (€)", min_value=0.0, value=0.0,
-                        step=50.0, key="a_return_transport_cost",
-                    )
 
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
@@ -1395,16 +1330,12 @@ if page == "Assessment":
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
+    result={"float_id":float_id,"float_model":float_model,"float_type":float_type,"dac":dac,"manufacturer_name":manufacturer_name,"mission_type":mission_type,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
         "recovery_transport_status":recovery_transport_status,
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
         "manufacturer_transport_status":manufacturer_transport_status,
-        "manufacturer_transport_cost":manufacturer_transport_cost,
-        "manufacturer_return_authorised":manufacturer_return_authorised,
-        "return_transport_status":return_transport_status,
-        "return_transport_cost":return_transport_cost}
-    result.update(_calculate_total_transport_cost(result))
+        "manufacturer_transport_cost":manufacturer_transport_cost}
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
     st.divider()
@@ -1444,7 +1375,7 @@ elif page == "Results":
         st.subheader("Float Summary")
         c1, c2, c3 = st.columns(3)
         c1.metric("Float ID", r["float_id"])
-        c2.metric("Configuration", r["mission_type"])
+        c2.metric("Float Type", r.get("float_type", "—"))
         c3.metric("Current Replacement Cost", f"€{r['current_replacement_cost']:,.2f}")
         st.caption(
             "Installed additional instruments: "
@@ -1502,34 +1433,6 @@ elif page == "Results":
                 _transport_display(r.get("manufacturer_transport_status", "Unknown"),
                                    r.get("manufacturer_transport_cost"))
             )
-        st.markdown("**Manufacturer → Laboratory**")
-        if shipment_required != "Yes":
-            st.write("Not applicable")
-        else:
-            return_decision = r.get("manufacturer_return_authorised", "Not yet determined")
-            if return_decision == "No":
-                st.write("Return not authorised by the owner")
-            elif return_decision == "Not yet determined":
-                st.write("Return decision not yet determined")
-            else:
-                st.write(_transport_display(r.get("return_transport_status", "Unknown"),
-                                            r.get("return_transport_cost")))
-
-        st.divider()
-        st.markdown("**Total Transport Cost**")
-        total_status = r.get("total_transport_cost_status", "Incomplete")
-        if total_status in ("Actual", "Estimated"):
-            st.metric(total_status, f"€{r.get('total_transport_cost', 0):,.2f}")
-        else:
-            st.metric("Incomplete", "Not fully determined")
-            st.caption(
-                f"Known/estimated subtotal: €{r.get('total_transport_cost_subtotal', 0):,.2f}. "
-                "At least one applicable transport cost is unknown, or a manufacturer shipment/return decision has not yet been determined."
-            )
-        st.caption(
-            "Total Transport Cost is an independent logistics indicator. It does not modify "
-            "RTV, Book Value, Estimated Import Charges or any existing technical/economic indicator."
-        )
         st.caption(
             "Transport costs are reported separately and are not currently included "
             "in the existing economic indicators. Unknown costs do not affect their calculation."
@@ -1654,7 +1557,14 @@ elif page == "Results":
         )
         export_rows = [
             ("Float ID", r.get("float_id")),
-            ("Configuration", r.get("mission_type")),
+            ("Float Type", r.get("float_type")),
+            ("Float Model", r.get("float_model")),
+            ("DAC", r.get("dac")),
+            ("Manufacturer", r.get("manufacturer_name")),
+            ("Mission Type", r.get("mission_type")),
+            ("Deployment Date", r.get("deployment_date")),
+            ("Recovery Date", r.get("recovery_date")),
+            ("Operational Age (years)", r.get("operational_age")),
             ("Installed additional instruments", ", ".join(r.get("installed_sensors", [])) or "None"),
             ("Current Replacement Cost (€)", r.get("current_replacement_cost")),
             ("Residual Technical Value (€)", r.get("residual_technical_value")),
@@ -1919,30 +1829,25 @@ elif page == "Methodology":
     st.subheader("9. Recovery & Transport Assessment")
     st.write(
         "The Recovery & Transport Assessment records the availability and value "
-        "of three potential transport legs: from the recovery location to the "
-        "laboratory, from the laboratory to the manufacturer when required, and "
-        "from the manufacturer back to the laboratory when the owner authorises return."
+        "of two potential transport legs: from the recovery location to the "
+        "laboratory, and from the laboratory to the manufacturer when required."
     )
     st.write(
-        "Transport costs can be entered as actual costs or estimates. Total Transport Cost "
-        "is calculated independently from the applicable transport legs. Its status is "
-        "Actual when all included costs are actual, Estimated when at least one included "
-        "cost is estimated and none is unknown, and Incomplete when any applicable cost "
-        "is unknown, or a required manufacturer shipment/return decision has not yet been determined. "
-        "For an Incomplete assessment, ARAT reports the known/estimated subtotal without "
-        "presenting it as a confirmed total. A shipment explicitly marked as not required "
-        "is excluded from the calculation."
+        "Transport costs can be entered as actual costs or estimates. When a cost "
+        "is unknown, it is excluded from the economic calculations and reported "
+        "as unavailable. An unknown cost is not treated as zero and does not "
+        "prevent the other ARAT indicators from being calculated. The shipment "
+        "to the manufacturer can also be marked as not required or not yet determined."
     )
 
     st.divider()
     st.subheader("10. Scope and Limitations")
     st.write(
-        "Total Transport Cost is an independent logistics indicator. It does not modify "
-        "Residual Technical Value (RTV), Book Value, Estimated Import Charges, or any "
-        "existing technical or economic indicator. When its status is Incomplete, the "
-        "known/estimated subtotal is shown separately and must not be interpreted as a "
-        "confirmed total. Reference costs used to estimate replacement cost are indicative "
-        "and may be adjusted by each partner."
+        "Transport costs are displayed separately and are not currently included "
+        "in the existing economic indicators. Consequently, an economic assessment "
+        "with missing transport costs should be interpreted as incomplete with "
+        "respect to logistics. Reference costs used to estimate replacement cost "
+        "are indicative and may be adjusted by each partner."
     )
 
 else:
