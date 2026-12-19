@@ -1377,7 +1377,16 @@ if page == "Assessment":
     st.caption("In-kind recovery uses are recorded but are not assigned an imputed monetary value. Unknown costs are not treated as zero.")
 
     st.subheader("Customs & Import Assessment")
-    tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
+    st.markdown(
+        '<div class="arat-field-label">Applicable Tax Rate (%) '
+        '<span class="arat-help" tabindex="0" '
+        'data-tooltip="Enter the tax rate applicable to the relevant customs or import charges. Use the rate applicable to the country of import and the specific goods or transaction. If no tax applies, enter 0%.">?</span></div>',
+        unsafe_allow_html=True,
+    )
+    tax_rate=st.number_input(
+        "Applicable Tax Rate (%)", min_value=0.0, max_value=100.0,
+        value=20.0, step=0.5, key="a_tax", label_visibility="collapsed"
+    )
 
     # RFVI v2.0: the common subsystem block retains v1.0 relative proportions.
     # Its total share is the platform base-cost share; installed additional instruments
