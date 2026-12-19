@@ -1132,6 +1132,7 @@ if page == "Assessment":
         deployment_date=st.date_input("Deployment Date", date(2019,7,20), key="a_deployment_date")
         recovery_date=st.date_input("Recovery Date", date(2022,7,20), min_value=deployment_date, key="a_recovery_date")
         operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
+        age = operational_age  # Retain the existing calculation variable used by RUF and Book Value.
         st.metric("Operational Age (years)", f"{operational_age:.2f}")
     with hist2:
         completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
@@ -1170,6 +1171,10 @@ if page == "Assessment":
         "Original Purchase Price (€)", min_value=0.0, value=30000.0,
         step=100.0, key="a_purchase",
     )
+    # These fields have been removed from Block 1 and will be presented in their agreed blocks.
+    # Keep legacy result keys populated until those blocks are implemented.
+    recovery_location = st.session_state.get("a_recovery_location", "Not recorded")
+    technical_status = st.session_state.get("a_status", "Not recorded")
 
     st.subheader("Installed additional instrumentation")
     st.caption("CTD is included in every platform and is assessed separately below. Select only additional physical instruments actually installed.")
