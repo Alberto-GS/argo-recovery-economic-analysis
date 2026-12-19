@@ -1324,7 +1324,6 @@ if page == "Assessment":
     # shipment to the manufacturer is required and return is authorised.
     if manufacturer_shipment_required == "Yes":
         if return_shipment_authorised == "Yes":
-            st.divider()
             st.subheader("Manufacturer → Laboratory")
             return_transport_status = st.selectbox(
                 "Return shipment cost",
