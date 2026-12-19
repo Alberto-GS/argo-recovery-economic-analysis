@@ -1188,6 +1188,11 @@ if page == "Assessment":
         st.info("The combined dual module is counted as one physical instrument, one cost and one RFVI score.")
     st.divider()
     st.header("Subsystem Assessment")
+    technical_status=st.text_input(
+        "Current Technical Status",
+        "Operational with minor issues",
+        key="a_status",
+    )
     st.caption("Score each installed technical component from 0 (non-functional) to 5 (fully functional). Documentation & Traceability is recorded separately and does not contribute to RFVI.")
     st.markdown(
         "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
