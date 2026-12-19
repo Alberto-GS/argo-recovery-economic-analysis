@@ -1038,11 +1038,14 @@ def _calculate_current_assessment():
         selected = [s for s in selected if s not in ["Chlorophyll fluorescence sensor", "Optical backscatter sensor"]]
 
     float_id = st.session_state.get("a_float_id", "6901249")
+    float_model = st.session_state.get("a_float_model", "")
+    manufacturer_name = st.session_state.get("a_manufacturer_name", "")
+    deployment_date = st.session_state.get("a_deployment_date", date(2019, 7, 20))
     recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+    age = max(0.0, (recovery_date - deployment_date).days / 365.25)
     recovery_location = st.session_state.get("a_recovery_location", "North Atlantic Ocean")
     technical_status = st.session_state.get("a_status", "Operational with minor issues")
     purchase_price = float(st.session_state.get("a_purchase", 30000.0))
-    age = float(st.session_state.get("a_age", 3.0))
     useful_life = float(st.session_state.get("a_life", 4.77))
     operational_capacity = int(st.session_state.get("a_capacity", 300))
     completed_cycles = int(st.session_state.get("a_cycles", 20))
@@ -1093,8 +1096,10 @@ def _calculate_current_assessment():
     import_charges = book_value * tax_rate / 100
 
     return {
-        "float_id": float_id, "recovery_date": recovery_date, "recovery_location": recovery_location,
-        "technical_status": technical_status, "mission_type": mission, "purchase_price": purchase_price,
+        "float_id": float_id, "float_model": float_model, "manufacturer_name": manufacturer_name,
+        "mission_type": mission, "deployment_date": deployment_date, "recovery_date": recovery_date,
+        "operational_age": age, "recovery_location": recovery_location,
+        "technical_status": technical_status, "purchase_price": purchase_price,
         "age": age, "useful_life": useful_life, "operational_capacity": operational_capacity,
         "completed_cycles": completed_cycles, "maximum_profile_depth": maximum_profile_depth,
         "known_anomalies": known_anomalies,
@@ -1112,15 +1117,31 @@ def _calculate_current_assessment():
 if page == "Assessment":
     st.markdown("""<div style="background:#EAF4F8;border:1px solid #C9DFE9;border-left:5px solid #006F9D;border-radius:9px;padding:18px 22px;color:#263746;margin-bottom:18px;"><strong>ARAT (Argo Recovery Assessment Tool)</strong> is a practical decision-support tool that translates the condition of recovered Argo floats into actionable recovery, refurbishment and valuation pathways, supporting informed decision-making.<hr style="border:0;border-top:1px solid #C9DFE9;margin:12px 0;">Enter the information available for the recovered float. Open Results to view the technical and economic evaluation.</div>""", unsafe_allow_html=True)
     st.header("Float Identification")
+    id1,id2=st.columns(2)
+    with id1:
+        float_id=st.text_input("Float WMO ID", "6901249", key="a_float_id")
+        float_model=st.text_input("Float Model", "", key="a_float_model")
+    with id2:
+        manufacturer_name=st.text_input("Manufacturer", "", key="a_manufacturer_name")
+        mission=st.selectbox("Mission Type",["Core","BGC","Deep"],index=1,key="a_mission")
+
+    st.divider()
+    st.header("Operational History")
+    hist1,hist2=st.columns(2)
+    with hist1:
+        deployment_date=st.date_input("Deployment Date", date(2019,7,20), key="a_deployment_date")
+        recovery_date=st.date_input("Recovery Date", date(2022,7,20), min_value=deployment_date, key="a_recovery_date")
+        operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
+        st.metric("Operational Age (years)", f"{operational_age:.2f}")
+    with hist2:
+        completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
+        maximum_profile_depth=st.number_input("Maximum Operating Depth (dbar)",min_value=0,value=2000,step=100,key="a_profile_depth")
+        known_anomalies=st.text_area("Known Operational Anomalies", "None",key="a_anomalies")
+
+    st.divider()
+    st.header("Operational and Valuation Parameters")
     c1,c2=st.columns(2)
     with c1:
-        float_id=st.text_input("Float ID", "6901249", key="a_float_id")
-        recovery_date=st.date_input("Recovery Date", date(2022,7,20), key="a_recovery_date")
-        recovery_location=st.text_input("Recovery Location", "North Atlantic Ocean", key="a_recovery_location")
-        technical_status=st.text_input("Current Technical Status", "Operational with minor issues", key="a_status")
-    with c2:
-        purchase_price=st.number_input("Original Purchase Price (€)",min_value=0.0,value=30000.0,step=100.0,key="a_purchase")
-        age=st.number_input("Age (years)",min_value=0.0,value=3.0,step=0.1,key="a_age")
         st.markdown(
             '<div class="arat-field-label">Estimated Useful Life (years) '
             '<span class="arat-help" tabindex="0" '
@@ -1128,13 +1149,10 @@ if page == "Assessment":
             unsafe_allow_html=True,
         )
         useful_life=st.number_input(
-            "Estimated Useful Life (years)",
-            min_value=0.1,
-            value=4.77,
-            step=0.1,
-            key="a_life",
-            label_visibility="collapsed",
+            "Estimated Useful Life (years)", min_value=0.1, value=4.77,
+            step=0.1, key="a_life", label_visibility="collapsed",
         )
+    with c2:
         st.markdown(
             '<div class="arat-field-label">Expected Operational Capacity (cycles) '
             '<span class="arat-help" tabindex="0" '
@@ -1142,20 +1160,17 @@ if page == "Assessment":
             unsafe_allow_html=True,
         )
         operational_capacity=st.number_input(
-            "Expected Operational Capacity (cycles)",
-            min_value=1,
-            value=300,
-            step=1,
-            key="a_capacity",
-            label_visibility="collapsed",
+            "Expected Operational Capacity (cycles)", min_value=1, value=300,
+            step=1, key="a_capacity", label_visibility="collapsed",
         )
+
     st.divider()
-    st.header("Operational History")
-    c1,c2,c3=st.columns(3)
-    with c1: completed_cycles=st.number_input("Completed Cycles",min_value=0,value=20,step=1,key="a_cycles")
-    with c2: maximum_profile_depth=st.number_input("Maximum Profile Depth (m)",min_value=0,value=2000,step=100,key="a_profile_depth")
-    mission=st.selectbox("Platform / Mission Configuration",["Core","BGC","Deep"],index=1,key="a_mission")
-    known_anomalies=st.text_area("Known Anomalies", "None",key="a_anomalies")
+    st.header("Economic Assessment")
+    purchase_price=st.number_input(
+        "Original Purchase Price (€)", min_value=0.0, value=30000.0,
+        step=100.0, key="a_purchase",
+    )
+
     st.subheader("Installed additional instrumentation")
     st.caption("CTD is included in every platform and is assessed separately below. Select only additional physical instruments actually installed.")
     allowed=list(DEFAULT_SENSOR_COSTS)
@@ -1305,7 +1320,7 @@ if page == "Assessment":
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"recovery_date":recovery_date,"recovery_location":recovery_location,"technical_status":technical_status,"mission_type":mission,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
+    result={"float_id":float_id,"float_model":float_model,"manufacturer_name":manufacturer_name,"mission_type":mission,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
         "recovery_transport_status":recovery_transport_status,
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
