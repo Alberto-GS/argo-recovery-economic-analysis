@@ -96,19 +96,22 @@ def _build_assessment_pdf(results):
     ])
     add_table("Recovery & transport assessment", [
         ("Recovery location → Laboratory", (
-            "Unknown — excluded from economic calculations"
-            if results.get("recovery_transport_status", "Unknown") == "Unknown"
-            else f"{results.get('recovery_transport_status')}: €{results.get('recovery_transport_cost', 0):,.2f}"
+            ("Unknown" if results.get("recovery_transport_status", "Unknown") == "Unknown"
+             else "In-kind — no additional monetary cost" if results.get("recovery_transport_status") == "In-kind"
+             else "Not applicable" if results.get("recovery_transport_status") == "Not applicable"
+             else f"{results.get('recovery_transport_status')}: €{results.get('recovery_transport_cost', 0):,.2f}")
         )),
         ("Laboratory → Manufacturer", (
             "Not required" if results.get("manufacturer_shipment_required") == "No"
             else "Not yet determined" if results.get("manufacturer_shipment_required") == "Not yet determined"
-            else (
-                "Unknown — excluded from economic calculations"
-                if results.get("manufacturer_transport_status") == "Unknown"
-                else f"{results.get('manufacturer_transport_status')}: €{results.get('manufacturer_transport_cost', 0):,.2f}"
-            )
+            else f"{results.get('manufacturer_transport_status')}: " + (f"€{results.get('manufacturer_transport_cost', 0):,.2f}" if results.get("manufacturer_transport_cost") is not None else "no monetary amount recorded")
         )),
+        ("Manufacturer → Laboratory", (
+            "Not applicable" if results.get("return_shipment_authorised") in ("No", "Not applicable")
+            else "Not yet determined" if results.get("return_shipment_authorised") == "Not yet determined"
+            else f"{results.get('return_transport_status')}: " + (f"€{results.get('return_transport_cost', 0):,.2f}" if results.get("return_transport_cost") is not None else "unknown")
+        )),
+        ("Total Transport Cost", f"{results.get('total_transport_status', 'Incomplete')}: €{results.get('total_transport_cost', 0):,.2f}"),
     ])
     story.extend([
         Spacer(1, 4*mm),
@@ -1260,22 +1263,25 @@ if page == "Assessment":
         "kept outside the economic calculations and reported as unavailable."
     )
 
+    # Leg 1: recovery location to laboratory. In-kind means no additional
+    # monetary expenditure and is recorded without assigning an imputed value.
     st.subheader("Recovery Location → Laboratory")
     recovery_transport_status = st.selectbox(
-        "Transport Cost Availability",
-        ["Unknown", "Estimated cost available", "Actual cost known"],
+        "Recovery Cost Classification",
+        ["Unknown", "Estimated", "Actual", "In-kind", "Not applicable"],
         index=0,
         key="a_recovery_transport_status",
     )
     recovery_transport_cost = None
-    if recovery_transport_status != "Unknown":
+    if recovery_transport_status in ("Estimated", "Actual"):
         recovery_transport_cost = st.number_input(
-            "Transport Cost (€)",
-            min_value=0.0,
-            value=0.0,
-            step=50.0,
-            key="a_recovery_transport_cost",
+            "Recovery / Transport Cost (€)", min_value=0.0, value=0.0,
+            step=50.0, key="a_recovery_transport_cost",
         )
+    elif recovery_transport_status == "In-kind":
+        st.caption("Existing resources or operations were used; no additional monetary cost is recorded.")
+    elif recovery_transport_status == "Not applicable":
+        st.caption("This cost does not apply to the assessment.")
 
     st.divider()
     st.subheader("Laboratory → Manufacturer")
@@ -1287,21 +1293,81 @@ if page == "Assessment":
     )
     manufacturer_transport_status = "Not applicable"
     manufacturer_transport_cost = None
+    return_shipment_authorised = "Not applicable"
+    return_transport_status = "Not applicable"
+    return_transport_cost = None
     if manufacturer_shipment_required == "Yes":
         manufacturer_transport_status = st.selectbox(
-            "Transport Cost Availability",
-            ["Unknown", "Estimated cost available", "Actual cost known"],
+            "Manufacturer shipment cost",
+            ["Unknown", "Estimated", "Actual"],
             index=0,
             key="a_manufacturer_transport_status",
         )
-        if manufacturer_transport_status != "Unknown":
+        if manufacturer_transport_status in ("Estimated", "Actual"):
             manufacturer_transport_cost = st.number_input(
-                "Transport Cost (€)",
-                min_value=0.0,
-                value=0.0,
-                step=50.0,
-                key="a_manufacturer_transport_cost",
+                "Laboratory → Manufacturer Cost (€)", min_value=0.0,
+                value=0.0, step=50.0, key="a_manufacturer_transport_cost",
             )
+
+        return_shipment_authorised = st.selectbox(
+            "Is return shipment from the manufacturer to the laboratory authorised by the float owner?",
+            ["Not yet determined", "No", "Yes"],
+            index=0,
+            key="a_return_shipment_authorised",
+        )
+        if return_shipment_authorised == "Yes":
+            st.divider()
+            st.subheader("Manufacturer → Laboratory")
+            return_transport_status = st.selectbox(
+                "Return shipment cost",
+                ["Unknown", "Estimated", "Actual"],
+                index=0,
+                key="a_return_transport_status",
+            )
+            if return_transport_status in ("Estimated", "Actual"):
+                return_transport_cost = st.number_input(
+                    "Manufacturer → Laboratory Cost (€)", min_value=0.0,
+                    value=0.0, step=50.0, key="a_return_transport_cost",
+                )
+        elif return_shipment_authorised == "No":
+            st.caption("Return transport is not included because it has not been authorised by the float owner.")
+        else:
+            st.caption("The return shipment decision is pending; total transport cost will be marked as incomplete.")
+
+    # Total Transport Cost includes only applicable monetary costs. Unknown
+    # applicable costs or pending route decisions make the total incomplete.
+    applicable_transport_legs = []
+    if recovery_transport_status != "Not applicable":
+        applicable_transport_legs.append((recovery_transport_status, recovery_transport_cost))
+    transport_decision_pending = manufacturer_shipment_required == "Not yet determined"
+    if manufacturer_shipment_required == "Yes":
+        applicable_transport_legs.append((manufacturer_transport_status, manufacturer_transport_cost))
+        if return_shipment_authorised == "Not yet determined":
+            transport_decision_pending = True
+        elif return_shipment_authorised == "Yes":
+            applicable_transport_legs.append((return_transport_status, return_transport_cost))
+
+    unknown_transport_cost = any(status == "Unknown" for status, _ in applicable_transport_legs)
+    estimated_transport_cost = any(status == "Estimated" for status, _ in applicable_transport_legs)
+    incomplete_transport = transport_decision_pending or unknown_transport_cost
+    total_transport_cost = sum(
+        cost or 0.0 for status, cost in applicable_transport_legs
+        if status in ("Actual", "Estimated")
+    )
+    if incomplete_transport:
+        total_transport_status = "Incomplete"
+    elif estimated_transport_cost:
+        total_transport_status = "Estimated"
+    else:
+        total_transport_status = "Actual"
+
+    st.markdown("**Total Transport Cost**")
+    if total_transport_status == "Incomplete":
+        st.write(f"Incomplete — known / estimated subtotal: €{total_transport_cost:,.2f}")
+        st.caption("This subtotal is not a confirmed total; at least one applicable cost or route decision is unknown or pending.")
+    else:
+        st.write(f"{total_transport_status}: €{total_transport_cost:,.2f}")
+    st.caption("In-kind recovery uses are recorded but are not assigned an imputed monetary value. Unknown costs are not treated as zero.")
 
     st.subheader("Customs & Import Assessment")
     tax_rate=st.number_input("Applicable Tax Rate (%)",min_value=0.0,max_value=100.0,value=20.0,step=0.5,key="a_tax")
@@ -1335,7 +1401,12 @@ if page == "Assessment":
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
         "manufacturer_transport_status":manufacturer_transport_status,
-        "manufacturer_transport_cost":manufacturer_transport_cost}
+        "manufacturer_transport_cost":manufacturer_transport_cost,
+        "return_shipment_authorised":return_shipment_authorised,
+        "return_transport_status":return_transport_status,
+        "return_transport_cost":return_transport_cost,
+        "total_transport_cost":total_transport_cost,
+        "total_transport_status":total_transport_status}
     # Results are updated only when the user explicitly validates the current
     # Assessment. This avoids silently carrying forward an older snapshot.
     st.divider()
@@ -1409,19 +1480,16 @@ elif page == "Results":
         st.divider()
         st.subheader("Recovery & Transport")
         def _transport_display(status, cost):
-            if status == "Unknown":
-                return "Unknown — excluded from economic calculations"
-            if status == "Not applicable":
-                return "Not applicable"
-            label = "Actual cost" if status == "Actual cost known" else "Estimated cost"
+            if status in ("Unknown", "Not applicable", "In-kind"):
+                return {"Unknown": "Unknown — not treated as zero",
+                        "Not applicable": "Not applicable",
+                        "In-kind": "In-kind — no additional monetary cost"}[status]
+            label = "Actual" if status == "Actual" else "Estimated"
             return f"{label}: €{cost:,.2f}" if cost is not None else label
 
         transport_col1, transport_col2 = st.columns(2)
         transport_col1.markdown("**Recovery location → Laboratory**")
-        transport_col1.write(
-            _transport_display(r.get("recovery_transport_status", "Unknown"),
-                               r.get("recovery_transport_cost"))
-        )
+        transport_col1.write(_transport_display(r.get("recovery_transport_status", "Unknown"), r.get("recovery_transport_cost")))
         transport_col2.markdown("**Laboratory → Manufacturer**")
         shipment_required = r.get("manufacturer_shipment_required", "Not yet determined")
         if shipment_required == "No":
@@ -1429,14 +1497,26 @@ elif page == "Results":
         elif shipment_required == "Not yet determined":
             transport_col2.write("Not yet determined")
         else:
-            transport_col2.write(
-                _transport_display(r.get("manufacturer_transport_status", "Unknown"),
-                                   r.get("manufacturer_transport_cost"))
-            )
-        st.caption(
-            "Transport costs are reported separately and are not currently included "
-            "in the existing economic indicators. Unknown costs do not affect their calculation."
-        )
+            transport_col2.write(_transport_display(r.get("manufacturer_transport_status", "Unknown"), r.get("manufacturer_transport_cost")))
+
+        if shipment_required == "Yes":
+            st.markdown("**Manufacturer → Laboratory**")
+            return_authorised = r.get("return_shipment_authorised", "Not yet determined")
+            if return_authorised == "No":
+                st.write("Not authorised by the float owner — excluded")
+            elif return_authorised == "Not yet determined":
+                st.write("Not yet determined")
+            else:
+                st.write(_transport_display(r.get("return_transport_status", "Unknown"), r.get("return_transport_cost")))
+
+        total_status = r.get("total_transport_status", "Incomplete")
+        total_cost = r.get("total_transport_cost", 0.0)
+        st.markdown("**Total Transport Cost**")
+        if total_status == "Incomplete":
+            st.write(f"Incomplete — known / estimated subtotal: €{total_cost:,.2f}")
+        else:
+            st.write(f"{total_status}: €{total_cost:,.2f}")
+        st.caption("Transport costs are reported separately and do not alter RFVI, RUF, RFF, RTV, Book Value or Recommended Recovery Pathway. Unknown applicable costs are not treated as zero.")
 
         st.divider()
         st.subheader("Technical Assessment")
@@ -1568,6 +1648,14 @@ elif page == "Results":
             ("RUF (%)", r.get("ruf")),
             ("RFF (%)", r.get("rff")),
             ("Recommended Recovery Pathway", r.get("recovery_pathway")),
+            ("Recovery Location → Laboratory status", r.get("recovery_transport_status")),
+            ("Recovery Location → Laboratory cost (€)", r.get("recovery_transport_cost")),
+            ("Laboratory → Manufacturer status", r.get("manufacturer_transport_status") if r.get("manufacturer_shipment_required") == "Yes" else r.get("manufacturer_shipment_required")),
+            ("Laboratory → Manufacturer cost (€)", r.get("manufacturer_transport_cost")),
+            ("Manufacturer → Laboratory status", r.get("return_transport_status") if r.get("return_shipment_authorised") == "Yes" else r.get("return_shipment_authorised")),
+            ("Manufacturer → Laboratory cost (€)", r.get("return_transport_cost")),
+            ("Total Transport Cost Status", r.get("total_transport_status")),
+            ("Total Transport Cost (€)", r.get("total_transport_cost")),
         ]
         import pandas as pd
         csv_data = pd.DataFrame(export_rows, columns=["Assessment item", "Result"]).to_csv(index=False)
@@ -1822,25 +1910,35 @@ elif page == "Methodology":
     st.subheader("9. Recovery & Transport Assessment")
     st.write(
         "The Recovery & Transport Assessment records the availability and value "
-        "of two potential transport legs: from the recovery location to the "
-        "laboratory, and from the laboratory to the manufacturer when required."
+        "of three potential transport legs: from the recovery location to the "
+        "laboratory, from the laboratory to the manufacturer when required, "
+        "and return transport from the manufacturer to the laboratory when "
+        "authorised by the float owner."
     )
     st.write(
-        "Transport costs can be entered as actual costs or estimates. When a cost "
-        "is unknown, it is excluded from the economic calculations and reported "
-        "as unavailable. An unknown cost is not treated as zero and does not "
-        "prevent the other ARAT indicators from being calculated. The shipment "
-        "to the manufacturer can also be marked as not required or not yet determined."
+        "Applicable transport costs are classified as Actual, Estimated or Unknown. "
+        "The recovery leg also allows In-kind, which records the use of existing "
+        "resources without assigning an imputed monetary value, and Not applicable. "
+        "The manufacturer shipment can be marked as required, not required or not "
+        "yet determined. When shipment is required, the owner's authorisation for "
+        "return transport is recorded separately. A return cost is included only "
+        "when that shipment is authorised. Unknown applicable costs and pending "
+        "route decisions make Total Transport Cost Incomplete; the known / estimated "
+        "subtotal is still displayed but is not presented as a confirmed total. "
+        "Unknown costs are never treated as zero and do not affect the existing "
+        "technical indicators or Recommended Recovery Pathway."
     )
 
     st.divider()
     st.subheader("10. Scope and Limitations")
     st.write(
-        "Transport costs are displayed separately and are not currently included "
-        "in the existing economic indicators. Consequently, an economic assessment "
-        "with missing transport costs should be interpreted as incomplete with "
-        "respect to logistics. Reference costs used to estimate replacement cost "
-        "are indicative and may be adjusted by each partner."
+        "Total Transport Cost is reported as Actual, Estimated or Incomplete and "
+        "remains a separate logistics indicator. It does not alter the existing "
+        "RFVI, RUF, RFF, RTV, Book Value or Recommended Recovery Pathway. When "
+        "applicable transport information is incomplete, the known / estimated "
+        "subtotal is shown without implying that it is the final total. Reference "
+        "costs used to estimate replacement cost are indicative and may be adjusted "
+        "by each partner."
     )
 
 else:
