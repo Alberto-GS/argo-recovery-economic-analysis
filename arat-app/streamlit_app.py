@@ -751,6 +751,21 @@ button[data-testid="stBaseButton-secondary"]:hover {
   border-bottom:0 !important;
 }
 
+/* Stage 1 results reuse the established light ARAT table treatment. */
+.arat-stage1-table { margin:0 0 4px 0 !important; }
+.arat-stage1-table th:first-child,
+.arat-stage1-table td:first-child { width:29% !important; }
+.arat-stage1-note {
+  background:#EAF4F8 !important;
+  border:1px solid #C9DFE9 !important;
+  border-left:5px solid #006F9D !important;
+  border-radius:9px !important;
+  padding:14px 18px !important;
+  color:#263746 !important;
+  margin:8px 0 14px 0 !important;
+  line-height:1.55 !important;
+}
+
 /* Metrics, alerts and tables */
 [data-testid="stMetric"] {background:#FFFFFF;border:1px solid var(--arat-line);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(16,42,67,.035);}
 [data-testid="stMetricLabel"] p {color:var(--arat-muted) !important;font-weight:600;font-size:.82rem;}
@@ -1490,13 +1505,31 @@ elif page == "Results":
             ("Preliminary Recovery Cost", (f"{r.get('total_transport_status', 'Incomplete')}: €{r.get('total_transport_cost', 0.0):,.2f}" if r.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: €{r.get('total_transport_cost', 0.0):,.2f}")),
             ("Potential Value", r.get("potential_value", "Not assessed")),
         ]
-        st.table(pd.DataFrame(stage1_rows, columns=["Assessment dimension", "Result"]))
+        stage1_table_rows = "".join(
+            f"<tr><td>{html.escape(str(dimension))}</td><td>{html.escape(str(value))}</td></tr>"
+            for dimension, value in stage1_rows
+        )
+        stage1_table_html = (
+            '<div class="arat-rfvi-table-wrap"><table class="arat-rfvi-details-table arat-stage1-table">'
+            '<thead><tr><th>Assessment dimension</th><th>Result</th></tr></thead>'
+            f'<tbody>{stage1_table_rows}</tbody></table></div>'
+        )
+        st.markdown(stage1_table_html, unsafe_allow_html=True)
         st.markdown("**Recovery Recommendation**")
-        st.info("Decision logic not yet implemented. The four approved outcomes are: Recovery Recommended; Recovery Recommended – Further Assessment Required; Recovery Not Recommended; and Insufficient Information.")
+        st.markdown(
+            "<div class='arat-stage1-note'>"
+            "Decision logic not yet implemented. The four approved outcomes are: "
+            "Recovery Recommended; Recovery Recommended – Further Assessment Required; "
+            "Recovery Not Recommended; and Insufficient Information."
+            "</div>",
+            unsafe_allow_html=True,
+        )
         st.markdown("**Decision Rationale**")
         st.caption("A reasoned recommendation will appear here once the decision rules for combining the five assessment dimensions have been defined and approved.")
 
         st.divider()
+        st.subheader("Stage 2 – Refurbishment Decision")
+        st.caption("Post-recovery assessment based on the recovered float's technical condition, refurbishment feasibility, economic viability and operational suitability.")
         # Keep the float identity visible, but make the economic outputs the main focus.
         st.subheader("Float Summary")
         c1, c2, c3 = st.columns(3)
