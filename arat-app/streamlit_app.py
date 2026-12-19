@@ -2,6 +2,7 @@ from datetime import date
 from io import BytesIO
 import html
 import streamlit as st
+import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
