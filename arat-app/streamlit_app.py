@@ -1263,58 +1263,66 @@ if page == "Assessment":
         "kept outside the economic calculations and reported as unavailable."
     )
 
+    # Present the first two transport legs side by side for a more compact layout.
+    transport_col1, transport_col2 = st.columns(2)
+
     # Leg 1: recovery location to laboratory. In-kind means no additional
     # monetary expenditure and is recorded without assigning an imputed value.
-    st.subheader("Recovery Location → Laboratory")
-    recovery_transport_status = st.selectbox(
-        "Recovery Cost Classification",
-        ["Unknown", "Estimated", "Actual", "In-kind", "Not applicable"],
-        index=0,
-        key="a_recovery_transport_status",
-    )
-    recovery_transport_cost = None
-    if recovery_transport_status in ("Estimated", "Actual"):
-        recovery_transport_cost = st.number_input(
-            "Recovery / Transport Cost (€)", min_value=0.0, value=0.0,
-            step=50.0, key="a_recovery_transport_cost",
-        )
-    elif recovery_transport_status == "In-kind":
-        st.caption("Existing resources or operations were used; no additional monetary cost is recorded.")
-    elif recovery_transport_status == "Not applicable":
-        st.caption("This cost does not apply to the assessment.")
-
-    st.divider()
-    st.subheader("Laboratory → Manufacturer")
-    manufacturer_shipment_required = st.selectbox(
-        "Is shipment to the manufacturer required?",
-        ["Not yet determined", "No", "Yes"],
-        index=0,
-        key="a_manufacturer_shipment_required",
-    )
-    manufacturer_transport_status = "Not applicable"
-    manufacturer_transport_cost = None
-    return_shipment_authorised = "Not applicable"
-    return_transport_status = "Not applicable"
-    return_transport_cost = None
-    if manufacturer_shipment_required == "Yes":
-        manufacturer_transport_status = st.selectbox(
-            "Manufacturer shipment cost",
-            ["Unknown", "Estimated", "Actual"],
+    with transport_col1:
+        st.subheader("Recovery Location → Laboratory")
+        recovery_transport_status = st.selectbox(
+            "Recovery Cost Classification",
+            ["Unknown", "Estimated", "Actual", "In-kind", "Not applicable"],
             index=0,
-            key="a_manufacturer_transport_status",
+            key="a_recovery_transport_status",
         )
-        if manufacturer_transport_status in ("Estimated", "Actual"):
-            manufacturer_transport_cost = st.number_input(
-                "Laboratory → Manufacturer Cost (€)", min_value=0.0,
-                value=0.0, step=50.0, key="a_manufacturer_transport_cost",
+        recovery_transport_cost = None
+        if recovery_transport_status in ("Estimated", "Actual"):
+            recovery_transport_cost = st.number_input(
+                "Recovery / Transport Cost (€)", min_value=0.0, value=0.0,
+                step=50.0, key="a_recovery_transport_cost",
             )
+        elif recovery_transport_status == "In-kind":
+            st.caption("Existing resources or operations were used; no additional monetary cost is recorded.")
+        elif recovery_transport_status == "Not applicable":
+            st.caption("This cost does not apply to the assessment.")
 
-        return_shipment_authorised = st.selectbox(
-            "Is return shipment from the manufacturer to the laboratory authorised by the float owner?",
+    with transport_col2:
+        st.subheader("Laboratory → Manufacturer")
+        manufacturer_shipment_required = st.selectbox(
+            "Is shipment to the manufacturer required?",
             ["Not yet determined", "No", "Yes"],
             index=0,
-            key="a_return_shipment_authorised",
+            key="a_manufacturer_shipment_required",
         )
+        manufacturer_transport_status = "Not applicable"
+        manufacturer_transport_cost = None
+        return_shipment_authorised = "Not applicable"
+        return_transport_status = "Not applicable"
+        return_transport_cost = None
+        if manufacturer_shipment_required == "Yes":
+            manufacturer_transport_status = st.selectbox(
+                "Manufacturer shipment cost",
+                ["Unknown", "Estimated", "Actual"],
+                index=0,
+                key="a_manufacturer_transport_status",
+            )
+            if manufacturer_transport_status in ("Estimated", "Actual"):
+                manufacturer_transport_cost = st.number_input(
+                    "Laboratory → Manufacturer Cost (€)", min_value=0.0,
+                    value=0.0, step=50.0, key="a_manufacturer_transport_cost",
+                )
+
+            return_shipment_authorised = st.selectbox(
+                "Is return shipment from the manufacturer to the laboratory authorised by the float owner?",
+                ["Not yet determined", "No", "Yes"],
+                index=0,
+                key="a_return_shipment_authorised",
+            )
+
+    # Leg 3 is displayed below the two columns, at full width, only when
+    # shipment to the manufacturer is required and return is authorised.
+    if manufacturer_shipment_required == "Yes":
         if return_shipment_authorised == "Yes":
             st.divider()
             st.subheader("Manufacturer → Laboratory")
