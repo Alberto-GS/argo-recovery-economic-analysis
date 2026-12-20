@@ -1287,10 +1287,18 @@ if page == "Assessment":
     sensor_scores={}
     if selected:
         st.subheader("Additional Instrument Assessment")
-        st.caption(
-            "RFVI weighting: Additional instruments are weighted individually according "
-            "to their replacement cost relative to the total replacement cost of the float. "
-            "Their contribution to the RFVI therefore reflects their relative economic value."
+        st.markdown(
+            "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+            "border-left:5px solid #006F9D;border-radius:9px;"
+            "padding:12px 16px;color:#263746;margin:8px 0 16px 0;'>"
+            "<strong>RFVI weighting – BGC instrumentation.</strong> Biogeochemical "
+            "sensors used in BGC-Argo (e.g. oxygen, nitrate, pH, chlorophyll and "
+            "particle sensors) are weighted individually according to their respective "
+            "replacement costs. Their contribution to the RFVI reflects their relative "
+            "economic value within the float's total replacement cost. "
+            "Floats without additional BGC instrumentation are not penalised for its absence."
+            "</div>",
+            unsafe_allow_html=True,
         )
         l,r=st.columns(2)
         for i,sensor in enumerate(selected):
