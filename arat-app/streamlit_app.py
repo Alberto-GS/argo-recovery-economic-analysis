@@ -1287,6 +1287,11 @@ if page == "Assessment":
     sensor_scores={}
     if selected:
         st.subheader("Additional Instrument Assessment")
+        st.caption(
+            "RFVI weighting: Additional instruments are weighted individually according "
+            "to their replacement cost relative to the total replacement cost of the float. "
+            "Their contribution to the RFVI therefore reflects their relative economic value."
+        )
         l,r=st.columns(2)
         for i,sensor in enumerate(selected):
             with (l if i%2==0 else r):
