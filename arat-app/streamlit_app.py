@@ -1545,7 +1545,15 @@ elif page == "Results":
     st.caption("Summary of the latest validated assessment from the Assessment section.")
 
     if not r:
-        st.info("Complete the Assessment page first. Results will appear here.")
+        st.markdown(
+            "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+            "border-left:5px solid #006F9D;border-radius:9px;"
+            "padding:14px 18px;color:#263746;margin:12px 0 18px 0;'>"
+            "<strong>Assessment pending.</strong> Complete and validate an assessment "
+            "on the Assessment page to display the results here."
+            "</div>",
+            unsafe_allow_html=True,
+        )
     else:
         # Keep the float identity visible, but make the economic outputs the main focus.
         st.subheader("Float Summary")
