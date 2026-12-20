@@ -71,6 +71,15 @@ def _build_assessment_pdf(results):
         ("Recovery location", results.get("recovery_location")),
         ("Current technical status", results.get("technical_status")),
     ])
+    add_table("Stage 1 – Recovery Decision", [
+        ("Operational History", f"Age: {results.get('operational_age', 0.0):.2f} years; completed cycles: {results.get('completed_cycles', '—')}; maximum operating depth: {results.get('maximum_profile_depth', '—')} dbar; known anomalies: {results.get('known_anomalies') or 'Not recorded'}"),
+        ("Technical Information", results.get("known_technical_information") or "Not recorded"),
+        ("Recovery Feasibility", results.get("recovery_feasibility", "Not assessed")),
+        ("Preliminary Recovery Cost", (f"{results.get('total_transport_status', 'Incomplete')}: €{results.get('total_transport_cost', 0.0):,.2f}" if results.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: €{results.get('total_transport_cost', 0.0):,.2f}")),
+        ("Potential Value", results.get("potential_value", "Not assessed")),
+        ("Recovery Recommendation", "Decision rules not yet implemented"),
+        ("Decision Rationale", "Not available until the Stage 1 decision rules are defined and approved."),
+    ])
     add_table("Economic assessment", [
         ("Residual Technical Value (RTV)", f"€{results['residual_technical_value']:,.2f}"),
         ("Book Value", f"€{results['book_value']:,.2f}"),
@@ -1496,38 +1505,6 @@ elif page == "Results":
     if not r:
         st.info("Complete the Assessment page first. Results will appear here.")
     else:
-        st.subheader("Stage 1 – Recovery Decision")
-        st.caption("Pre-recovery assessment based on the information available before the float is recovered.")
-        stage1_rows = [
-            ("Operational History", f"Age: {r.get('operational_age', 0.0):.2f} years; completed cycles: {r.get('completed_cycles', '—')}; maximum operating depth: {r.get('maximum_profile_depth', '—')} dbar; known anomalies: {r.get('known_anomalies') or 'Not recorded'}"),
-            ("Technical Information", r.get("known_technical_information") or "Not recorded"),
-            ("Recovery Feasibility", r.get("recovery_feasibility", "Not assessed")),
-            ("Preliminary Recovery Cost", (f"{r.get('total_transport_status', 'Incomplete')}: €{r.get('total_transport_cost', 0.0):,.2f}" if r.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: €{r.get('total_transport_cost', 0.0):,.2f}")),
-            ("Potential Value", r.get("potential_value", "Not assessed")),
-        ]
-        stage1_table_rows = "".join(
-            f"<tr><td>{html.escape(str(dimension))}</td><td>{html.escape(str(value))}</td></tr>"
-            for dimension, value in stage1_rows
-        )
-        stage1_table_html = (
-            '<div class="arat-rfvi-table-wrap"><table class="arat-rfvi-details-table arat-stage1-table">'
-            '<thead><tr><th>Assessment dimension</th><th>Result</th></tr></thead>'
-            f'<tbody>{stage1_table_rows}</tbody></table></div>'
-        )
-        st.markdown(stage1_table_html, unsafe_allow_html=True)
-        st.markdown("**Recovery Recommendation**")
-        st.markdown(
-            "<div class='arat-stage1-note'>"
-            "Decision logic not yet implemented. The four approved outcomes are: "
-            "Recovery Recommended; Recovery Recommended – Further Assessment Required; "
-            "Recovery Not Recommended; and Insufficient Information."
-            "</div>",
-            unsafe_allow_html=True,
-        )
-        st.markdown("**Decision Rationale**")
-        st.caption("A reasoned recommendation will appear here once the decision rules for combining the five assessment dimensions have been defined and approved.")
-
-        st.divider()
         st.subheader("Stage 2 – Refurbishment Decision")
         st.caption("Post-recovery assessment based on the recovered float's technical condition, refurbishment feasibility, economic viability and operational suitability.")
         # Keep the float identity visible, but make the economic outputs the main focus.
@@ -1564,47 +1541,6 @@ elif page == "Results":
             f"Residual value assumption: {r['residual_value_rate']:.2f}% of original purchase price "
             f"(€{r['purchase_price']:,.2f})."
         )
-
-        st.divider()
-        st.subheader("Recovery & Transport")
-        def _transport_display(status, cost):
-            if status in ("Unknown", "Not applicable", "In-kind"):
-                return {"Unknown": "Unknown — not treated as zero",
-                        "Not applicable": "Not applicable",
-                        "In-kind": "In-kind — no additional monetary cost"}[status]
-            label = "Actual" if status == "Actual" else "Estimated"
-            return f"{label}: €{cost:,.2f}" if cost is not None else label
-
-        transport_col1, transport_col2 = st.columns(2)
-        transport_col1.markdown("**Recovery location → Laboratory**")
-        transport_col1.write(_transport_display(r.get("recovery_transport_status", "Unknown"), r.get("recovery_transport_cost")))
-        transport_col2.markdown("**Laboratory → Manufacturer**")
-        shipment_required = r.get("manufacturer_shipment_required", "Not yet determined")
-        if shipment_required == "No":
-            transport_col2.write("Not required")
-        elif shipment_required == "Not yet determined":
-            transport_col2.write("Not yet determined")
-        else:
-            transport_col2.write(_transport_display(r.get("manufacturer_transport_status", "Unknown"), r.get("manufacturer_transport_cost")))
-
-        if shipment_required == "Yes":
-            st.markdown("**Manufacturer → Laboratory**")
-            return_authorised = r.get("return_shipment_authorised", "Not yet determined")
-            if return_authorised == "No":
-                st.write("Not authorised by the float owner — excluded")
-            elif return_authorised == "Not yet determined":
-                st.write("Not yet determined")
-            else:
-                st.write(_transport_display(r.get("return_transport_status", "Unknown"), r.get("return_transport_cost")))
-
-        total_status = r.get("total_transport_status", "Incomplete")
-        total_cost = r.get("total_transport_cost", 0.0)
-        st.markdown("**Total Transport Cost**")
-        if total_status == "Incomplete":
-            st.write(f"Incomplete — known / estimated subtotal: €{total_cost:,.2f}")
-        else:
-            st.write(f"{total_status}: €{total_cost:,.2f}")
-        st.caption("Transport costs are reported separately and do not alter RFVI, RUF, RFF, RTV, Book Value or Recommended Recovery Pathway. Unknown applicable costs are not treated as zero.")
 
         st.divider()
         st.subheader("Technical Assessment")
