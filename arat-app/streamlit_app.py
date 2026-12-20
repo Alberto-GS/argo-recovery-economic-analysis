@@ -33,6 +33,22 @@ def _build_assessment_pdf(results):
         name="ARATv2Small", parent=styles["BodyText"],
         fontSize=8, leading=11, textColor=colors.HexColor("#607789")
     ))
+    styles.add(ParagraphStyle(
+        name="ARATv2TableCell", parent=styles["BodyText"],
+        fontName="Helvetica", fontSize=8, leading=10,
+        textColor=colors.HexColor("#263746"), spaceAfter=0
+    ))
+    styles.add(ParagraphStyle(
+        name="ARATv2TableHeader", parent=styles["ARATv2TableCell"],
+        fontName="Helvetica-Bold", textColor=colors.white
+    ))
+
+    def eur(value):
+        return f"€\u00a0{value:,.2f}"
+
+    def cell(value, style="ARATv2TableCell"):
+        text = str(value if value is not None else "Not available")
+        return Paragraph(html.escape(text), styles[style])
     story = [
         Paragraph("Argo Recovery Assessment Tool (ARAT)", styles["ARATv2Title"]),
         Paragraph("Assessment report — ARAT v3.0 Development", styles["ARATv2Small"]),
@@ -41,8 +57,8 @@ def _build_assessment_pdf(results):
 
     def add_table(title, rows):
         story.append(Paragraph(title, styles["ARATv2Section"]))
-        data = [["Item", "Assessment result"]] + [
-            [str(k), str(v if v is not None else "Not available")] for k, v in rows
+        data = [[cell("Item", "ARATv2TableHeader"), cell("Assessment result", "ARATv2TableHeader")]] + [
+            [cell(k), cell(v)] for k, v in rows
         ]
         table = Table(data, colWidths=[72*mm, 96*mm], repeatRows=1)
         table.setStyle(TableStyle([
@@ -66,7 +82,7 @@ def _build_assessment_pdf(results):
         ("Float ID", results.get("float_id")),
         ("Configuration", results.get("mission_type")),
         ("Installed additional instruments", ", ".join(results.get("installed_sensors", [])) or "None"),
-        ("Current replacement cost", f"€{results.get('current_replacement_cost', 0):,.2f}"),
+        ("Current replacement cost", eur(results.get("current_replacement_cost", 0))),
         ("Recovery date", results.get("recovery_date")),
         ("Recovery location", results.get("recovery_location")),
         ("Current technical status", results.get("technical_status")),
@@ -75,17 +91,17 @@ def _build_assessment_pdf(results):
         ("Operational History", f"Age: {results.get('operational_age', 0.0):.2f} years; completed cycles: {results.get('completed_cycles', '—')}; maximum operating depth: {results.get('maximum_profile_depth', '—')} dbar; known anomalies: {results.get('known_anomalies') or 'Not recorded'}"),
         ("Technical Information", results.get("known_technical_information") or "Not recorded"),
         ("Recovery Feasibility", results.get("recovery_feasibility", "Not assessed")),
-        ("Preliminary Recovery Cost", (f"{results.get('total_transport_status', 'Incomplete')}: €{results.get('total_transport_cost', 0.0):,.2f}" if results.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: €{results.get('total_transport_cost', 0.0):,.2f}")),
+        ("Preliminary Recovery Cost", (f"{results.get('total_transport_status', 'Incomplete')}: {eur(results.get('total_transport_cost', 0.0))}" if results.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: {eur(results.get('total_transport_cost', 0.0))}")),
         ("Potential Value", results.get("potential_value", "Not assessed")),
         ("Recovery Recommendation", "Decision rules not yet implemented"),
         ("Decision Rationale", "Not available until the Stage 1 decision rules are defined and approved."),
     ])
     add_table("Economic assessment", [
-        ("Residual Technical Value (RTV)", f"€{results['residual_technical_value']:,.2f}"),
-        ("Book Value", f"€{results['book_value']:,.2f}"),
+        ("Residual Technical Value (RTV)", eur(results["residual_technical_value"])),
+        ("Book Value", eur(results["book_value"])),
         ("Applicable Tax Rate", f"{results['applicable_tax_rate']:.2f}%"),
-        ("Estimated Import Charges", f"€{results['estimated_import_charges']:,.2f}"),
-        ("Original Purchase Price", f"€{results.get('purchase_price', 0):,.2f}"),
+        ("Estimated Import Charges", eur(results["estimated_import_charges"])),
+        ("Original Purchase Price", eur(results.get("purchase_price", 0))),
         ("Residual value assumption", f"{results.get('residual_value_rate', 0):.2f}%"),
     ])
     add_table("Technical assessment", [
@@ -109,19 +125,19 @@ def _build_assessment_pdf(results):
             ("Unknown" if results.get("recovery_transport_status", "Unknown") == "Unknown"
              else "In-kind — no additional monetary cost" if results.get("recovery_transport_status") == "In-kind"
              else "Not applicable" if results.get("recovery_transport_status") == "Not applicable"
-             else f"{results.get('recovery_transport_status')}: €{results.get('recovery_transport_cost', 0):,.2f}")
+             else f"{results.get('recovery_transport_status')}: {eur(results.get('recovery_transport_cost', 0))}")
         )),
         ("Laboratory → Manufacturer", (
             "Not required" if results.get("manufacturer_shipment_required") == "No"
             else "Not yet determined" if results.get("manufacturer_shipment_required") == "Not yet determined"
-            else f"{results.get('manufacturer_transport_status')}: " + (f"€{results.get('manufacturer_transport_cost', 0):,.2f}" if results.get("manufacturer_transport_cost") is not None else "no monetary amount recorded")
+            else f"{results.get('manufacturer_transport_status')}: " + (eur(results.get("manufacturer_transport_cost", 0)) if results.get("manufacturer_transport_cost") is not None else "no monetary amount recorded")
         )),
         ("Manufacturer → Laboratory", (
             "Not applicable" if results.get("return_shipment_authorised") in ("No", "Not applicable")
             else "Not yet determined" if results.get("return_shipment_authorised") == "Not yet determined"
-            else f"{results.get('return_transport_status')}: " + (f"€{results.get('return_transport_cost', 0):,.2f}" if results.get("return_transport_cost") is not None else "unknown")
+            else f"{results.get('return_transport_status')}: " + (eur(results.get("return_transport_cost", 0)) if results.get("return_transport_cost") is not None else "unknown")
         )),
-        ("Total Transport Cost", f"{results.get('total_transport_status', 'Incomplete')}: €{results.get('total_transport_cost', 0):,.2f}"),
+        ("Total Transport Cost", f"{results.get('total_transport_status', 'Incomplete')}: {eur(results.get('total_transport_cost', 0))}"),
     ])
     story.extend([
         Spacer(1, 4*mm),
