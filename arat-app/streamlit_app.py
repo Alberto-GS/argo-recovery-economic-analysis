@@ -1045,7 +1045,7 @@ DEFAULT_SENSOR_COSTS = {
     "Optical backscatter sensor": 5250.0,
     "Combined dual module (Chlorophyll + Backscatter)": 8000.0,
 }
-COMMON_WEIGHTS = {
+DEFAULT_COMMON_WEIGHTS = {
     "Hull / Pressure Case": 0.20,
     "Buoyancy System": 0.10,
     "Hydraulics": 0.10,
@@ -1061,6 +1061,8 @@ RFF_DEFAULTS = {
 }
 for k, v in DEFAULT_BASE_COSTS.items(): st.session_state.setdefault(f"base_{k}", v)
 for k, v in DEFAULT_SENSOR_COSTS.items(): st.session_state.setdefault(f"sensor_{k}", v)
+for k, v in DEFAULT_COMMON_WEIGHTS.items():
+    st.session_state.setdefault(f"rfvi_weight_{k}", v)
 for k, v in RFF_DEFAULTS.items():
     for option, score in v.items(): st.session_state.setdefault(f"rff_{k}_{option}", score)
 for k, v in {"Core":1.0,"BGC":1.5,"Deep":2.0}.items(): st.session_state.setdefault(f"residual_{k}",v)
@@ -1100,7 +1102,7 @@ def _calculate_current_assessment():
 
     common_scores = {
         name: int(st.session_state.get(f"score_{name}", 3 if name in ["Hull / Pressure Case", "Telemetry & Electronics"] else 5))
-        for name in COMMON_WEIGHTS
+        for name in DEFAULT_COMMON_WEIGHTS
     }
     sensor_scores = {sensor: int(st.session_state.get(f"score_sensor_{sensor}", 5)) for sensor in selected}
     all_scores = {**common_scores, **sensor_scores}
@@ -1109,8 +1111,12 @@ def _calculate_current_assessment():
     sensor_costs = {sensor: float(st.session_state.get(f"sensor_{sensor}", DEFAULT_SENSOR_COSTS[sensor])) for sensor in selected}
     replacement_cost = base_cost + sum(sensor_costs.values())
     common_block_share = base_cost / replacement_cost if replacement_cost else 0.0
-    common_weight_sum = sum(COMMON_WEIGHTS.values())
-    weights = {name: common_block_share * (weight / common_weight_sum) for name, weight in COMMON_WEIGHTS.items()}
+    common_weights = {
+        name: float(st.session_state.get(f"rfvi_weight_{name}", default))
+        for name, default in DEFAULT_COMMON_WEIGHTS.items()
+    }
+    common_weight_sum = sum(common_weights.values())
+    weights = {name: common_block_share * (weight / common_weight_sum) for name, weight in common_weights.items()}
     for sensor, cost in sensor_costs.items():
         weights[sensor] = cost / replacement_cost if replacement_cost else 0.0
     rfvi = (sum(all_scores[key] * weights[key] for key in weights) / 5 * 100) if replacement_cost > 0 else 0.0
@@ -1273,7 +1279,7 @@ if page == "Assessment":
         unsafe_allow_html=True,
     )
     common_scores={}
-    labels=list(COMMON_WEIGHTS)
+    labels=list(DEFAULT_COMMON_WEIGHTS)
     left,right=st.columns(2)
     for i,label in enumerate(labels):
         with (left if i%2==0 else right):
@@ -1464,8 +1470,9 @@ if page == "Assessment":
     sensor_costs={s:float(st.session_state[f"sensor_{s}"]) for s in selected}
     replacement_cost=base_cost+sum(sensor_costs.values())
     common_block_share=base_cost/replacement_cost if replacement_cost else 0.0
-    common_weight_sum=sum(COMMON_WEIGHTS.values())
-    weights={name:common_block_share*(w/common_weight_sum) for name,w in COMMON_WEIGHTS.items()}
+    common_weights={name:float(st.session_state.get(f"rfvi_weight_{name}",default)) for name,default in DEFAULT_COMMON_WEIGHTS.items()}
+    common_weight_sum=sum(common_weights.values())
+    weights={name:common_block_share*(w/common_weight_sum) for name,w in common_weights.items()}
     for sensor,cost in sensor_costs.items(): weights[sensor]=cost/replacement_cost if replacement_cost else 0.0
     all_scores={**common_scores,**sensor_scores}
     rfvi=(sum(all_scores[k]*weights[k] for k in weights)/5*100) if replacement_cost>0 else 0.0
@@ -2041,6 +2048,30 @@ else:
         </div>""",
         unsafe_allow_html=True,
     )
+    st.subheader("RFVI Common Subsystem Weights")
+    st.caption(
+        "Adjust the relative importance of the six common platform subsystems. "
+        "These values are normalised automatically, so they do not need to sum to 1.00. "
+        "The common subsystem block retains the platform-cost share of the total replacement cost; "
+        "additional instruments continue to receive individual weights proportional to their replacement costs."
+    )
+    weight_cols = st.columns(3)
+    for index, (subsystem, default_weight) in enumerate(DEFAULT_COMMON_WEIGHTS.items()):
+        with weight_cols[index % 3]:
+            st.number_input(
+                subsystem,
+                min_value=0.01,
+                max_value=1.0,
+                step=0.05,
+                format="%.2f",
+                key=f"rfvi_weight_{subsystem}",
+            )
+    current_weight_sum = sum(
+        float(st.session_state[f"rfvi_weight_{subsystem}"])
+        for subsystem in DEFAULT_COMMON_WEIGHTS
+    )
+    st.caption(f"Sum of relative RFVI subsystem weights: {current_weight_sum:.2f} (automatically normalised for calculation).")
+
     st.subheader("RFF Scoring Mappings")
     for criterion,options in RFF_DEFAULTS.items():
         st.markdown(f"**{criterion}**")
