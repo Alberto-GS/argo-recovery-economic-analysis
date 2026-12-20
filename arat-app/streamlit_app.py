@@ -1761,10 +1761,10 @@ elif page == "Results":
 elif page == "Methodology":
     st.header("Methodology")
     st.markdown(
-        "This section presents the definitions and decision logic used in "
-        "the ARAT v2.0 technical and economic assessment. It retains the "
-        "explanatory structure of the original ARAT v1.0 methodology, with "
-        "updates only where the assessment methodology has changed."
+        "This section describes the definitions, calculation methods and "
+        "decision logic currently implemented in ARAT v3.0. It explains how "
+        "the technical indicators, recovery pathway and supporting valuation "
+        "and logistics assessments are derived."
     )
 
     st.divider()
@@ -1776,9 +1776,13 @@ elif page == "Methodology":
         "components — hull / pressure case, buoyancy, hydraulics, battery, "
         "telemetry and electronics, and CTD sensor — together with each "
         "additional physical instrument installed. CTD is included in every "
-        "configuration. Additional instruments that are not installed are "
-        "excluded. Each assessed component contributes according to its "
-        "calculated weight, and the result is expressed on a 0–100 scale."
+        "configuration. In BGC-Argo configurations, additional biogeochemical "
+        "sensors (such as oxygen, nitrate, pH, chlorophyll fluorescence and "
+        "optical backscatter sensors) are assessed individually. Only "
+        "instruments actually installed on the float are included; instruments "
+        "that are not part of its configuration are excluded. Each assessed "
+        "component contributes according to its calculated weight, and the "
+        "result is expressed on a 0–100 scale."
     )
     st.markdown("**Why does it matter?**")
     st.write(
@@ -1793,19 +1797,23 @@ elif page == "Methodology":
     st.write(
         "A higher RFVI means that the assessed components are generally in "
         "better condition. A lower score indicates more significant technical "
-        "issues. The six common components retain the relative weighting "
-        "proportions used in ARAT v1.0, scaled according to the platform base "
-        "cost. Each installed additional instrument receives a weight "
-        "proportional to its reference cost. All component weights are then "
-        "normalised to sum to 100%. A combined dual module is treated as one "
-        "physical instrument, with one score and one reference cost. "
-        "Documentation & Traceability is assessed separately and does not "
-        "contribute to the RFVI."
+        "issues. The six common components share the platform's proportion of "
+        "the current replacement cost; their six user-editable relative weights "
+        "are normalised within that share. Each installed additional instrument, "
+        "including BGC sensors, receives a weight equal to its reference "
+        "replacement cost divided by the total replacement cost of the float. "
+        "Consequently, a float is not penalised for an instrument that is not "
+        "part of its configuration. All component weights together sum to 100%. "
+        "A combined dual module is treated as one physical instrument, with one "
+        "score and one reference cost. Documentation & Traceability is assessed "
+        "separately and does not contribute to the RFVI."
     )
     st.latex(r"RFVI=\frac{\sum_i(S_i\times W_i)}{5}\times100")
     st.write(
-        "where Sᵢ is the score assigned to component i (on a 1–5 scale) and "
-        "Wᵢ is its normalised weight (expressed as a fraction of 1)."
+        "where Sᵢ is the score assigned to component i (on a 0–5 scale) and "
+        "Wᵢ is its normalised weight (expressed as a fraction of 1). A score "
+        "of 0 represents a non-functional component; a score of 5 represents "
+        "a fully functional component."
     )
 
     st.divider()
@@ -1905,10 +1913,12 @@ elif page == "Methodology":
     st.subheader("5. Recommended Recovery Pathway")
     st.write(
         "Provides an automatic recommendation for the future management of "
-        "the recovered float. The pathway is determined through a simple "
-        "decision rule based on the six common technical components and all "
-        "additional physical instruments installed (excluding Documentation "
-        "& Traceability), together with the feasibility of refurbishment."
+        "the recovered float. It is determined directly from the individual "
+        "technical component scores and the four refurbishment-feasibility "
+        "inputs. It is not calculated from the RFVI, RUF, RFF or RTV composite "
+        "indicators, and it does not incorporate transport costs, Book Value "
+        "or estimated import charges. The recommendation therefore remains "
+        "a separate decision-support output rather than a combined score."
     )
     st.markdown(
         "- **Redeploy:** all assessed technical component scores are ≥3.\n"
@@ -1929,12 +1939,13 @@ elif page == "Methodology":
         unsafe_allow_html=True,
     )
     st.markdown(
-        "**Refurbishment feasibility criteria:** refurbishment is considered "
-        "feasible when the float cannot be directly redeployed but none of the "
-        "critical refurbishment criteria indicates a critical constraint: "
-        "manufacturer support must not be “None”, calibration must be available "
-        "or limited, spare parts must be available or partially available, and "
-        "repair feasibility must not be “Low”."
+        "**Refurbishment feasibility criteria:** when one or more technical "
+        "component scores are below 3, the pathway is set to **Refurbish** "
+        "unless at least one of the following conditions is met: manufacturer "
+        "support is “None”, calibration is “No”, spare-parts availability is "
+        "“No”, or repair feasibility is “Low”. If any of these conditions is "
+        "met, the pathway is set to **Retire**. If all assessed technical "
+        "component scores are at least 3, the pathway is **Redeploy**."
     )
 
     st.divider()
@@ -1954,6 +1965,13 @@ elif page == "Methodology":
         "and the competent customs authority."
     )
     st.latex(r"V_t=V_0\left(\frac{V_r}{V_0}\right)^{t/T}")
+    st.write(
+        "where Vₜ is the Book Value at the time of assessment; V₀ is the "
+        "original purchase price; Vᵣ is the residual value, calculated as "
+        "the selected residual-value percentage of the original purchase "
+        "price; t is the float's operational age in years, capped at its "
+        "estimated useful life; and T is the estimated useful life in years."
+    )
 
     st.divider()
     st.subheader("7. Operational Use Assumption")
@@ -1995,29 +2013,34 @@ elif page == "Methodology":
         "authorised by the float owner."
     )
     st.write(
-        "Applicable transport costs are classified as Actual, Estimated or Unknown. "
-        "The recovery leg also allows In-kind, which records the use of existing "
-        "resources without assigning an imputed monetary value, and Not applicable. "
-        "The manufacturer shipment can be marked as required, not required or not "
-        "yet determined. When shipment is required, the owner's authorisation for "
-        "return transport is recorded separately. A return cost is included only "
-        "when that shipment is authorised. Unknown applicable costs and pending "
-        "route decisions make Total Transport Cost Incomplete; the known / estimated "
-        "subtotal is still displayed but is not presented as a confirmed total. "
-        "Unknown costs are never treated as zero and do not affect the existing "
-        "technical indicators or Recommended Recovery Pathway."
+        "Each applicable transport leg is classified as Actual, Estimated or "
+        "Unknown. The recovery leg also allows In-kind, which records the use of "
+        "existing resources without assigning an imputed monetary value, and "
+        "Not applicable, which excludes that leg from the total. The manufacturer "
+        "shipment can be marked as required, not required or not yet determined. "
+        "When shipment is required, the owner's authorisation for return transport "
+        "is recorded separately; a return leg is included only when authorised. "
+        "Total Transport Cost is the sum of the applicable transport-leg costs "
+        "only. It is not a total recovery or refurbishment cost. Unknown applicable "
+        "costs or pending route decisions make Total Transport Cost Incomplete; "
+        "the known / estimated subtotal is still displayed but is not presented "
+        "as a confirmed total. Unknown costs are never treated as zero. This "
+        "transport assessment is optional and does not affect the technical "
+        "indicators or Recommended Recovery Pathway."
     )
 
     st.divider()
     st.subheader("10. Scope and Limitations")
     st.write(
-        "Total Transport Cost is reported as Actual, Estimated or Incomplete and "
-        "remains a separate logistics indicator. It does not alter the existing "
-        "RFVI, RUF, RFF, RTV, Book Value or Recommended Recovery Pathway. When "
-        "applicable transport information is incomplete, the known / estimated "
-        "subtotal is shown without implying that it is the final total. Reference "
-        "costs used to estimate replacement cost are indicative and may be adjusted "
-        "by each partner."
+        "Total Transport Cost is a logistics subtotal covering the applicable "
+        "transport legs; it must not be interpreted as the overall cost of "
+        "recovering and refurbishing a float. It is reported as Actual, Estimated "
+        "or Incomplete and remains separate from the technical and valuation "
+        "indicators. It does not alter RFVI, RUF, RFF, RTV, Book Value or the "
+        "Recommended Recovery Pathway. When transport information is incomplete, "
+        "the known / estimated subtotal is shown without implying that it is the "
+        "final transport total. Reference costs used to estimate replacement "
+        "cost are indicative and may be adjusted by each partner."
     )
 
 else:
