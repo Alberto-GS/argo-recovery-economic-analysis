@@ -1421,7 +1421,13 @@ if page == "Assessment":
         st.caption("This subtotal is not a confirmed total; at least one applicable cost or route decision is unknown or pending.")
     else:
         st.write(f"{total_transport_status}: €{total_transport_cost:,.2f}")
-    st.caption("In-kind recovery uses are recorded but are not assigned an imputed monetary value. Unknown costs are not treated as zero.")
+    st.caption(
+        "This section is optional and does not affect any ARAT calculations, indicators or assessment results."
+    )
+    st.caption(
+        "Any information entered is recorded for documentation purposes only and included in the generated PDF report. "
+        "Completing this section is not required to perform or validate an assessment."
+    )
 
     st.subheader("Customs & Import Assessment")
     st.markdown(
@@ -1505,8 +1511,6 @@ elif page == "Results":
     if not r:
         st.info("Complete the Assessment page first. Results will appear here.")
     else:
-        st.subheader("Stage 2 – Refurbishment Decision")
-        st.caption("Post-recovery assessment based on the recovered float's technical condition, refurbishment feasibility, economic viability and operational suitability.")
         # Keep the float identity visible, but make the economic outputs the main focus.
         st.subheader("Float Summary")
         c1, c2, c3 = st.columns(3)
