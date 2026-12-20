@@ -1553,6 +1553,27 @@ elif page == "Results":
         tech2.metric("RUF", f"{r['ruf']:.2f}%")
         tech3.metric("RFF", f"{r['rff']:.2f}%")
 
+        # Keep the RFVI details directly below the RFVI metric, aligned to its column.
+        rfvi_detail_cols = st.columns(3)
+        with rfvi_detail_cols[0]:
+            with st.expander("View RFVI component weights and scores"):
+                table_rows = []
+                for name, weight in r["rfvi_weights_used"].items():
+                    component = html.escape(str(name))
+                    score = html.escape(str(r["subsystem_scores"].get(name, "—")))
+                    percentage = f"{weight*100:.2f}%"
+                    table_rows.append(
+                        f"<tr><td>{component}</td><td>{score}</td><td>{percentage}</td></tr>"
+                    )
+                rfvi_table_html = (
+                    '<table class="arat-rfvi-details-table">'
+                    '<thead><tr><th>Component</th><th>Score (0–5)</th>'
+                    '<th>RFVI Weight</th></tr></thead>'
+                    '<tbody>' + "".join(table_rows) + '</tbody></table>'
+                )
+                st.markdown(rfvi_table_html, unsafe_allow_html=True)
+
+        st.subheader("Recommended Recovery Pathway")
         pathway = r["recovery_pathway"]
         if pathway == "Redeploy":
             pathway_bg, pathway_border, pathway_text, pathway_dot = (
@@ -1624,23 +1645,6 @@ elif page == "Results":
             """,
             unsafe_allow_html=True,
         )
-
-        with st.expander("View RFVI component weights and scores"):
-            table_rows = []
-            for name, weight in r["rfvi_weights_used"].items():
-                component = html.escape(str(name))
-                score = html.escape(str(r["subsystem_scores"].get(name, "—")))
-                percentage = f"{weight*100:.2f}%"
-                table_rows.append(
-                    f"<tr><td>{component}</td><td>{score}</td><td>{percentage}</td></tr>"
-                )
-            rfvi_table_html = (
-                '<table class="arat-rfvi-details-table">'
-                '<thead><tr><th>Component</th><th>Score (0–5)</th>'
-                '<th>RFVI Weight</th></tr></thead>'
-                '<tbody>' + "".join(table_rows) + '</tbody></table>'
-            )
-            st.markdown(rfvi_table_html, unsafe_allow_html=True)
 
         st.divider()
         st.subheader("Download Assessment Report")
