@@ -102,7 +102,7 @@ def _build_assessment_pdf(results):
         ("Book Value", eur(results["book_value"])),
         ("Applicable Tax Rate", f"{results['applicable_tax_rate']:.2f}%"),
         ("Estimated Import Charges", eur(results["estimated_import_charges"])),
-        ("Original Purchase Price", eur(results.get("purchase_price", 0))),
+        ("Original Acquisition Cost (estimated proxy)" if results.get("purchase_price_is_estimated") else "Original Acquisition Cost", eur(results.get("purchase_price", 0))),
         ("Residual value assumption", f"{results.get('residual_value_rate', 0):.2f}%"),
     ])
     add_table("Technical assessment", [
@@ -1134,7 +1134,14 @@ def _calculate_current_assessment():
     age = max(0.0, (recovery_date - deployment_date).days / 365.25)
     recovery_location = st.session_state.get("a_recovery_location", "North Atlantic Ocean")
     technical_status = st.session_state.get("a_status", "Operational with minor issues")
-    purchase_price = float(st.session_state.get("a_purchase", 30000.0))
+    purchase_unknown = bool(st.session_state.get("a_purchase_unknown", False))
+    platform_replacement_cost = float(
+        st.session_state.get(f"base_{mission}", DEFAULT_BASE_COSTS[mission])
+    )
+    purchase_price = (
+        platform_replacement_cost if purchase_unknown
+        else float(st.session_state.get("a_purchase", 30000.0))
+    )
     useful_life = float(st.session_state.get("a_life", 4.77))
     operational_capacity = int(st.session_state.get("a_capacity", 300))
     completed_cycles = int(st.session_state.get("a_cycles", 20))
@@ -1193,6 +1200,7 @@ def _calculate_current_assessment():
         "mission_type": mission, "deployment_date": deployment_date, "recovery_date": recovery_date,
         "operational_age": age, "recovery_location": recovery_location,
         "technical_status": technical_status, "purchase_price": purchase_price,
+        "purchase_price_is_estimated": purchase_unknown,
         "age": age, "useful_life": useful_life, "operational_capacity": operational_capacity,
         "completed_cycles": completed_cycles, "maximum_profile_depth": maximum_profile_depth,
         "known_anomalies": known_anomalies,
@@ -1309,9 +1317,24 @@ if page == "Assessment":
 
     st.divider()
     st.header("Economic Assessment")
+    purchase_unknown = st.checkbox(
+        "Original acquisition cost unknown", key="a_purchase_unknown"
+    )
+    if purchase_unknown:
+        st.markdown(
+            '<div style="background:#EAF4F8;border:1px solid #C9DFE9;'
+            'border-left:4px solid #006F9D;border-radius:8px;'
+            'padding:11px 14px;color:#263746;margin:6px 0 12px 0;">'
+            '<span style="color:#006F9D;font-weight:700;">ⓘ Estimated acquisition cost</span><br>'
+            'As the original acquisition cost is unknown, ARAT will use the corresponding '
+            '<strong>Current Platform Replacement Cost</strong> defined in the '
+            '<em>Parameters &amp; Reference Data</em> section as a proxy value for the '
+            'economic assessment.</div>',
+            unsafe_allow_html=True,
+        )
     purchase_price=st.number_input(
         "Original Purchase Price (€)", min_value=0.0, value=30000.0,
-        step=100.0, key="a_purchase",
+        step=100.0, key="a_purchase", disabled=purchase_unknown,
     )
     # These fields have been removed from Block 1 and will be presented in their agreed blocks.
     # Keep legacy result keys populated until those blocks are implemented.
@@ -1590,10 +1613,13 @@ if page == "Assessment":
     else: pathway="Refurbish"
     rtv=replacement_cost*(rfvi/100)*(ruf/100)*(rff/100)
     residual_rate=float(st.session_state[f"residual_{mission}"])
+    purchase_unknown = bool(st.session_state.get("a_purchase_unknown", False))
+    if purchase_unknown:
+        purchase_price = float(st.session_state[f"base_{mission}"])
     residual_value=purchase_price*residual_rate/100
     book_value=purchase_price*((residual_value/purchase_price)**(min(age,useful_life)/useful_life)) if purchase_price>0 and residual_value>0 else 0.0
     import_charges=book_value*tax_rate/100
-    result={"float_id":float_id,"float_model":float_model,"manufacturer_name":manufacturer_name,"mission_type":mission,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"known_technical_information":known_technical_information,"recovery_feasibility":recovery_feasibility,"potential_value":potential_value,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
+    result={"float_id":float_id,"float_model":float_model,"manufacturer_name":manufacturer_name,"mission_type":mission,"deployment_date":deployment_date,"recovery_date":recovery_date,"operational_age":age,"recovery_location":recovery_location,"technical_status":technical_status,"purchase_price":purchase_price,"purchase_price_is_estimated":purchase_unknown,"age":age,"useful_life":useful_life,"operational_capacity":operational_capacity,"completed_cycles":completed_cycles,"maximum_profile_depth":maximum_profile_depth,"known_anomalies":known_anomalies,"known_technical_information":known_technical_information,"recovery_feasibility":recovery_feasibility,"potential_value":potential_value,"base_platform_cost":base_cost,"sensor_costs":sensor_costs,"installed_sensors":selected,"current_replacement_cost":replacement_cost,"subsystem_scores":all_scores,"documentation_score":documentation_score,"rfvi_weights_used":weights,"rfvi":rfvi,"ruf":ruf,"rff":rff,"recovery_pathway":pathway,"residual_technical_value":rtv,"residual_value_rate":residual_rate,"book_value":book_value,"applicable_tax_rate":tax_rate,"estimated_import_charges":import_charges,"manufacturer_support":manufacturer,"calibration_available":calibration,"spare_parts_available":spares,"repair_feasibility":repair,"rff_mappings_used":mapping,
         "recovery_transport_status":recovery_transport_status,
         "recovery_transport_cost":recovery_transport_cost,
         "manufacturer_shipment_required":manufacturer_shipment_required,
@@ -1676,9 +1702,13 @@ elif page == "Results":
             f"€{r['estimated_import_charges']:,.2f}"
             if r.get("estimated_import_charges") is not None else "Not available"
         )
+        acquisition_label = (
+            "estimated acquisition cost (Current Platform Replacement Cost proxy)"
+            if r.get("purchase_price_is_estimated") else "original purchase price"
+        )
         st.caption(
             f"Applicable tax rate: {r['applicable_tax_rate']:.2f}% · "
-            f"Residual value assumption: {r['residual_value_rate']:.2f}% of original purchase price "
+            f"Residual value assumption: {r['residual_value_rate']:.2f}% of {acquisition_label} "
             f"(€{r['purchase_price']:,.2f})."
         )
 
