@@ -176,9 +176,11 @@ html, body, [class*="css"] {font-family:'DM Sans',sans-serif;}
 h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important;color:var(--arat-blue) !important;letter-spacing:-.025em;}
 h1 {font-weight:800 !important;font-size:2.15rem !important;}
 h2 {font-weight:750 !important;font-size:1.55rem !important;}
-/* One consistent hierarchy for every block subtitle across ARAT. */
-h3,
-[data-testid="stSubheader"] h3,
+/* Keep Streamlit subheaders visually consistent with ARAT block headings. */
+[data-testid="stHeading"] h3,
+[data-testid="stHeading"] h3 span,
+.stHeading h3,
+.stHeading h3 span,
 [data-testid="stMarkdownContainer"] h3 {
   font-family:'Manrope',sans-serif !important;
   color:#006F9D !important;
