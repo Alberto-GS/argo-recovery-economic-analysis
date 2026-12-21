@@ -2,6 +2,7 @@ from datetime import date
 from io import BytesIO
 import html
 import streamlit as st
+from st_rsuite import date_picker
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -1184,8 +1185,27 @@ if page == "Assessment":
     st.header("Operational History")
     hist1,hist2=st.columns(2)
     with hist1:
-        deployment_date=st.date_input("Deployment Date", date(2019,7,20), key="a_deployment_date")
-        recovery_date=st.date_input("Recovery Date", date(2022,7,20), min_value=deployment_date, key="a_recovery_date")
+        deployment_date = date_picker(
+            "Deployment Date",
+            value=st.session_state.get("a_deployment_date", date(2019, 7, 20)),
+            format="yyyy/MM/dd",
+            locale="en_GB",
+            cleanable=False,
+            key="a_deployment_date",
+        )
+        # Keep the recovery date valid whenever the deployment date changes.
+        current_recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+        if current_recovery_date < deployment_date:
+            st.session_state["a_recovery_date"] = deployment_date
+        recovery_date = date_picker(
+            "Recovery Date",
+            value=st.session_state.get("a_recovery_date", deployment_date),
+            min_date=deployment_date,
+            format="yyyy/MM/dd",
+            locale="en_GB",
+            cleanable=False,
+            key="a_recovery_date",
+        )
         operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
         age = operational_age  # Retain the existing calculation variable used by RUF and Book Value.
         st.metric("Operational Age (years)", f"{operational_age:.2f}")
