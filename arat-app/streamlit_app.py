@@ -1208,27 +1208,37 @@ if page == "Assessment":
     st.header("Operational History")
     hist1,hist2=st.columns(2)
     with hist1:
+        default_deployment_date = date(2019, 7, 20)
         deployment_date = date_picker(
             "Deployment Date",
-            value=st.session_state.get("a_deployment_date", date(2019, 7, 20)),
+            value=st.session_state.get("a_deployment_date") or default_deployment_date,
             format="yyyy/MM/dd",
             locale="en_GB",
             cleanable=False,
             key="a_deployment_date",
         )
+        # The component may briefly return None (e.g. on first render); keep a valid date.
+        if deployment_date is None:
+            deployment_date = default_deployment_date
+            st.session_state["a_deployment_date"] = deployment_date
+
         # Keep the recovery date valid whenever the deployment date changes.
-        current_recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+        current_recovery_date = st.session_state.get("a_recovery_date") or deployment_date
         if current_recovery_date < deployment_date:
-            st.session_state["a_recovery_date"] = deployment_date
+            current_recovery_date = deployment_date
+            st.session_state["a_recovery_date"] = current_recovery_date
         recovery_date = date_picker(
             "Recovery Date",
-            value=st.session_state.get("a_recovery_date", deployment_date),
+            value=current_recovery_date,
             min_date=deployment_date,
             format="yyyy/MM/dd",
             locale="en_GB",
             cleanable=False,
             key="a_recovery_date",
         )
+        if recovery_date is None:
+            recovery_date = deployment_date
+            st.session_state["a_recovery_date"] = recovery_date
         operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
         age = operational_age  # Retain the existing calculation variable used by RUF and Book Value.
         st.metric("Operational Age (years)", f"{operational_age:.2f}")
