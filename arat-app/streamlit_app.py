@@ -1209,8 +1209,10 @@ if page == "Assessment":
     hist1,hist2=st.columns(2)
     with hist1:
         default_deployment_date = date(2019, 7, 20)
+        # Render the label in the main ARAT document so it uses the app's typography.
+        st.markdown('<div class="arat-field-label">Deployment Date</div>', unsafe_allow_html=True)
         deployment_date = date_picker(
-            "Deployment Date",
+            label="",
             value=st.session_state.get("a_deployment_date") or default_deployment_date,
             format="yyyy/MM/dd",
             locale="en_GB",
@@ -1227,8 +1229,9 @@ if page == "Assessment":
         if current_recovery_date < deployment_date:
             current_recovery_date = deployment_date
             st.session_state["a_recovery_date"] = current_recovery_date
+        st.markdown('<div class="arat-field-label">Recovery Date</div>', unsafe_allow_html=True)
         recovery_date = date_picker(
-            "Recovery Date",
+            label="",
             value=current_recovery_date,
             min_date=deployment_date,
             format="yyyy/MM/dd",
