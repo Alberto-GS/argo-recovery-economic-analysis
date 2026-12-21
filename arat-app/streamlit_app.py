@@ -87,14 +87,14 @@ def _build_assessment_pdf(results):
         ("Recovery location", results.get("recovery_location")),
         ("Current technical status", results.get("technical_status")),
     ])
-    add_table("Stage 1 – Recovery Decision", [
+    add_table("Recovery Decision", [
         ("Operational History", f"Age: {results.get('operational_age', 0.0):.2f} years; completed cycles: {results.get('completed_cycles', '—')}; maximum operating depth: {results.get('maximum_profile_depth', '—')} dbar; known anomalies: {results.get('known_anomalies') or 'Not recorded'}"),
         ("Technical Information", results.get("known_technical_information") or "Not recorded"),
         ("Recovery Feasibility", results.get("recovery_feasibility", "Not assessed")),
         ("Preliminary Recovery Cost", (f"{results.get('total_transport_status', 'Incomplete')}: {eur(results.get('total_transport_cost', 0.0))}" if results.get("total_transport_status") != "Incomplete" else f"Incomplete — known / estimated subtotal: {eur(results.get('total_transport_cost', 0.0))}")),
         ("Potential Value", results.get("potential_value", "Not assessed")),
         ("Recovery Recommendation", "Decision rules not yet implemented"),
-        ("Decision Rationale", "Not available until the Stage 1 decision rules are defined and approved."),
+        ("Decision Rationale", "Not available until the recovery decision rules are defined and approved."),
     ])
     add_table("Economic assessment", [
         ("Residual Technical Value (RTV)", eur(results["residual_technical_value"])),
@@ -249,6 +249,11 @@ p,label,.stCaption {color:var(--arat-ink);}
   outline:none !important;
   box-shadow:none !important;
   color-scheme:light !important;
+}
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"] textarea::placeholder {
+  color:#8798A5 !important;
+  -webkit-text-fill-color:#8798A5 !important;
+  opacity:1 !important;
 }
 [data-testid="stMain"] [data-testid="stTextAreaRootElement"]:focus-within {
   border-color:#006F9D !important;
@@ -1190,28 +1195,6 @@ if page == "Assessment":
         known_anomalies=st.text_area("Known Operational Anomalies", "None",key="a_anomalies")
 
     st.divider()
-    st.header("Stage 1 – Recovery Decision")
-    st.caption(
-        "Record the information available before recovery. Operational history and "
-        "preliminary transport costs are reused from the relevant Assessment fields."
-    )
-    known_technical_information = st.text_area(
-        "Known Technical Information", "", key="a_known_technical_information",
-        placeholder="Record relevant information from mission monitoring, telemetry or technical reports.",
-    )
-    stage1_col1, stage1_col2 = st.columns(2)
-    with stage1_col1:
-        recovery_feasibility = st.selectbox(
-            "Recovery Feasibility", ["Not assessed", "High", "Medium", "Low"],
-            index=0, key="a_recovery_feasibility",
-        )
-    with stage1_col2:
-        potential_value = st.selectbox(
-            "Potential Value", ["Not assessed", "High", "Medium", "Low"],
-            index=0, key="a_potential_value",
-        )
-
-    st.divider()
     st.header("Operational and Valuation Parameters")
     c1,c2=st.columns(2)
     with c1:
@@ -1338,6 +1321,28 @@ if page == "Assessment":
             key="a_repair",
             label_visibility="collapsed",
         )
+    st.divider()
+    st.header("Recovery Decision")
+    st.caption(
+        "Record the information available before recovery. Operational history and "
+        "preliminary transport costs are reused from the relevant Assessment fields."
+    )
+    known_technical_information = st.text_area(
+        "Known Technical Information", "", key="a_known_technical_information",
+        placeholder="Record relevant information from mission monitoring, telemetry or technical reports.",
+    )
+    recovery_col1, recovery_col2 = st.columns(2)
+    with recovery_col1:
+        recovery_feasibility = st.selectbox(
+            "Recovery Feasibility", ["Not assessed", "High", "Medium", "Low"],
+            index=0, key="a_recovery_feasibility",
+        )
+    with recovery_col2:
+        potential_value = st.selectbox(
+            "Potential Value", ["Not assessed", "High", "Medium", "Low"],
+            index=0, key="a_potential_value",
+        )
+
     st.divider()
     st.header("Recovery & Transport Assessment")
     st.caption(
