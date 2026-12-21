@@ -1233,30 +1233,34 @@ if page == "Assessment":
             cleanable=False,
             key="a_deployment_date",
         )
-        # The component may briefly return None (e.g. on first render); keep a valid date.
+        # Keep a valid deployment date even if the date-picker briefly returns None.
         if deployment_date is None:
             deployment_date = default_deployment_date
-            st.session_state["a_deployment_date"] = deployment_date
 
-        # Keep the recovery date valid whenever the deployment date changes.
-        current_recovery_date = st.session_state.get("a_recovery_date") or deployment_date
-        if current_recovery_date < deployment_date:
-            current_recovery_date = deployment_date
-            st.session_state["a_recovery_date"] = current_recovery_date
+        # Recovery Date is deliberately independent of Deployment Date in the widget.
+        # Validate the chronological relationship after both values have been read;
+        # this avoids the component becoming stuck when Deployment Date is edited.
+        default_recovery_date = date(2019, 7, 20)
+        current_recovery_date = st.session_state.get("a_recovery_date")
+        if current_recovery_date is None:
+            current_recovery_date = default_recovery_date
         st.markdown('<div class="arat-field-label">Recovery Date</div>', unsafe_allow_html=True)
         recovery_date = date_picker(
             label="",
             value=current_recovery_date,
-            min_date=deployment_date,
             format="yyyy/MM/dd",
             locale="en_GB",
             cleanable=False,
             key="a_recovery_date",
         )
         if recovery_date is None:
-            recovery_date = deployment_date
-            st.session_state["a_recovery_date"] = recovery_date
-        operational_age=max(0.0,(recovery_date-deployment_date).days/365.25)
+            recovery_date = current_recovery_date
+
+        if recovery_date < deployment_date:
+            st.warning("Recovery Date must be on or after Deployment Date. Please adjust the dates to continue with a valid operational age.")
+            operational_age = 0.0
+        else:
+            operational_age = (recovery_date - deployment_date).days / 365.25
         age = operational_age  # Retain the existing calculation variable used by RUF and Book Value.
         st.metric("Operational Age (years)", f"{operational_age:.2f}")
     with hist2:
