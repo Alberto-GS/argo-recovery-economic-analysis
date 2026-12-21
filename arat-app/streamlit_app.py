@@ -176,7 +176,19 @@ html, body, [class*="css"] {font-family:'DM Sans',sans-serif;}
 h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important;color:var(--arat-blue) !important;letter-spacing:-.025em;}
 h1 {font-weight:800 !important;font-size:2.15rem !important;}
 h2 {font-weight:750 !important;font-size:1.55rem !important;}
-h3 {font-weight:700 !important;font-size:1.18rem !important;}
+/* One consistent hierarchy for every block subtitle across ARAT. */
+h3,
+[data-testid="stSubheader"] h3,
+[data-testid="stMarkdownContainer"] h3 {
+  font-family:'Manrope',sans-serif !important;
+  color:#006F9D !important;
+  font-size:1.18rem !important;
+  font-weight:700 !important;
+  line-height:1.35 !important;
+  letter-spacing:-.025em !important;
+  margin-top:.35rem !important;
+  margin-bottom:.55rem !important;
+}
 p,label,.stCaption {color:var(--arat-ink);}
 [data-testid="stCaptionContainer"] p {color:var(--arat-muted);font-size:.88rem;}
 [data-testid="stHeader"] {background:rgba(244,247,250,.92);}
