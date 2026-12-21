@@ -5,6 +5,6 @@ backgroundColor = "#F5F8FA"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#263746"
 borderColor = "#D8E2E9"
-showWidgetBorder = true
-font = "DM Sans:https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
-headingFont = "Manrope:https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"
+
+font = "DM Sans"
+headingFont = "Manrope"
