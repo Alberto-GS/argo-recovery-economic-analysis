@@ -1130,7 +1130,7 @@ def _calculate_current_assessment():
     float_model = st.session_state.get("a_float_model", "")
     manufacturer_name = st.session_state.get("a_manufacturer_name", "")
     deployment_date = st.session_state.get("a_deployment_date", date(2019, 7, 20))
-    recovery_date = st.session_state.get("a_recovery_date", date(2022, 7, 20))
+    recovery_date = st.session_state.get("a_recovery_date", date(2019, 7, 20))
     age = max(0.0, (recovery_date - deployment_date).days / 365.25)
     recovery_location = st.session_state.get("a_recovery_location", "North Atlantic Ocean")
     technical_status = st.session_state.get("a_status", "Operational with minor issues")
@@ -1223,41 +1223,54 @@ if page == "Assessment":
     hist1,hist2=st.columns(2)
     with hist1:
         default_deployment_date = date(2019, 7, 20)
-        # Render the label in the main ARAT document so it uses the app's typography.
-        st.markdown('<div class="arat-field-label">Deployment Date</div>', unsafe_allow_html=True)
-        deployment_date = date_picker(
-            label="",
-            value=st.session_state.get("a_deployment_date") or default_deployment_date,
-            format="yyyy/MM/dd",
-            locale="en_GB",
-            cleanable=False,
-            key="a_deployment_date",
-        )
-        # Keep a valid deployment date even if the date-picker briefly returns None.
-        if deployment_date is None:
-            deployment_date = default_deployment_date
-
-        # Recovery Date is deliberately independent of Deployment Date in the widget.
-        # Validate the chronological relationship after both values have been read;
-        # this avoids the component becoming stuck when Deployment Date is edited.
         default_recovery_date = date(2019, 7, 20)
-        current_recovery_date = st.session_state.get("a_recovery_date")
-        if current_recovery_date is None:
-            current_recovery_date = default_recovery_date
-        st.markdown('<div class="arat-field-label">Recovery Date</div>', unsafe_allow_html=True)
-        recovery_date = date_picker(
+
+        # Keep the application values separate from the Components v2 widget keys.
+        # The picker key stores the component result; the a_*_date keys store plain
+        # Python date values used by the assessment and passed back as widget values.
+        if "a_deployment_date" not in st.session_state or st.session_state["a_deployment_date"] is None:
+            st.session_state["a_deployment_date"] = default_deployment_date
+        if "a_recovery_date" not in st.session_state or st.session_state["a_recovery_date"] is None:
+            st.session_state["a_recovery_date"] = default_recovery_date
+
+        st.markdown('<div class="arat-field-label">Deployment Date</div>', unsafe_allow_html=True)
+        selected_deployment_date = date_picker(
             label="",
-            value=current_recovery_date,
+            value=st.session_state["a_deployment_date"],
             format="yyyy/MM/dd",
             locale="en_GB",
             cleanable=False,
-            key="a_recovery_date",
+            key="a_deployment_date_picker",
         )
-        if recovery_date is None:
-            recovery_date = current_recovery_date
+        if selected_deployment_date is not None:
+            st.session_state["a_deployment_date"] = selected_deployment_date
+        deployment_date = st.session_state["a_deployment_date"]
+
+        # Recovery Date is independent in the widget. Chronology is checked only
+        # after both component values have been read.
+        st.markdown('<div class="arat-field-label">Recovery Date</div>', unsafe_allow_html=True)
+        selected_recovery_date = date_picker(
+            label="",
+            value=st.session_state["a_recovery_date"],
+            format="yyyy/MM/dd",
+            locale="en_GB",
+            cleanable=False,
+            key="a_recovery_date_picker",
+        )
+        if selected_recovery_date is not None:
+            st.session_state["a_recovery_date"] = selected_recovery_date
+        recovery_date = st.session_state["a_recovery_date"]
 
         if recovery_date < deployment_date:
-            st.warning("Recovery Date must be on or after Deployment Date. Please adjust the dates to continue with a valid operational age.")
+            st.markdown(
+                '<div style="background:#EAF4F8;border:1px solid #C9DFE9;'
+                'border-left:5px solid #006F9D;border-radius:9px;padding:12px 16px;'
+                'color:#35536A;margin:8px 0 12px 0;font-size:0.92rem;">'
+                '<strong>Check operational dates:</strong> Recovery Date must be on or '
+                'after Deployment Date. Please adjust the dates to calculate a valid '
+                'operational age.</div>',
+                unsafe_allow_html=True,
+            )
             operational_age = 0.0
         else:
             operational_age = (recovery_date - deployment_date).days / 365.25
