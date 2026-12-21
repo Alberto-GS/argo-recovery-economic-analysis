@@ -1025,6 +1025,29 @@ hr {border-color:var(--arat-line);margin-top:1.5rem;margin-bottom:1.5rem;}
   opacity:1;
   visibility:visible;
 }
+
+/* Date picker typography: align RSuite controls with ARAT's DM Sans UI font. */
+.rs-picker,
+.rs-picker *,
+.rs-picker-menu,
+.rs-picker-menu *,
+.rs-calendar,
+.rs-calendar *,
+.rs-btn,
+.rs-input,
+.rs-input-group,
+[data-testid="stCustomComponentV2"] .rs-picker,
+[data-testid="stCustomComponentV2"] .rs-picker * {
+  font-family: 'DM Sans', sans-serif !important;
+}
+.rs-picker-toggle,
+.rs-picker-toggle-text,
+.rs-calendar-header,
+.rs-calendar-table-cell-content,
+.rs-calendar-table-cell-day,
+.rs-picker-toolbar button {
+  font-family: 'DM Sans', sans-serif !important;
+}
 </style>
     """,
     unsafe_allow_html=True,
