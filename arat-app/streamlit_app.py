@@ -2015,12 +2015,13 @@ elif page == "Methodology":
     st.markdown("**How should I interpret the result?**")
     st.write(
         "A higher RTV means that the float retains a greater estimated "
-        "proportion of its replacement value. A lower RTV means that its "
-        "condition, remaining use or refurbishment prospects reduce that "
-        "estimated value. RTV is a technical valuation indicator, not a "
-        "second-hand market price or a complete measure of recovery "
-        "profitability. Transportation, mobilisation and other logistics "
-        "costs are not included."
+        "proportion of its current replacement value, based on its technical "
+        "condition, remaining operational life and recovery reliability. "
+        "A lower RTV indicates that one or more of these factors reduce its "
+        "estimated residual technical value. RTV is a technical valuation "
+        "indicator, not a second-hand market price or a complete measure of "
+        "recovery profitability. Transportation, mobilisation and other "
+        "logistics costs are not included."
     )
     st.latex(
         r"\text{Residual Technical Value}=\text{Current Replacement Cost}"
