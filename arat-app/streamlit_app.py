@@ -1443,14 +1443,26 @@ if page == "Assessment":
     )
     recovery_col1, recovery_col2 = st.columns(2)
     with recovery_col1:
+        st.markdown(
+            '<div class="arat-field-label">Recovery Feasibility '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Assesses how feasible it is to recover the float under the known operational, logistical and environmental conditions. Consider factors such as recovery location, accessibility, available recovery assets, weather and sea conditions, and operational constraints.">?</span></div>',
+            unsafe_allow_html=True,
+        )
         recovery_feasibility = st.selectbox(
             "Recovery Feasibility", ["Not assessed", "High", "Medium", "Low"],
-            index=0, key="a_recovery_feasibility",
+            index=0, key="a_recovery_feasibility", label_visibility="collapsed",
         )
     with recovery_col2:
+        st.markdown(
+            '<div class="arat-field-label">Potential Value '
+            '<span class="arat-help" tabindex="0" '
+            'data-tooltip="Assesses the potential value of recovering the float, considering its remaining technical and operational value, the possibility of reuse or refurbishment, and the availability of relevant components or instruments. Assess this independently of operational feasibility.">?</span></div>',
+            unsafe_allow_html=True,
+        )
         potential_value = st.selectbox(
             "Potential Value", ["Not assessed", "High", "Medium", "Low"],
-            index=0, key="a_potential_value",
+            index=0, key="a_potential_value", label_visibility="collapsed",
         )
 
     st.divider()
