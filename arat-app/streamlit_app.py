@@ -1437,6 +1437,17 @@ if page == "Assessment":
         "Record the information available before recovery. Operational history and "
         "preliminary transport costs are reused from the relevant Assessment fields."
     )
+    st.markdown(
+        "<div style='background:#EAF4F8;border:1px solid #C9DFE9;"
+        "border-left:5px solid #006F9D;border-radius:9px;"
+        "padding:12px 16px;color:#263746;margin:8px 0 16px 0;'>"
+        "<strong>Recovery justification:</strong> Before assessing recovery feasibility "
+        "and potential value, ensure that a scientific, technical or operational reason "
+        "for retrieving the float has been identified and documented. ARAT does not "
+        "determine whether recovery is justified or replace the responsible programme's "
+        "operational decision.</div>",
+        unsafe_allow_html=True,
+    )
     known_technical_information = st.text_area(
         "Known Technical Information", "", key="a_known_technical_information",
         placeholder="Record relevant information from mission monitoring, telemetry or technical reports.",
@@ -1899,6 +1910,23 @@ elif page == "Methodology":
         "decision logic currently implemented in ARAT v3.0. It explains how "
         "the technical indicators, recovery pathway and supporting valuation "
         "and logistics assessments are derived."
+    )
+
+    st.divider()
+    st.subheader("Scientific and Operational Justification for Recovery")
+    st.write(
+        "Argo floats are deployed primarily to provide sustained observations of "
+        "the ocean. Their recovery should therefore be supported by a justified "
+        "scientific, technical or operational rationale and should not compromise "
+        "the continuity of planned ocean observations without appropriate "
+        "consideration. The technical and economic indicators provided by ARAT "
+        "assess the potential value and feasibility of recovery, but do not establish "
+        "whether recovery is scientifically or operationally warranted. In particular, "
+        "a favourable recovery assessment should not, on its own, be interpreted as "
+        "a reason to retrieve an actively functioning float with substantial expected "
+        "operational life remaining. Recovery decisions should consider the float's "
+        "ongoing contribution to ocean observations, the availability of alternative "
+        "observation coverage, and the specific circumstances motivating its retrieval."
     )
 
     st.divider()
